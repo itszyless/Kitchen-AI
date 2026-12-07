@@ -5,7 +5,10 @@
     "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/images/brand/icon-light.png",
-    "scheme": ["kitchen-ai", "cook"],
+    "scheme": [
+      "kitchen-ai",
+      "cook"
+    ],
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
@@ -13,6 +16,10 @@
         "light": "./assets/images/brand/icon-light.png",
         "dark": "./assets/images/brand/icon-dark.png",
         "tinted": "./assets/images/brand/icon-tinted.png"
+      },
+      "bundleIdentifier": "com.itszyless.kitchenai",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -22,7 +29,8 @@
         "monochromeImage": "./assets/images/brand/adaptive-monochrome.png",
         "backgroundColor": "#FFFFFF"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.itszyless.kitchenai"
     },
     "web": {
       "output": "single",
