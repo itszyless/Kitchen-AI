@@ -1,16 +1,12 @@
-import { useState } from "react";
 import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
 import { View } from "react-native";
 import { Check, LockKeyhole } from "lucide-react-native";
 import { router } from "expo-router";
 import { useTheme } from "@/theme/useTheme";
 import { Brand } from "./Brand";
-import { AppIcon } from "./app-icon";
 import { Button, Row, T } from "./ui";
-import { CookSheet } from "./CookSheet";
 export function PlusCard({ member }: { member: boolean }) {
   const c = useTheme();
-  const [open, setOpen] = useState(false);
   return (
     <>
       <View
@@ -95,38 +91,9 @@ export function PlusCard({ member }: { member: boolean }) {
         <Button
           secondary
           label="See all features"
-          onPress={() => setOpen(true)}
+          onPress={() => router.push("/plus")}
         />
       </View>
-      <CookSheet
-        title="Kitchen AI Plus"
-        visible={open}
-        onClose={() => setOpen(false)}
-      >
-        <AppIcon name="plus" size={36} />
-        <T bold size={23}>
-          More help with dinner.
-        </T>
-        <T>
-          Scan ingredients, request tailored recipe ideas, and explore up to
-          five substitution suggestions. AI features need an internet connection
-          and are subject to usage limits.
-        </T>
-        <T muted>
-          Plus is free for accounts during this beta. Purchases are not
-          available yet. Future three-day trials will apply only to the yearly
-          plan.
-        </T>
-        {!member ? (
-          <Button
-            label="Create an account"
-            onPress={() => {
-              setOpen(false);
-              router.push({ pathname: "/auth", params: { mode: "register" } });
-            }}
-          />
-        ) : null}
-      </CookSheet>
     </>
   );
 }

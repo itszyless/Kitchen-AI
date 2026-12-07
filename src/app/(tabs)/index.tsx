@@ -4,10 +4,11 @@ import { AppIcon } from "@/components/app-icon";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View, ScrollView, Pressable, AppState } from "react-native";
-import { ChevronRight, Bookmark, Carrot, CookingPot } from "lucide-react-native";
+import { ChevronRight } from "lucide-react-native";
 import { Screen, T, Row, Empty, SectionHeader } from "@/components/ui";
 import { RecipeCard } from "@/components/RecipeCard";
-import { Ring, StatCard, metricTints } from "@/components/metrics";
+import { metricTints } from "@/components/metrics";
+import { DiarySummary, MealList } from "@/components/diary";
 import { recipes } from "@/data/catalog";
 import { eligible, match } from "@/domain/matching";
 import { cookingWeek, dayKey } from "@/domain/activity";
@@ -23,7 +24,15 @@ function useToday() {
   }, []);
   return now;
 }
-function WeekStrip({ now }: { now: Date }) {
+function WeekStrip({
+  now,
+  selected,
+  onSelect,
+}: {
+  now: Date;
+  selected: string;
+  onSelect: (day: string) => void;
+}) {
   const c = useTheme();
   const days = useCook((s) => s.cookedDays);
   const today = dayKey(now);
@@ -31,24 +40,31 @@ function WeekStrip({ now }: { now: Date }) {
     <Row style={{ justifyContent: "space-between", gap: 4 }}>
       {cookingWeek(days, now).map((day) => {
         const isToday = day.key === today;
+        const isSelected = day.key === selected;
+        const future = day.key > today;
         return (
-          <View
+          <Pressable
             key={day.key}
-            accessibilityLabel={`${day.label}: ${day.done ? "cooked" : "not cooked"}`}
+            disabled={future}
+            onPress={() => onSelect(day.key)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isSelected, disabled: future }}
+            accessibilityLabel={`${day.label}${day.done ? ", cooked" : ""}`}
             style={{
+              opacity: future ? 0.45 : 1,
               alignItems: "center",
               gap: 6,
               flex: 1,
               paddingVertical: 8,
               borderRadius: 16,
-              backgroundColor: isToday ? c.surface : "transparent",
+              backgroundColor: isSelected ? c.surface : "transparent",
             }}
           >
             <T
               size={12}
               style={{
-                color: isToday ? c.text : c.muted,
-                fontWeight: isToday ? "700" : "500",
+                color: isSelected ? c.text : c.muted,
+                fontWeight: isSelected ? "700" : "500",
               }}
             >
               {day.label}
@@ -60,22 +76,30 @@ function WeekStrip({ now }: { now: Date }) {
                 borderRadius: 17,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: day.done ? c.primary : "transparent",
-                borderWidth: day.done ? 0 : 1.5,
+                backgroundColor: isSelected ? c.primary : "transparent",
+                borderWidth: isSelected ? 0 : 1.5,
                 borderColor: isToday ? c.text : c.border,
-                borderStyle: day.done || isToday ? "solid" : "dashed",
+                borderStyle: isToday ? "solid" : "dashed",
               }}
             >
               <T
                 bold
                 size={13}
                 original
-                style={{ color: day.done ? c.onPrimary : c.text }}
+                style={{ color: isSelected ? c.onPrimary : c.text }}
               >
                 {String(Number(day.key.slice(8)))}
               </T>
             </View>
-          </View>
+            <View
+              style={{
+                width: 5,
+                height: 5,
+                borderRadius: 3,
+                backgroundColor: day.done ? metricTints.time : "transparent",
+              }}
+            />
+          </Pressable>
         );
       })}
     </Row>
@@ -86,11 +110,9 @@ export default function Home() {
   const now = useToday();
   const p = useCook((s) => s.preferences);
   const pantry = useCook((s) => s.pantry);
-  const saved = useCook((s) => s.saved);
-  const completed = useCook((s) => s.completed);
-  const cookedDays = useCook((s) => s.cookedDays);
-  const week = cookingWeek(cookedDays, now);
-  const cookedThisWeek = week.filter((d) => d.done).length;
+  const [selected, setSelected] = useState(() => dayKey(now));
+  const today = dayKey(now);
+  const day = selected > today ? today : selected;
   const ranked = recipes
     .filter((r) => eligible(r, p))
     .map((r) => ({ recipe: r, ...match(r, pantry) }))
@@ -107,50 +129,14 @@ export default function Home() {
         <Brand width={132} />
         <Streak />
       </Row>
-      <WeekStrip now={now} />
-      <View
-        style={{
-          borderRadius: 28,
-          borderWidth: 1.5,
-          borderColor: c.border,
-          padding: 20,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 16,
-        }}
-      >
-        <View style={{ flex: 1, gap: 2 }}>
-          <T bold size={44} original style={{ letterSpacing: -1.5 }}>
-            {`${cookedThisWeek}/7`}
-          </T>
-          <T muted size={15}>
-            Days cooked this week
-          </T>
-        </View>
-        <Ring value={cookedThisWeek / 7} size={92} stroke={9}>
-          <CookingPot size={26} color={c.text} strokeWidth={1.9} />
-        </Ring>
-      </View>
-      <Row style={{ gap: 10 }}>
-        <StatCard
-          value={pantry.length}
-          label="In pantry"
-          icon={Carrot}
-          tint={metricTints.pantry}
-        />
-        <StatCard
-          value={saved.length}
-          label="Saved"
-          icon={Bookmark}
-          tint={metricTints.saved}
-        />
-        <StatCard
-          value={completed}
-          label="Cooked"
-          icon={CookingPot}
-          tint={metricTints.cooked}
-        />
-      </Row>
+      <WeekStrip now={now} selected={day} onSelect={setSelected} />
+      <SectionHeader
+        title={day === today ? "Today" : "Summary"}
+        action="Log food"
+        onPress={() => router.push({ pathname: "/log", params: { day } })}
+      />
+      <DiarySummary day={day} />
+      <MealList day={day} />
       <SectionHeader title="Tonight’s pick" />
       {hero ? (
         <RecipeCard

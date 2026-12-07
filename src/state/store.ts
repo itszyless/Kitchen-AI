@@ -10,6 +10,13 @@ import {
   ShoppingItem,
 } from "@/domain/types";
 import { mergeShopping } from "@/domain/matching";
+import {
+  DiaryEntry,
+  NutritionGoals,
+  defaultGoals,
+  pruneDiary,
+} from "@/domain/diary";
+import { createId } from "@/domain/id";
 export const initialPreferences: Preferences = {
   country: getLocales()[0]?.regionCode || "US",
   allergies: [],
@@ -34,6 +41,12 @@ type CookState = {
   foodHistory: FoodHistory[];
   cookedDays: string[];
   shoppingHintSeen: boolean;
+  diary: DiaryEntry[];
+  goals: NutritionGoals;
+  logFood: (entry: Omit<DiaryEntry, "id">) => void;
+  removeFood: (id: string) => void;
+  restoreFood: (entry: DiaryEntry) => void;
+  setGoals: (goals: Partial<NutritionGoals>) => void;
   markShoppingHint: () => void;
   removeShopping: (index: number) => void;
   restoreShopping: (item: ShoppingItem, index?: number) => void;
@@ -73,6 +86,21 @@ export const useCook = create<CookState>()(
       foodHistory: [],
       cookedDays: [],
       shoppingHintSeen: false,
+      diary: [],
+      goals: defaultGoals,
+      logFood: (entry) =>
+        set((s) => ({
+          diary: pruneDiary([...s.diary, { ...entry, id: createId("food") }]),
+        })),
+      removeFood: (id) =>
+        set((s) => ({ diary: s.diary.filter((e) => e.id !== id) })),
+      restoreFood: (entry) =>
+        set((s) =>
+          s.diary.some((e) => e.id === entry.id)
+            ? s
+            : { diary: [...s.diary, entry] },
+        ),
+      setGoals: (goals) => set((s) => ({ goals: { ...s.goals, ...goals } })),
       markShoppingHint: () => set({ shoppingHintSeen: true }),
       restoreShopping: (item, index) =>
         set((s) => {
@@ -182,6 +210,8 @@ export const useCook = create<CookState>()(
         foodHistory: s.foodHistory,
         cookedDays: s.cookedDays,
         shoppingHintSeen: s.shoppingHintSeen,
+        diary: s.diary,
+        goals: s.goals,
       }),
       onRehydrateStorage: () => (state, error) => {
         if (error) useCook.getState().setStorageError();

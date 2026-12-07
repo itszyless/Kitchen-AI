@@ -89,6 +89,11 @@ function Routes() {
           <Stack.Screen name="recipe/[id]" />
           <Stack.Screen name="review" options={{ gestureEnabled: false }} />
           <Stack.Screen name="shopping" />
+          <Stack.Screen name="log" />
+          <Stack.Screen
+            name="plus"
+            options={{ presentation: "modal", animation: "slide_from_bottom" }}
+          />
         </Stack.Protected>
       </Stack>
     </LaunchScreen>

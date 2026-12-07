@@ -4,6 +4,8 @@ import { useEffect, useState, useRef } from "react";
 import { AppState } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { goHome } from "@/lib/nav";
+import { dayKey } from "@/domain/activity";
+import { mealForTime } from "@/domain/diary";
 import { useKeepAwake } from "expo-keep-awake";
 import * as Haptics from "expo-haptics";
 import { Timer, Check } from "lucide-react-native";
@@ -22,6 +24,8 @@ export default function Cooking() {
   const r = recipes.find((r) => r.id === id);
   const p = useCook((s) => s.preferences);
   const complete = useCook((s) => s.complete);
+  const logFood = useCook((s) => s.logFood);
+  const [logged, setLogged] = useState(false);
   const [step, setStep] = useState(0);
   const [tip, setTip] = useState(false);
   const [end, setEnd] = useState<number | null>(null);
@@ -91,7 +95,25 @@ export default function Cooking() {
           Enjoy your meal. Pantry quantities haven’t been deducted
           automatically.
         </T>
+        {r.calories > 0 ? (
+          <Button
+            label={logged ? "Logged to today’s diary" : "Log 1 serving to diary"}
+            disabled={logged}
+            onPress={() => {
+              logFood({
+                day: dayKey(),
+                meal: mealForTime(),
+                name: r.title,
+                kcal: r.calories,
+                protein: r.protein,
+                recipeId: r.id,
+              });
+              setLogged(true);
+            }}
+          />
+        ) : null}
         <Button
+          secondary={r.calories > 0}
           label="Back to my kitchen"
           onPress={() => goHome()}
         />
@@ -103,7 +125,7 @@ export default function Cooking() {
         <>
           <Button
             label={
-              step === r.steps.length - 1 ? "I’m done — let’s eat" : "Next step"
+              step === r.steps.length - 1 ? "I’m done, let’s eat" : "Next step"
             }
             onPress={() => {
               void Haptics.selectionAsync().catch(() => {});
