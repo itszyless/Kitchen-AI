@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { goHome } from "@/lib/nav";
-import { View, Pressable, Platform } from "react-native";
+import { View, Pressable, Platform, Switch } from "react-native";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import { ArrowLeft } from "lucide-react-native";
 import * as WebBrowser from "expo-web-browser";
@@ -22,6 +22,8 @@ import { useAuth } from "@/services/supabase/AuthProvider";
 import { useCook } from "@/state/store";
 import { needsSocialUsername, validUsername } from "@/domain/account";
 import { useTheme } from "@/theme/useTheme";
+import { useAcquisition } from "@/services/acquisition";
+import { legalLinks } from "@/lib/legal";
 
 WebBrowser.maybeCompleteAuthSession();
 export default function Auth() {
@@ -35,6 +37,8 @@ export default function Auth() {
   const [message, setMessage] = useState("");
   const [confirmation, setConfirmation] = useState(false);
   const c = useTheme();
+  const consent = useAcquisition((s) => s.consent);
+  const setConsent = useAcquisition((s) => s.setConsent);
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
     setMessage("");
@@ -256,6 +260,30 @@ export default function Auth() {
         <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
       </Row>
       <GoogleButton disabled={busy} onPress={() => void social()} />
+      <Row style={{ alignItems: "flex-start", gap: 12 }}>
+        <T size={13} muted style={{ flex: 1 }}>
+          Save my setup answers with my account, including allergies, weight
+          and goal. They are health data; I can withdraw this by deleting my
+          account. Optional.
+        </T>
+        <Switch
+          accessibilityLabel="Save my setup answers with my account"
+          value={consent}
+          onValueChange={setConsent}
+          trackColor={{ true: c.primary }}
+        />
+      </Row>
+      <T size={12} muted style={{ textAlign: "center" }}>
+        By continuing you accept the Terms of Use and the Privacy Policy.
+      </T>
+      <Row style={{ justifyContent: "center", gap: 20 }}>
+        <T size={13} bold accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(legalLinks.terms)}>
+          Terms of Use
+        </T>
+        <T size={13} bold accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(legalLinks.privacy)}>
+          Privacy Policy
+        </T>
+      </Row>
       </>}
       <Pressable
         accessibilityRole="button"

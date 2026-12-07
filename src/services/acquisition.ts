@@ -8,12 +8,16 @@ export type AcquisitionSource = typeof acquisitionSources[number];
 export const useAcquisition = create<{
   source: AcquisitionSource | null; owner: string | null; sent: boolean; submitted: boolean;
   answers: Preferences | null;
+  /** Explicit opt-in to store setup answers (body data, allergies) with the account. */
+  consent: boolean;
+  setConsent: (consent: boolean) => void;
   submit: (answers: Preferences) => void;
   select: (source: AcquisitionSource) => void;
-}>()(persist((set) => ({ source: null, owner: null, sent: false, submitted: false, answers: null,
+}>()(persist((set) => ({ source: null, owner: null, sent: false, submitted: false, answers: null, consent: false,
+  setConsent: (consent) => set({ consent }),
   submit: (answers) => set({ submitted: true, answers: JSON.parse(JSON.stringify(answers)) }),
   select: (source) => set({ source, owner: null, sent: false, submitted: false }),
-}), { name: "cook-acquisition", version: 1, migrate: () => ({ source: null, owner: null, sent: false, submitted: false, answers: null }), storage: createJSONStorage(() => AsyncStorage) }));
+}), { name: "cook-acquisition", version: 1, migrate: () => ({ source: null, owner: null, sent: false, submitted: false, answers: null, consent: false }), storage: createJSONStorage(() => AsyncStorage) }));
 let syncing = false;
 export async function syncAcquisition(userId: string) {
   const state = useAcquisition.getState();
@@ -25,7 +29,8 @@ export async function syncAcquisition(userId: string) {
       { user_id: userId, source: state.source },
       { onConflict: "user_id", ignoreDuplicates: true },
     );
-    if (!error && state.answers) {
+    // Setup answers can include health data, so they are uploaded only with explicit consent.
+    if (!error && state.answers && state.consent) {
       const saved = await supabase.from("onboarding_answers").upsert({ user_id: userId, answers: state.answers }, { onConflict: "user_id", ignoreDuplicates: true });
       if (saved.error) return;
     }

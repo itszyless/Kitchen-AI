@@ -837,5 +837,10 @@
   "Deleting...": "Wird gelöscht...",
   "Delete my account": "Mein Konto löschen",
   "Keep my account": "Konto behalten",
-  "Your account could not be deleted. Try again.": "Dein Konto konnte nicht gelöscht werden. Versuch es noch einmal."
+  "Your account could not be deleted. Try again.": "Dein Konto konnte nicht gelöscht werden. Versuch es noch einmal.",
+  "Save my setup answers with my account, including allergies, weight and goal. They are health data; I can withdraw this by deleting my account. Optional.": "Meine Antworten aus der Einrichtung mit meinem Konto speichern, inklusive Allergien, Gewicht und Ziel. Das sind Gesundheitsdaten; ich kann das jederzeit widerrufen, indem ich mein Konto lösche. Optional.",
+  "Save my setup answers with my account": "Meine Antworten aus der Einrichtung mit meinem Konto speichern",
+  "Privacy Policy": "Datenschutzerklärung",
+  "By continuing you accept the Terms of Use and the Privacy Policy.": "Wenn du fortfährst, akzeptierst du die Nutzungsbedingungen und die Datenschutzerklärung.",
+  "Terms of Use": "Nutzungsbedingungen"
 }

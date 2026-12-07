@@ -13,6 +13,8 @@ import { otherAllergies, allergySearchTerms } from "@/data/foodPreferences";
 import { normalize } from "@/domain/matching";
 import { useAuth } from "@/services/supabase/AuthProvider";
 import { supabase } from "@/services/supabase/client";
+import * as WebBrowser from "expo-web-browser";
+import { legalLinks } from "@/lib/legal";
 export default function Settings() {
   const [allergyQuery, setAllergyQuery] = useState("");
   const [message, setMessage] = useState("");
@@ -239,6 +241,14 @@ export default function Settings() {
         )
       ) : null}
       {message ? <T accessibilityRole="alert">{message}</T> : null}
+      <Row style={{ justifyContent: "center", gap: 20, paddingTop: 8 }}>
+        <T size={13} muted accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(legalLinks.terms)}>
+          Terms of Use
+        </T>
+        <T size={13} muted accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(legalLinks.privacy)}>
+          Privacy Policy
+        </T>
+      </Row>
     </Screen>
   );
 }

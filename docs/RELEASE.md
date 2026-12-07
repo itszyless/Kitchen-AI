@@ -5,7 +5,8 @@ This working version is for development. Complete this checklist before store su
 - [ ] Purchase the appropriate TheMealDB license and verify recipe and image usage rights before publishing. Decision recorded on 12 September 2026: keep the current 790 recipes for development and purchase the license at launch.
 - [ ] Review Open Food Facts attribution and data licensing requirements.
 - [ ] Complete Google provider configuration and test authentication on real devices.
-- [ ] Implement account deletion and finish privacy disclosures.
+- [x] Implement account deletion (Settings → Delete account, `delete-account` Edge Function).
+- [ ] Fill in owner details in `docs/legal/` and publish the privacy policy and terms at a stable URL (update `src/lib/legal.ts`). Have them reviewed.
 - [ ] Complete account-scoped storage and cloud synchronization.
 - [ ] Test camera permissions, barcode capture and photo recognition on iPhone and Android.
 - [ ] Review allergy handling, dietary metadata and translation coverage.
