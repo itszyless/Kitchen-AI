@@ -68,9 +68,8 @@ export function AISubstitutions({
               ...commonFoods
                 .filter(
                   (f) =>
-                    !catalogue.some(
-                      (i) => canonicalFood(i.name) === f,
-                    ) && f !== canonicalFood(ingredient),
+                    !catalogue.some((i) => canonicalFood(i.name) === f) &&
+                    f !== canonicalFood(ingredient),
                 )
                 .map((f) => ({
                   id: "food:" + f,
@@ -132,7 +131,13 @@ export function AISubstitutions({
             recipe: JSON.stringify({
               recipe,
               responseLanguage: language === "de" ? "German" : "English",
-              dietaryPreferences: { diet: preferences.diet, allergies: preferences.allergies, customAllergies: preferences.customAllergies, foodPreferences: preferences.foodPreferences, dislikes: preferences.dislikes },
+              dietaryPreferences: {
+                diet: preferences.diet,
+                allergies: preferences.allergies,
+                customAllergies: preferences.customAllergies,
+                foodPreferences: preferences.foodPreferences,
+                dislikes: preferences.dislikes,
+              },
             }),
             pantry: allowed.slice(0, 250).map((p) => ({
               id: p.id,
@@ -201,15 +206,27 @@ export function AISubstitutions({
     // Opening this ingredient starts an external request and its loading state.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (session && pantry.length) void ask();
-    return () => { requestVersion.current += 1; };
+    return () => {
+      requestVersion.current += 1;
+    };
   }, [ask, pantry.length, session]);
-  if (!session) return <View style={{ gap: 10 }}>
-    <T>Create an account to get AI substitution ideas for this recipe.</T>
-    <Button label="Create account" onPress={() => router.push({ pathname: "/auth", params: { mode: "register" } })} />
-  </View>;
+  if (!session)
+    return (
+      <View style={{ gap: 10 }}>
+        <T>Create an account to get AI substitution ideas for this recipe.</T>
+        <Button
+          label="Create account"
+          onPress={() =>
+            router.push({ pathname: "/auth", params: { mode: "register" } })
+          }
+        />
+      </View>
+    );
   return (
     <View style={{ gap: 10 }}>
-      {busy ? <T accessibilityLiveRegion="polite">Checking this recipe…</T> : null}
+      {busy ? (
+        <T accessibilityLiveRegion="polite">Checking this recipe…</T>
+      ) : null}
       {!pantry.length ? (
         <T>You haven’t added any ingredients to your pantry yet.</T>
       ) : null}
@@ -237,9 +254,11 @@ export function AISubstitutions({
       {outsidePantry && suggestions.length > 0 ? (
         <T muted>Alternatives to buy</T>
       ) : null}
-      {suggestions.length > 0 ? <T muted size={12}>
-        AI suggestions need your review. Check product labels for allergens.
-      </T> : null}
+      {suggestions.length > 0 ? (
+        <T muted size={12}>
+          AI suggestions need your review. Check product labels for allergens.
+        </T>
+      ) : null}
       {suggestions.map((s) => (
         <View key={s.pantryId} style={{ gap: 6 }}>
           <T bold>
@@ -249,7 +268,13 @@ export function AISubstitutions({
           <T muted>{s.instruction}</T>
         </View>
       ))}
-      {!busy && message && pantry.length > 0 && !suggestions.length ? <Button label="Try again" secondary onPress={() => void ask(outsidePantry)} /> : null}
+      {!busy && message && pantry.length > 0 && !suggestions.length ? (
+        <Button
+          label="Try again"
+          secondary
+          onPress={() => void ask(outsidePantry)}
+        />
+      ) : null}
       {message ? (
         <T accessibilityRole="alert" size={13}>
           {message}

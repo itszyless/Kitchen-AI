@@ -18,13 +18,17 @@ export function PortionPicker({
 }) {
   const c = useTheme();
   const serving =
-    item.serving_quantity && item.serving_quantity > 0 && item.serving_quantity <= 1000
+    item.serving_quantity &&
+    item.serving_quantity > 0 &&
+    item.serving_quantity <= 1000
       ? Math.round(item.serving_quantity)
       : null;
   const [grams, setGrams] = useState(String(serving ?? 100));
   const amount = Number(grams.replace(",", "."));
   const entry = portionEntry(item.product_name, item.nutriments ?? {}, amount);
-  const presets = [...new Set([serving, 50, 100, 200].filter((g): g is number => Boolean(g)))];
+  const presets = [
+    ...new Set([serving, 50, 100, 200].filter((g): g is number => Boolean(g))),
+  ];
   return (
     <View style={{ gap: 14 }}>
       <Row style={{ gap: 14 }}>
@@ -77,7 +81,11 @@ export function PortionPicker({
         ).map(([label, value]) => (
           <View key={label} style={{ alignItems: "center", flex: 1 }}>
             <T bold size={18} original>
-              {value === undefined ? "-" : label === "kcal" ? `${value}` : `${value}g`}
+              {value === undefined
+                ? "-"
+                : label === "kcal"
+                  ? `${value}`
+                  : `${value}g`}
             </T>
             <T muted size={12}>
               {label}

@@ -15,7 +15,7 @@ export const useAcquisition = create<{
   select: (source: AcquisitionSource) => void;
 }>()(persist((set) => ({ source: null, owner: null, sent: false, submitted: false, answers: null, consent: false,
   setConsent: (consent) => set({ consent }),
-  submit: (answers) => set({ submitted: true, answers: JSON.parse(JSON.stringify(answers)) }),
+  submit: (answers) => set({ submitted: true, answers: JSON.parse(JSON.stringify({ ...answers, avatar: undefined })) }),
   select: (source) => set({ source, owner: null, sent: false, submitted: false }),
 }), { name: "cook-acquisition", version: 1, migrate: () => ({ source: null, owner: null, sent: false, submitted: false, answers: null, consent: false }), storage: createJSONStorage(() => AsyncStorage) }));
 let syncing = false;

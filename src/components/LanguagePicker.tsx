@@ -7,10 +7,26 @@ import { T } from "./ui";
 import { useLanguage, useTranslate } from "@/i18n";
 import { useTheme } from "@/theme/useTheme";
 
-function Flag({code}:{code:"en"|"de"}) {
-  return <Svg width={22} height={16} viewBox="0 0 60 40">
-    {code === "de" ? <><Rect width="60" height="14" fill="#181818" /><Rect y="13" width="60" height="14" fill="#D52430" /><Rect y="26" width="60" height="14" fill="#F4C644" /></> : <><Rect width="60" height="40" fill="#173B79" /><Path d="M0 0L60 40M60 0L0 40" stroke="#fff" strokeWidth="8" /><Path d="M0 0L60 40M60 0L0 40" stroke="#CB283E" strokeWidth="3" /><Path d="M30 0V40M0 20H60" stroke="#fff" strokeWidth="13" /><Path d="M30 0V40M0 20H60" stroke="#CB283E" strokeWidth="7" /></>}
-  </Svg>;
+function Flag({ code }: { code: "en" | "de" }) {
+  return (
+    <Svg width={22} height={16} viewBox="0 0 60 40">
+      {code === "de" ? (
+        <>
+          <Rect width="60" height="14" fill="#181818" />
+          <Rect y="13" width="60" height="14" fill="#D52430" />
+          <Rect y="26" width="60" height="14" fill="#F4C644" />
+        </>
+      ) : (
+        <>
+          <Rect width="60" height="40" fill="#173B79" />
+          <Path d="M0 0L60 40M60 0L0 40" stroke="#fff" strokeWidth="8" />
+          <Path d="M0 0L60 40M60 0L0 40" stroke="#CB283E" strokeWidth="3" />
+          <Path d="M30 0V40M0 20H60" stroke="#fff" strokeWidth="13" />
+          <Path d="M30 0V40M0 20H60" stroke="#CB283E" strokeWidth="7" />
+        </>
+      )}
+    </Svg>
+  );
 }
 export function LanguagePicker({ compact = false }: { compact?: boolean }) {
   const { language, setLanguage } = useLanguage();
@@ -38,7 +54,9 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
         }}
       >
         <Flag code={language} />
-        <T size={14} bold>{language.toUpperCase()}</T>
+        <T size={14} bold>
+          {language.toUpperCase()}
+        </T>
         <ChevronDown size={compact ? 12 : 14} color={c.text} />
       </Pressable>
       <CookSheet

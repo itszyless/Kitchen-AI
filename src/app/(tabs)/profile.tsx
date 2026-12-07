@@ -1,3 +1,5 @@
+import { ProfileAvatar } from "@/components/ProfileAvatar";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useCallback, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { View, Pressable, ScrollView } from "react-native";
@@ -66,7 +68,6 @@ export default function Profile() {
   const community = recipeLibrary
     .filter((r) => libraryEligible(r, p))
     .slice(0, 6);
-  const avatar = session?.user.user_metadata?.avatar_url;
   return (
     <Screen style={{ gap: 24 }}>
       <Row style={{ justifyContent: "space-between" }}>
@@ -92,23 +93,7 @@ export default function Profile() {
         </Pressable>
       </Row>
       <Row style={{ gap: 17 }}>
-        <View
-          style={{
-            width: 78,
-            height: 78,
-            borderRadius: 39,
-            overflow: "hidden",
-            backgroundColor: c.surface,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {typeof avatar === "string" && avatar.startsWith("https://") ? (
-            <Image source={{ uri: avatar }} style={{ width: 78, height: 78 }} />
-          ) : (
-            <AppIcon name="profile" size={38} filled />
-          )}
-        </View>
+        <ProfileAvatar />
         <View style={{ flex: 1, gap: 10 }}>
           <Row style={{ gap: 6, flexWrap: "wrap" }}>
             <T bold size={22}>
@@ -116,7 +101,7 @@ export default function Profile() {
             </T>
             {session?.user.email_confirmed_at ? (
               <View accessible accessibilityLabel="Email verified">
-                <AppIcon name="verified" size={20} color="#198CCD" />
+                <VerifiedBadge size={20} />
               </View>
             ) : null}
             {session ? (

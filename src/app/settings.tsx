@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { View, Switch } from "react-native";
 import { router } from "expo-router";
-import { Screen, Back, T, Row, Chip, SearchBar, Button } from "@/components/ui";
+import {
+  Screen,
+  Back,
+  T,
+  Row,
+  Chip,
+  SearchBar,
+  Button,
+  DANGER,
+} from "@/components/ui";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { CountryPicker } from "@/components/country-picker";
 import { NotificationSwitch } from "@/components/notification-switch";
@@ -19,6 +28,7 @@ export default function Settings() {
   const [message, setMessage] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const t = useTranslate();
   const { session } = useAuth();
   const p = useCook((s) => s.preferences);
@@ -173,19 +183,48 @@ export default function Settings() {
       </T>
 
       {session ? (
-        <Button
-          secondary
-          label="Sign out"
-          onPress={() => {
-            void supabase?.auth
-              .signOut()
-              .then(({ error }) => {
-                if (error) setMessage(error.message);
-                else router.replace("/profile");
-              })
-              .catch(() => setMessage("Could not sign out. Try again."));
-          }}
-        />
+        confirmSignOut ? (
+          <View
+            style={{
+              gap: 10,
+              padding: 14,
+              borderRadius: 16,
+              backgroundColor: c.surface,
+            }}
+          >
+            <T bold>Sign out of Kitchen AI?</T>
+            <T size={13} muted>
+              Your saved recipes, pantry and diary stay on this phone. Sign in
+              again anytime to use AI features.
+            </T>
+            <Button
+              label="Sign out"
+              onPress={() => {
+                void supabase?.auth
+                  .signOut()
+                  .then(({ error }) => {
+                    if (error) setMessage(error.message);
+                    else router.replace("/profile");
+                  })
+                  .catch(() => setMessage("Could not sign out. Try again."));
+              }}
+            />
+            <Button
+              secondary
+              label="Cancel"
+              onPress={() => setConfirmSignOut(false)}
+            />
+          </View>
+        ) : (
+          <Button
+            secondary
+            label="Sign out"
+            onPress={() => {
+              setConfirmDelete(false);
+              setConfirmSignOut(true);
+            }}
+          />
+        )
       ) : null}
       {session ? (
         confirmDelete ? (
@@ -195,18 +234,21 @@ export default function Settings() {
               padding: 14,
               borderRadius: 16,
               borderWidth: 1.5,
-              borderColor: "#E0565B",
+              borderColor: DANGER,
             }}
           >
-            <T bold>Delete your account for good?</T>
+            <T bold style={{ color: DANGER }}>
+              Delete your account for good?
+            </T>
             <T size={13} muted>
-              Your account, username and everything saved with it on our
-              server are deleted right away. This cannot be undone. Food,
-              diary and goals stored only on this phone stay until you delete
-              the app. An active subscription is not cancelled here; manage
-              it in your App Store or Google Play settings.
+              Your account, username and everything saved with it on our server
+              are deleted right away. This cannot be undone. Food, diary and
+              goals stored only on this phone stay until you delete the app. An
+              active subscription is not cancelled here; manage it in your App
+              Store or Google Play settings.
             </T>
             <Button
+              danger
               label={deleting ? "Deleting..." : "Delete my account"}
               disabled={deleting}
               onPress={() => {
@@ -233,21 +275,40 @@ export default function Settings() {
           </View>
         ) : (
           <Button
+            danger
             secondary
             label="Delete account"
-            onPress={() => setConfirmDelete(true)}
+            onPress={() => {
+              setConfirmSignOut(false);
+              setConfirmDelete(true);
+            }}
           />
         )
       ) : null}
       {message ? <T accessibilityRole="alert">{message}</T> : null}
       <Row style={{ justifyContent: "center", gap: 20, paddingTop: 8 }}>
-        <T size={13} muted accessibilityRole="link" onPress={() => openLegal("terms")}>
+        <T
+          size={13}
+          muted
+          accessibilityRole="link"
+          onPress={() => openLegal("terms")}
+        >
           Terms of Use
         </T>
-        <T size={13} muted accessibilityRole="link" onPress={() => openLegal("privacy")}>
+        <T
+          size={13}
+          muted
+          accessibilityRole="link"
+          onPress={() => openLegal("privacy")}
+        >
           Privacy Policy
         </T>
-        <T size={13} muted accessibilityRole="link" onPress={() => openLegal("imprint")}>
+        <T
+          size={13}
+          muted
+          accessibilityRole="link"
+          onPress={() => openLegal("imprint")}
+        >
           Imprint
         </T>
       </Row>

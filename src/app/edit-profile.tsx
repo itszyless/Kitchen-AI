@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { View } from "react-native";
+import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { Redirect, router } from "expo-router";
 import { Screen, Back, T, Field, Button, Loading } from "@/components/ui";
 import { useAuth } from "@/services/supabase/AuthProvider";
@@ -57,6 +59,12 @@ export default function EditProfile() {
       <T size={28} bold>
         Make it yours.
       </T>
+      <View style={{ alignItems: "center", gap: 8 }}>
+        <ProfileAvatar size={104} />
+        <T muted size={12}>
+          Tap to change your photo. It stays on this device.
+        </T>
+      </View>
       <T bold size={14}>
         Username
       </T>

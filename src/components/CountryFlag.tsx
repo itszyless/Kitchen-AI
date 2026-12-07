@@ -9,7 +9,13 @@ const svgs = flags as unknown as Record<string, string | undefined>;
  * A real flag image (3:2) for an ISO country code. Emoji flags are not drawn
  * on Windows, which shows letters such as "AT" instead.
  */
-export function CountryFlag({ code, width = 24 }: { code?: string; width?: number }) {
+export function CountryFlag({
+  code,
+  width = 24,
+}: {
+  code?: string;
+  width?: number;
+}) {
   const c = useTheme();
   const xml = code ? svgs[code.toUpperCase()] : undefined;
   const height = Math.round((width * 2) / 3);

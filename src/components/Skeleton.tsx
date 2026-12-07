@@ -67,7 +67,10 @@ export function SkeletonList({
       accessibilityRole="progressbar"
     >
       {Array.from({ length: rows }, (_, i) => (
-        <View key={i} style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
+        <View
+          key={i}
+          style={{ flexDirection: "row", gap: 14, alignItems: "center" }}
+        >
           <Skeleton width={thumb} height={thumb} radius={14} />
           <View style={{ flex: 1, gap: 8 }}>
             <Skeleton width={`${78 - (i % 3) * 14}%`} height={15} />
@@ -87,7 +90,9 @@ export function SkeletonImage({
 }: ImageProps & { radius?: number }) {
   const [loaded, setLoaded] = useState(false);
   return (
-    <View style={[{ overflow: "hidden", borderRadius: radius }, style as ViewStyle]}>
+    <View
+      style={[{ overflow: "hidden", borderRadius: radius }, style as ViewStyle]}
+    >
       {!loaded ? (
         <Skeleton
           width="100%"

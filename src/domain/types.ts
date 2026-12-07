@@ -60,6 +60,8 @@ export type Preferences = {
   showCountry?: boolean;
   showDiet?: boolean;
   showAllergies?: boolean;
+  /** Profile photo as a small data URI, stored only on this device. */
+  avatar?: string;
   notificationsEnabled?: boolean;
   cookingGoal?: string;
   cookingChallenge?: string;

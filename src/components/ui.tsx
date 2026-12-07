@@ -157,17 +157,21 @@ export function Row({
     </View>
   );
 }
+export const DANGER = "#E0484E";
 export function Button({
   label,
   onPress,
   secondary = false,
   disabled = false,
+  danger = false,
   icon: Icon,
 }: {
   label: string;
   onPress: () => void;
   secondary?: boolean;
   disabled?: boolean;
+  /** Red, for destructive actions. With secondary: red text on a light tint. */
+  danger?: boolean;
   icon?: LucideIcon;
 }) {
   const c = useTheme();
@@ -178,9 +182,13 @@ export function Button({
     ? c.dark
       ? "#8E8E93"
       : "#FFFFFF"
-    : secondary
-      ? c.text
-      : c.onPrimary;
+    : danger
+      ? secondary
+        ? DANGER
+        : "#FFFFFF"
+      : secondary
+        ? c.text
+        : c.onPrimary;
   return (
     <Animated.View style={a}>
       <Pressable
@@ -203,9 +211,15 @@ export function Button({
             ? c.dark
               ? "#3A3A3F"
               : "#D1D1D6"
-            : secondary
-              ? c.surface
-              : c.primary,
+            : danger
+              ? secondary
+                ? c.dark
+                  ? "#3A1E20"
+                  : "#FDECEC"
+                : DANGER
+              : secondary
+                ? c.surface
+                : c.primary,
           borderRadius: 999,
           minHeight: 56,
           paddingHorizontal: 22,
