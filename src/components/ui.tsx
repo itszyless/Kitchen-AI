@@ -4,7 +4,6 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  ActivityIndicator,
   Pressable,
   ScrollView,
   Text,
@@ -29,7 +28,7 @@ import * as Haptics from "expo-haptics";
 import { useTheme } from "@/theme/useTheme";
 import { useTranslate } from "@/i18n";
 import { tokens } from "@/theme/tokens";
-import { Brand } from "./Brand";
+import { Skeleton, SkeletonList } from "./Skeleton";
 export function T({
   children,
   size = 16,
@@ -330,6 +329,8 @@ export function Field(props: TextInputProps) {
   const c = useTheme();
   const t = useTranslate();
   const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const bare = StyleSheet.flatten(props.style)?.borderWidth === 0;
   return (
     <View
       style={[
@@ -341,6 +342,14 @@ export function Field(props: TextInputProps) {
         placeholderTextColor={c.muted}
         {...props}
         secureTextEntry={props.secureTextEntry && !visible}
+        onFocus={(e) => {
+          setFocused(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          props.onBlur?.(e);
+        }}
         placeholder={props.placeholder ? t(props.placeholder) : undefined}
         accessibilityLabel={
           props.accessibilityLabel ? t(props.accessibilityLabel) : undefined
@@ -359,6 +368,9 @@ export function Field(props: TextInputProps) {
             fontFamily: "SFRegular",
           },
           props.style,
+          // Web draws its own focus ring; use a themed border instead.
+          Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null,
+          focused && !bare ? { borderColor: c.text } : null,
           props.secureTextEntry ? { paddingRight: 54 } : undefined,
         ]}
       />
@@ -385,6 +397,7 @@ export function Field(props: TextInputProps) {
 }
 export function SearchBar(props: TextInputProps) {
   const c = useTheme();
+  const [focused, setFocused] = useState(false);
   return (
     <Row
       style={{
@@ -392,11 +405,21 @@ export function SearchBar(props: TextInputProps) {
         borderRadius: 999,
         paddingLeft: 16,
         gap: 4,
+        borderWidth: 1.5,
+        borderColor: focused ? c.text : "transparent",
       }}
     >
       <Search color={c.muted} size={20} />
       <Field
         {...props}
+        onFocus={(e) => {
+          setFocused(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          props.onBlur?.(e);
+        }}
         style={{ flex: 1, borderWidth: 0, backgroundColor: "transparent" }}
       />
     </Row>
@@ -458,20 +481,29 @@ export function Empty({ title, body }: { title: string; body: string }) {
     </View>
   );
 }
+/** Full-screen placeholder shaped like a typical page while data loads. */
 export function Loading() {
   const c = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <View
+      accessibilityLabel="Loading"
+      accessibilityRole="progressbar"
       style={{
         flex: 1,
         backgroundColor: c.bg,
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 16,
+        paddingTop: insets.top + 16,
+        paddingHorizontal: 20,
+        gap: 18,
       }}
     >
-      <Brand width={220} />
-      <ActivityIndicator color={c.primary} />
+      <Row style={{ gap: 12 }}>
+        <Skeleton width={44} height={44} radius={22} />
+        <Skeleton width="40%" height={18} />
+      </Row>
+      <Skeleton width="70%" height={30} radius={12} />
+      <Skeleton height={180} radius={24} />
+      <SkeletonList rows={4} />
     </View>
   );
 }

@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/components/Skeleton";
 import { translateRecipe } from "@/services/ai/translation";
 import { useLanguage } from "@/i18n";
 import { substitutionLimit } from "@/services/entitlements";
@@ -225,7 +226,12 @@ export function AISubstitutions({
   return (
     <View style={{ gap: 10 }}>
       {busy ? (
-        <T accessibilityLiveRegion="polite">Checking this recipe…</T>
+        <View style={{ gap: 10 }} accessibilityLiveRegion="polite">
+          <T muted size={13}>
+            Checking this recipe…
+          </T>
+          <SkeletonList rows={2} thumb={44} />
+        </View>
       ) : null}
       {!pantry.length ? (
         <T>You haven’t added any ingredients to your pantry yet.</T>

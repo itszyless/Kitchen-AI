@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { View, type DimensionValue, type ViewStyle } from "react-native";
 import { Image, type ImageProps } from "expo-image";
 import Animated, {
@@ -11,7 +12,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTheme } from "@/theme/useTheme";
 
-/** A softly pulsing placeholder block, like social apps show while loading. */
+/**
+ * A placeholder block with a light band sweeping across it, the loading
+ * look social apps use. With reduced motion it stays still.
+ */
 export function Skeleton({
   width = "100%",
   height = 16,
@@ -25,30 +29,60 @@ export function Skeleton({
 }) {
   const c = useTheme();
   const reduced = useReducedMotion();
-  const pulse = useSharedValue(0);
+  const [w, setW] = useState(0);
+  const sweep = useSharedValue(0);
+  const id = "shimmer" + useId().replace(/[^a-zA-Z0-9]/g, "");
   useEffect(() => {
-    if (reduced) return;
-    pulse.value = withRepeat(
-      withTiming(1, { duration: 850, easing: Easing.inOut(Easing.quad) }),
-      -1,
-      true,
+    if (reduced || !w) return;
+    sweep.set(0);
+    sweep.set(
+      withRepeat(
+        withTiming(1, { duration: 1250, easing: Easing.inOut(Easing.ease) }),
+        -1,
+        false,
+      ),
     );
-  }, [pulse, reduced]);
-  const animated = useAnimatedStyle(() => ({ opacity: 1 - pulse.value * 0.5 }));
+  }, [sweep, reduced, w]);
+  const band = Math.max(80, w * 0.6);
+  const animated = useAnimatedStyle(() => ({
+    transform: [{ translateX: -band + sweep.get() * (w + band) }],
+  }));
+  const highlight = c.dark ? "#3A3D44" : "#F7F7F9";
   return (
-    <Animated.View
+    <View
       accessible={false}
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
       style={[
         {
           width,
           height,
           borderRadius: radius,
-          backgroundColor: c.dark ? "#2C2E34" : "#ECECEF",
+          overflow: "hidden",
+          backgroundColor: c.dark ? "#2C2E34" : "#E9E9EC",
         },
-        animated,
         style,
       ]}
-    />
+    >
+      {!reduced && w ? (
+        <Animated.View
+          style={[
+            { position: "absolute", top: 0, bottom: 0, width: band },
+            animated,
+          ]}
+        >
+          <Svg width="100%" height="100%">
+            <Defs>
+              <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={highlight} stopOpacity={0} />
+                <Stop offset="0.5" stopColor={highlight} stopOpacity={0.9} />
+                <Stop offset="1" stopColor={highlight} stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill={`url(#${id})`} />
+          </Svg>
+        </Animated.View>
+      ) : null}
+    </View>
   );
 }
 
@@ -71,7 +105,7 @@ export function SkeletonList({
           key={i}
           style={{ flexDirection: "row", gap: 14, alignItems: "center" }}
         >
-          <Skeleton width={thumb} height={thumb} radius={14} />
+          {thumb ? <Skeleton width={thumb} height={thumb} radius={14} /> : null}
           <View style={{ flex: 1, gap: 8 }}>
             <Skeleton width={`${78 - (i % 3) * 14}%`} height={15} />
             <Skeleton width={`${44 + (i % 2) * 16}%`} height={12} />

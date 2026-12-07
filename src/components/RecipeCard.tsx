@@ -1,5 +1,5 @@
+import { SkeletonImage } from "@/components/Skeleton";
 import { Pressable, View } from "react-native";
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Bookmark, Clock, Flame, Beef, LucideIcon } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
@@ -36,11 +36,10 @@ export function RecipeCard({
           accessibilityLabel={"Open " + recipe.title}
           onPress={open}
         >
-          <Image
+          <SkeletonImage
             source={recipe.image}
             style={{ width: 100, height: 102, borderRadius: 17 }}
             contentFit="cover"
-            transition={180}
           />
         </Pressable>
         <Pressable
@@ -94,11 +93,10 @@ export function RecipeCard({
           onPress={open}
           style={({ pressed }) => ({ gap: 10, opacity: pressed ? 0.85 : 1 })}
         >
-          <Image
+          <SkeletonImage
             source={recipe.image}
             style={{ height: 150, width: "100%", borderRadius: 22 }}
             contentFit="cover"
-            transition={180}
           />
           <View style={{ gap: 3, paddingHorizontal: 2 }}>
             <T bold size={16} numberOfLines={2}>
@@ -131,11 +129,10 @@ export function RecipeCard({
         onPress={open}
         style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
       >
-        <Image
+        <SkeletonImage
           source={recipe.image}
           style={{ height: 220, width: "100%" }}
           contentFit="cover"
-          transition={180}
         />
         <View style={{ padding: 18, gap: 12 }}>
           <View style={{ gap: 4 }}>

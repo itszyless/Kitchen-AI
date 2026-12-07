@@ -1,10 +1,10 @@
+import { SkeletonImage } from "@/components/Skeleton";
 import {
   filterGroups,
   matchesFilters,
   recipeCategories,
 } from "@/domain/recipe-categories";
 import { router } from "expo-router";
-import { Image } from "expo-image";
 import {
   recipeLibrary,
   libraryEligible,
@@ -281,7 +281,7 @@ export default function Discover() {
           }
         >
           <Row>
-            <Image
+            <SkeletonImage
               source={libraryThumb(r.image)}
               recyclingKey={r.id}
               cachePolicy="memory-disk"

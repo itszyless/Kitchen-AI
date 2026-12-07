@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { View } from "react-native";
+import { Skeleton, SkeletonList } from "@/components/Skeleton";
 import { router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { Screen, Back, T, Button, Field } from "@/components/ui";
@@ -160,7 +162,14 @@ export default function Barcode() {
               />
             </>
           ) : null}
-          {busy ? <T>Looking up…</T> : null}
+          {busy ? (
+            <View style={{ gap: 14 }}>
+              <Skeleton height={180} radius={20} />
+              <Skeleton width="45%" height={14} />
+              <Skeleton width="80%" height={22} />
+              <SkeletonList rows={2} thumb={0} />
+            </View>
+          ) : null}
           {message ? <T accessibilityRole="alert">{message}</T> : null}
           <Button
             secondary

@@ -1,10 +1,10 @@
+import { SkeletonImage } from "@/components/Skeleton";
 import { CookingStage } from "@/components/CookingStage";
 import { useKeepAwake } from "expo-keep-awake";
 import { useRecipeTranslation } from "@/components/RecipeTranslation";
 import { AISubstitutions } from "@/components/AISubstitutions";
 import { useState } from "react";
 import { Linking, View, Pressable } from "react-native";
-import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { Bookmark } from "lucide-react-native";
 import {
@@ -87,7 +87,7 @@ export default function LibraryDetail() {
       </Row>
       {step === null ? (
         <>
-          <Image
+          <SkeletonImage
             source={recipe.image}
             contentFit="cover"
             style={{ height: 300, marginHorizontal: -20 }}

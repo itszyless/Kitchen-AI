@@ -1,9 +1,9 @@
+import { SkeletonImage, SkeletonList } from "@/components/Skeleton";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useCallback, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { View, Pressable, ScrollView } from "react-native";
-import { Image } from "expo-image";
 import { ShoppingBasket, ChevronRight } from "lucide-react-native";
 import { Screen, T, Row, Button, SectionHeader } from "@/components/ui";
 import { AppIcon } from "@/components/app-icon";
@@ -186,6 +186,7 @@ export default function Profile() {
                   ? "Your drafts and published recipes."
                   : "No recipes created yet.")}
         </T>
+        {session && loading ? <SkeletonList rows={2} thumb={0} /> : null}
         {own.map((r) => (
           <View
             key={r.id}
@@ -257,7 +258,7 @@ export default function Profile() {
               }
               style={{ width: 156, gap: 8 }}
             >
-              <Image
+              <SkeletonImage
                 source={{ uri: libraryThumb(r.image) }}
                 style={{ width: 156, height: 114, borderRadius: 17 }}
                 contentFit="cover"
