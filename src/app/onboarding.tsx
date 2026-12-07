@@ -20,6 +20,7 @@ import { acquisitionSources, useAcquisition } from "@/services/acquisition";
 import { useTranslate } from "@/i18n";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { useRef, useState } from "react";
+import { onboardingProgress } from "@/domain/flow";
 import {
   View,
   Pressable,
@@ -138,7 +139,7 @@ export default function Onboarding() {
     "Optional. You can choose not to say.",
     "Choose what matters most to you.",
     "Let’s make everyday cooking easier.",
-    "Your preferences are ready. You can change them in settings.",
+    "Cooking is set. Next, a few quick questions for your daily nutrition goal.",
     "Choose what appears on your profile. You can change each setting later.",
   ];
   const options =
@@ -184,7 +185,7 @@ export default function Onboarding() {
             </Pressable>
           </>
         ) : step === 12 ? (
-          <Button label="Let’s go" onPress={done} />
+          <Button label="Continue" onPress={done} />
         ) : (
           <Button
             label="Continue"
@@ -210,7 +211,7 @@ export default function Onboarding() {
               setPosition((s) => s - 1);
             }}
           />
-          <Progress value={(position / (order.length - 1)) * 100} />
+          <Progress value={onboardingProgress(position)} />
           <LanguagePicker compact />
         </Row>
       ) : (

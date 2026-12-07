@@ -1,3 +1,4 @@
+import { setupProgress } from "@/domain/flow";
 import { useMemo, useState } from "react";
 import { View, Pressable } from "react-native";
 import { Image } from "expo-image";
@@ -377,7 +378,13 @@ export default function Setup() {
           label="Previous step"
           onPress={() => go(-1)}
         />
-        <Progress value={((index + 1) / steps.length) * 100} />
+        <Progress
+          value={
+            editing
+              ? ((index + 1) / steps.length) * 100
+              : setupProgress(index, steps.length)
+          }
+        />
       </Row>
       <Animated.View
         key={step}
