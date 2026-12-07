@@ -54,7 +54,6 @@ import { Screen, T, Button, Row, IconButton, Progress } from "@/components/ui";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
 import { normalize } from "@/domain/matching";
-import { supportsTimerNotifications } from "@/services/timer-notifications";
 
 export default function Onboarding() {
   const acquisition = useAcquisition();
@@ -88,7 +87,6 @@ export default function Onboarding() {
     savePreferences(values);
     mark(step);
   };
-  const finish = useCook((s) => s.finishOnboarding);
   const c = useTheme();
   const t = useTranslate();
   const { height } = useWindowDimensions();
@@ -103,10 +101,8 @@ export default function Onboarding() {
   };
   const done = () => {
     acquisition.submit(p);
-    finish();
-    if (supportsTimerNotifications)
-      router.push({ pathname: "/notifications", params: { onboarding: "1" } });
-    else router.push({ pathname: "/auth", params: { mode: "register" } });
+    // Goal setup, Health and the welcome offer follow; /offer finishes onboarding.
+    router.push("/setup");
   };
   const titles = [
     "Dinner starts here.",

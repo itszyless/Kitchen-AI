@@ -1,4 +1,11 @@
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, useEffect, useState } from "react";
+import Animated, {
+  Easing,
+  useAnimatedProps,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { LucideIcon } from "lucide-react-native";
@@ -123,3 +130,105 @@ export const metricTints = {
   saved: "#E5A23A",
   cooked: "#4AA56C",
 };
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+/** Ring that animates from empty to its value once mounted. */
+export function AnimatedRing({
+  value,
+  size = 180,
+  stroke = 14,
+  duration = 900,
+  children,
+}: PropsWithChildren<{
+  value: number;
+  size?: number;
+  stroke?: number;
+  duration?: number;
+}>) {
+  const c = useTheme();
+  const reduced = useReducedMotion();
+  const r = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * r;
+  const progress = useSharedValue(0);
+  useEffect(() => {
+    progress.value = withTiming(Math.max(0, Math.min(1, value)), {
+      duration: reduced ? 0 : duration,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [value, duration, reduced, progress]);
+  const props = useAnimatedProps(() => ({
+    strokeDashoffset: circumference * (1 - progress.value),
+  }));
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Svg
+        width={size}
+        height={size}
+        style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}
+      >
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={c.soft}
+          strokeWidth={stroke}
+          fill="none"
+        />
+        <AnimatedCircle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={c.primary}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          fill="none"
+          strokeDasharray={`${circumference} ${circumference}`}
+          animatedProps={props}
+        />
+      </Svg>
+      {children}
+    </View>
+  );
+}
+
+/** Number that counts up to its value once mounted. */
+export function CountUp({
+  value,
+  duration = 900,
+  format = (n: number) => Math.round(n).toLocaleString("en-US"),
+  ...props
+}: { value: number; duration?: number; format?: (n: number) => string } & Omit<
+  Parameters<typeof T>[0],
+  "children"
+>) {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(reduced ? value : 0);
+  useEffect(() => {
+    if (reduced) {
+      const t = setTimeout(() => setShown(value), 0);
+      return () => clearTimeout(t);
+    }
+    const start = Date.now();
+    let frame = 0;
+    const tick = () => {
+      const t = Math.min(1, (Date.now() - start) / duration);
+      setShown(value * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, duration, reduced]);
+  return (
+    <T {...props} original>
+      {format(shown)}
+    </T>
+  );
+}

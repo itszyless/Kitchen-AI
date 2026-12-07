@@ -12,7 +12,11 @@ import { useTheme } from "@/theme/useTheme";
 import { useAuth } from "@/services/supabase/AuthProvider";
 import { supabase } from "@/services/supabase/client";
 import { countryFlag, countryName } from "@/domain/countries";
-import { recipeLibrary, libraryEligible } from "@/data/recipeLibrary";
+import {
+  recipeLibrary,
+  libraryEligible,
+  libraryThumb,
+} from "@/data/recipeLibrary";
 type OwnRecipe = { id: string; title: string; status: string; minutes: number };
 export default function Profile() {
   const { session } = useAuth();
@@ -267,7 +271,7 @@ export default function Profile() {
               style={{ width: 156, gap: 8 }}
             >
               <Image
-                source={{ uri: r.image }}
+                source={{ uri: libraryThumb(r.image) }}
                 style={{ width: 156, height: 114, borderRadius: 17 }}
                 contentFit="cover"
               />

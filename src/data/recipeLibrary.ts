@@ -3,6 +3,7 @@ import { Preferences } from "@/domain/types";
 import { recipeCategories } from "@/domain/recipe-categories";
 import { recipeTimes } from "./recipeTimes";
 import { canonicalFood, isStaple } from "@/domain/foods";
+import { normalize } from "@/domain/matching";
 export const recipeLibrary = imported.map((recipe) => {
   const timing = recipeTimes[recipe.id];
   const minutes = timing?.minutes ?? null;
@@ -11,6 +12,15 @@ export const recipeLibrary = imported.map((recipe) => {
     minutes,
     timeSource: timing?.source,
     categories: recipeCategories({ ...recipe, minutes }),
+    /** Pre-normalized text so search does no work per keystroke per recipe. */
+    searchText: normalize(
+      [
+        recipe.title,
+        recipe.cuisine,
+        recipe.category,
+        ...recipe.ingredients.map((i) => i.name),
+      ].join(" "),
+    ),
     /** Canonical, non-staple ingredient names used for pantry matching. */
     foods: [
       ...new Set(
@@ -45,3 +55,7 @@ export function instructionSteps(text: string) {
     .map((line) => line.trim())
     .filter(Boolean);
 }
+
+/** TheMealDB serves resized copies at /small, /medium and /large. */
+export const libraryThumb = (url: string) =>
+  url.includes("themealdb.com/images/media/meals/") ? url + "/medium" : url;

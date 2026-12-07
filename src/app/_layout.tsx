@@ -68,6 +68,8 @@ function Routes() {
         <Stack.Screen name="auth" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="username" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="setup" />
+        <Stack.Screen name="offer" options={{ gestureEnabled: false }} />
         <Stack.Protected
           guard={
             (!session || !needsSocialUsername(session.user)) && onboarded
@@ -90,6 +92,7 @@ function Routes() {
           <Stack.Screen name="review" options={{ gestureEnabled: false }} />
           <Stack.Screen name="shopping" />
           <Stack.Screen name="log" />
+          <Stack.Screen name="health" />
           <Stack.Screen
             name="plus"
             options={{ presentation: "modal", animation: "slide_from_bottom" }}

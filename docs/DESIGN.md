@@ -5,6 +5,7 @@ The owner selected a mostly monochrome direction, using Cal AI's restrained mobi
 ## Composition
 
 - Home: weekly cooking strip, a days-cooked ring card, pantry/saved/cooked stat cards, then one photographic recommendation with time, calorie and protein pills; secondary inspiration below.
+- Goal setup and offer: `/setup` (goal, body, activity, pace, animated plan reveal, Health connect) and `/offer` (spin-to-reveal welcome offer, yearly plan cards with full billed price first and monthly equivalent second, visible close and restore). No countdowns or invented urgency.
 - Recipe detail: full-bleed photo with dark circular header buttons, a rounded sheet, a calorie card and protein/time/servings stat cards (Cal AI meal-detail layout).
 - Navigation: flat bottom bar with four tabs and a separate black circular scan button. Tabs, onboarding, review and active cooking disable swipe-back; flows that finish return with `goHome()` (`src/lib/nav.ts`) so finished screens are not left underneath.
 - Discover: horizontal filters, native filter sheet, compact image/text results.

@@ -17,6 +17,7 @@ import {
   pruneDiary,
 } from "@/domain/diary";
 import { createId } from "@/domain/id";
+import type { Body } from "@/domain/goals";
 export const initialPreferences: Preferences = {
   country: getLocales()[0]?.regionCode || "US",
   allergies: [],
@@ -47,6 +48,13 @@ type CookState = {
   removeFood: (id: string) => void;
   restoreFood: (entry: DiaryEntry) => void;
   setGoals: (goals: Partial<NutritionGoals>) => void;
+  body: Body | null;
+  targetWeightKg: number | null;
+  units: "metric" | "imperial";
+  healthRequested: boolean;
+  setBody: (body: Body, target: number | null) => void;
+  setUnits: (units: "metric" | "imperial") => void;
+  setHealthRequested: (value: boolean) => void;
   markShoppingHint: () => void;
   removeShopping: (index: number) => void;
   restoreShopping: (item: ShoppingItem, index?: number) => void;
@@ -100,6 +108,13 @@ export const useCook = create<CookState>()(
             ? s
             : { diary: [...s.diary, entry] },
         ),
+      body: null,
+      targetWeightKg: null,
+      units: "metric",
+      healthRequested: false,
+      setBody: (body, targetWeightKg) => set({ body, targetWeightKg }),
+      setUnits: (units) => set({ units }),
+      setHealthRequested: (healthRequested) => set({ healthRequested }),
       setGoals: (goals) => set((s) => ({ goals: { ...s.goals, ...goals } })),
       markShoppingHint: () => set({ shoppingHintSeen: true }),
       restoreShopping: (item, index) =>
@@ -212,6 +227,10 @@ export const useCook = create<CookState>()(
         shoppingHintSeen: s.shoppingHintSeen,
         diary: s.diary,
         goals: s.goals,
+        body: s.body,
+        targetWeightKg: s.targetWeightKg,
+        units: s.units,
+        healthRequested: s.healthRequested,
       }),
       onRehydrateStorage: () => (state, error) => {
         if (error) useCook.getState().setStorageError();

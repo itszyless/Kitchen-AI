@@ -4,11 +4,15 @@ import {
 } from "@/domain/recipe-categories";
 import { router } from "expo-router";
 import { Image } from "expo-image";
-import { recipeLibrary, libraryEligible } from "@/data/recipeLibrary";
+import {
+  recipeLibrary,
+  libraryEligible,
+  libraryThumb,
+} from "@/data/recipeLibrary";
 import { SlidersHorizontal } from "lucide-react-native";
 import { CookSheet } from "@/components/CookSheet";
-import { useMemo, useState } from "react";
-import { foodMatches } from "@/domain/foods";
+import { useDeferredValue, useMemo, useState } from "react";
+import { foodMatches, pantryCoverage } from "@/domain/foods";
 import { View, ScrollView, Pressable } from "react-native";
 import {
   Screen,
@@ -39,9 +43,13 @@ export default function Discover() {
           : [...current, filter],
     );
   };
+  const deferredQuery = useDeferredValue(query);
+  const q = normalize(deferredQuery);
   const p = useCook((s) => s.preferences);
   const pantry = useCook((s) => s.pantry);
   const saved = useCook((s) => s.saved);
+  const fromPantry = filters.includes("From my pantry");
+  const categoryFilters = filters.filter((f) => f !== "From my pantry");
   const result = recipes
     .filter((r) => eligible(r, p))
     .filter((r) =>
@@ -57,7 +65,7 @@ export default function Discover() {
       ),
     )
     .filter((r) =>
-      normalize(query)
+      q
         .split(" ")
         .every((t) =>
           normalize(
@@ -82,32 +90,45 @@ export default function Discover() {
     }
     return map;
   }, [pantryNames]);
-  const fromPantry = filters.includes("From my pantry");
-  const categoryFilters = filters.filter((f) => f !== "From my pantry");
-  const libraryAll = recipeLibrary
-    .filter((r) => libraryEligible(r, p))
-    .filter((r) =>
-      matchesCategories(r.categories, categoryFilters, saved.includes(r.id)),
-    )
-    .filter((r) =>
-      normalize(
-        [
-          r.title,
-          r.cuisine,
-          r.category,
-          ...r.ingredients.map((i) => i.name),
-        ].join(" "),
-      ).includes(normalize(query)),
-    );
-  const ratio = (id: string) => {
-    const c = coverage.get(id);
-    return c && c.total ? c.have / c.total : 0;
-  };
-  const library = fromPantry
-    ? libraryAll
-        .filter((r) => (coverage.get(r.id)?.have ?? 0) > 0)
-        .sort((a, b) => ratio(b.id) - ratio(a.id))
-    : libraryAll;
+  const shown = result
+    .map((r) => ({
+      recipe: r,
+      score: Math.max(
+        match(r, pantry).score,
+        pantryCoverage(
+          r.ingredients.map((i) => ingredientById[i.ingredientId]?.name ?? ""),
+          pantryNames,
+        ).score,
+      ),
+    }))
+    .filter((x) => !fromPantry || x.score > 0)
+    .sort((a, b) => (fromPantry ? b.score - a.score : 0));
+  const libraryAll = useMemo(
+    () =>
+      recipeLibrary.filter(
+        (r) =>
+          libraryEligible(r, p) &&
+          matchesCategories(
+            r.categories,
+            categoryFilters,
+            saved.includes(r.id),
+          ) &&
+          (!q || r.searchText.includes(q)),
+      ),
+    // categoryFilters is derived from filters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [p, filters, saved, q],
+  );
+  const library = useMemo(() => {
+    if (!fromPantry) return libraryAll;
+    const ratio = (id: string) => {
+      const c = coverage.get(id);
+      return c && c.total ? c.have / c.total : 0;
+    };
+    return libraryAll
+      .filter((r) => (coverage.get(r.id)?.have ?? 0) > 0)
+      .sort((a, b) => ratio(b.id) - ratio(a.id));
+  }, [fromPantry, libraryAll, coverage]);
   return (
     <Screen>
       <Row style={{ justifyContent: "space-between" }}>
@@ -172,15 +193,15 @@ export default function Discover() {
         </T>
       ) : null}
       <T muted size={13}>
-        {result.length + library.length} recipes · tailored to your food
+        {shown.length + library.length} recipes · tailored to your food
         preferences
       </T>
       <View style={{ gap: 8 }}>
-        {result.map((r) => (
+        {shown.map(({ recipe: r, score }) => (
           <RecipeCard
             key={r.id}
             recipe={r}
-            score={pantry.length ? match(r, pantry).score : undefined}
+            score={pantry.length ? score : undefined}
             compact
           />
         ))}
@@ -196,7 +217,9 @@ export default function Discover() {
         >
           <Row>
             <Image
-              source={r.image}
+              source={libraryThumb(r.image)}
+              recyclingKey={r.id}
+              cachePolicy="memory-disk"
               style={{ width: 96, height: 96, borderRadius: 20 }}
               contentFit="cover"
             />
@@ -235,7 +258,7 @@ export default function Discover() {
           onPress={() => setVisibleCount((n) => n + 20)}
         />
       ) : null}
-      {!result.length && !library.length ? (
+      {!shown.length && !library.length ? (
         <Empty
           title="A fresh search?"
           body="Try an ingredient or a cuisine, or change the filters. Allergy exclusions are always applied."

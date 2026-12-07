@@ -1,0 +1,62 @@
+/**
+ * Daily calorie and protein goal from body measurements.
+ * Mifflin-St Jeor resting energy x activity factor, adjusted for the chosen
+ * weekly pace (about 7,700 kcal per kg of body weight). A starting point the
+ * user can edit, not medical advice.
+ */
+export type GoalKind = "lose" | "maintain" | "gain" | "healthier";
+export type Activity = "low" | "light" | "moderate" | "high";
+export type Body = {
+  sex: "Male" | "Female" | "Unspecified";
+  age: number;
+  heightCm: number;
+  weightKg: number;
+  activity: Activity;
+  goal: GoalKind;
+  /** kg per week, used for lose and gain. */
+  pace: number;
+};
+export const activityFactors: Record<Activity, number> = {
+  low: 1.2,
+  light: 1.375,
+  moderate: 1.55,
+  high: 1.725,
+};
+export const paces = [0.25, 0.5, 0.75] as const;
+
+export function restingEnergy(b: Pick<Body, "sex" | "age" | "heightCm" | "weightKg">) {
+  const base = 10 * b.weightKg + 6.25 * b.heightCm - 5 * b.age;
+  const offset = b.sex === "Male" ? 5 : b.sex === "Female" ? -161 : -78;
+  return base + offset;
+}
+export function dailyGoal(b: Body) {
+  const maintenance = restingEnergy(b) * activityFactors[b.activity];
+  const delta =
+    b.goal === "lose"
+      ? -(b.pace * 7700) / 7
+      : b.goal === "gain"
+        ? (b.pace * 7700) / 7
+        : 0;
+  const floor = b.sex === "Male" ? 1500 : 1200;
+  const kcal = Math.max(floor, Math.round((maintenance + delta) / 10) * 10);
+  const perKg = b.goal === "maintain" || b.goal === "healthier" ? 1.2 : 1.6;
+  const protein = Math.round(b.weightKg * perKg);
+  return {
+    kcal,
+    protein,
+    maintenance: Math.round(maintenance / 10) * 10,
+    /** True when the floor stopped a deficit from going lower. */
+    limited: b.goal === "lose" && kcal === floor && maintenance + delta < floor,
+  };
+}
+/** Weeks to reach a target weight at the chosen pace, or null. */
+export function weeksToTarget(b: Body, targetKg: number | null) {
+  if (!targetKg || b.goal === "maintain" || b.goal === "healthier") return null;
+  const diff = b.goal === "lose" ? b.weightKg - targetKg : targetKg - b.weightKg;
+  if (diff <= 0) return null;
+  return Math.ceil(diff / b.pace);
+}
+export const lbToKg = (lb: number) => lb * 0.45359237;
+export const kgToLb = (kg: number) => kg / 0.45359237;
+export const inToCm = (inches: number) => inches * 2.54;
+export const cmToIn = (cm: number) => cm / 2.54;

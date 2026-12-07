@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { View, Pressable, ScrollView } from "react-native";
 import { Image } from "expo-image";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { Plus, Check, X } from "lucide-react-native";
 import {
@@ -10,6 +10,7 @@ import {
   T,
   Row,
   Chip,
+  SearchBar,
   Field,
   Button,
   SectionHeader,
@@ -24,7 +25,7 @@ import {
   mealTotals,
   parseEntry,
 } from "@/domain/diary";
-import { eligible } from "@/domain/matching";
+import { eligible, normalize } from "@/domain/matching";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
 
@@ -41,7 +42,6 @@ export default function LogFood() {
   );
   const diary = useCook((s) => s.diary);
   const goals = useCook((s) => s.goals);
-  const setGoals = useCook((s) => s.setGoals);
   const p = useCook((s) => s.preferences);
   const logFood = useCook((s) => s.logFood);
   const removeFood = useCook((s) => s.removeFood);
@@ -51,8 +51,6 @@ export default function LogFood() {
   const [protein, setProtein] = useState("");
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [removed, setRemoved] = useState<DiaryEntry | null>(null);
-  const [goalKcal, setGoalKcal] = useState(String(goals.kcal));
-  const [goalProtein, setGoalProtein] = useState(String(goals.protein));
   useEffect(() => {
     if (!removed) return;
     const t = setTimeout(() => setRemoved(null), 6000);
@@ -65,7 +63,31 @@ export default function LogFood() {
   }, [justAdded]);
   const entry = parseEntry(name, kcal, protein);
   const logged = mealTotals(diary, day, meal);
-  const options = recipes.filter((r) => r.calories > 0 && eligible(r, p));
+  const [search, setSearch] = useState("");
+  const deferred = useDeferredValue(search);
+  const q = normalize(deferred);
+  const options = useMemo(
+    () =>
+      recipes.filter(
+        (r) =>
+          r.calories > 0 &&
+          eligible(r, p) &&
+          (!q || normalize(r.title).includes(q)),
+      ),
+    [p, q],
+  );
+  const recent = useMemo(() => {
+    const seen = new Set<string>();
+    const list: DiaryEntry[] = [];
+    for (let i = diary.length - 1; i >= 0 && list.length < 8; i--) {
+      const e = diary[i];
+      const key = e.name.toLowerCase();
+      if (seen.has(key) || e.recipeId) continue;
+      seen.add(key);
+      if (!q || normalize(e.name).includes(q)) list.push(e);
+    }
+    return list;
+  }, [diary, q]);
   const add = (e: {
     name: string;
     kcal: number;
@@ -78,16 +100,6 @@ export default function LogFood() {
       Haptics.NotificationFeedbackType.Success,
     ).catch(() => {});
   };
-  const goalK = Number(goalKcal);
-  const goalP = Number(goalProtein);
-  const goalValid =
-    Number.isFinite(goalK) &&
-    goalK >= 800 &&
-    goalK <= 6000 &&
-    Number.isFinite(goalP) &&
-    goalP >= 0 &&
-    goalP <= 400;
-  const goalChanged = goalK !== goals.kcal || goalP !== goals.protein;
   return (
     <Screen style={{ gap: 20 }}>
       <Back title={day === today ? "Log food · Today" : "Log food · " + day} />
@@ -180,7 +192,69 @@ export default function LogFood() {
           </Pressable>
         </Row>
       ) : null}
-      <SectionHeader title="From your recipes" />
+      <SearchBar
+        accessibilityLabel="Search foods"
+        placeholder="Search recent foods and recipes"
+        value={search}
+        onChangeText={setSearch}
+        returnKeyType="search"
+        autoCorrect={false}
+      />
+      {recent.length ? (
+        <>
+          <SectionHeader title="Recent" />
+          <View style={{ gap: 8 }}>
+            {recent.map((e) => {
+              const done = justAdded === e.name;
+              return (
+                <Row
+                  key={e.id}
+                  style={{
+                    gap: 12,
+                    backgroundColor: c.surface,
+                    borderRadius: 18,
+                    paddingLeft: 16,
+                    paddingRight: 8,
+                    paddingVertical: 8,
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <T bold size={16} original numberOfLines={1}>
+                      {e.name}
+                    </T>
+                    <T muted size={13} original>
+                      {`${e.kcal} kcal${e.protein ? ` · ${e.protein} g protein` : ""}`}
+                    </T>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={"Log " + e.name + " again"}
+                    onPress={() =>
+                      add({ name: e.name, kcal: e.kcal, protein: e.protein })
+                    }
+                    style={({ pressed }) => ({
+                      width: 40,
+                      height: 40,
+                      borderRadius: 20,
+                      backgroundColor: done ? c.success : c.primary,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      opacity: pressed ? 0.8 : 1,
+                    })}
+                  >
+                    {done ? (
+                      <Check size={20} color="#FFFFFF" />
+                    ) : (
+                      <Plus size={20} color={c.onPrimary} strokeWidth={2.4} />
+                    )}
+                  </Pressable>
+                </Row>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
+      {options.length ? <SectionHeader title="From your recipes" /> : null}
       <View style={{ gap: 10 }}>
         {options.map((r) => {
           const done = justAdded === r.id;
@@ -271,7 +345,40 @@ export default function LogFood() {
           setProtein("");
         }}
       />
-      <SectionHeader title="Daily goal" />
+      <SectionHeader
+        title="Daily goal"
+        action="Recalculate"
+        onPress={() =>
+          router.push({ pathname: "/setup", params: { edit: "1" } })
+        }
+      />
+      <GoalEditor key={`${goals.kcal}-${goals.protein}`} />
+      <T muted size={13}>
+        Goals come from your plan, or from general nutrition-label values (2,000
+        kcal, 50 g protein) if you skipped it. This is not medical or dietary
+        advice. Recipe values are estimates per serving.
+      </T>
+    </Screen>
+  );
+}
+
+function GoalEditor() {
+  const goals = useCook((s) => s.goals);
+  const setGoals = useCook((s) => s.setGoals);
+  const [goalKcal, setGoalKcal] = useState(String(goals.kcal));
+  const [goalProtein, setGoalProtein] = useState(String(goals.protein));
+  const goalK = Number(goalKcal);
+  const goalP = Number(goalProtein);
+  const valid =
+    Number.isFinite(goalK) &&
+    goalK >= 800 &&
+    goalK <= 6000 &&
+    Number.isFinite(goalP) &&
+    goalP >= 0 &&
+    goalP <= 400;
+  const changed = goalK !== goals.kcal || goalP !== goals.protein;
+  return (
+    <>
       <Row style={{ gap: 10 }}>
         <Field
           accessibilityLabel="Daily calorie goal"
@@ -290,21 +397,16 @@ export default function LogFood() {
           style={{ flex: 1 }}
         />
       </Row>
-      {goalChanged ? (
+      {changed ? (
         <Button
           secondary
           label="Save goal"
-          disabled={!goalValid}
+          disabled={!valid}
           onPress={() =>
             setGoals({ kcal: Math.round(goalK), protein: Math.round(goalP) })
           }
         />
       ) : null}
-      <T muted size={13}>
-        Starting goals use general nutrition-label reference values (2,000 kcal,
-        50 g protein). Set your own; this is not medical or dietary advice.
-        Recipe values are estimates per serving.
-      </T>
-    </Screen>
+    </>
   );
 }

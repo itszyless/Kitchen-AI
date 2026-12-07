@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
 import { View, Pressable } from "react-native";
+import { activeEnergyToday, healthName } from "@/services/health";
+import { dayKey } from "@/domain/activity";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import {
@@ -29,6 +32,17 @@ export function DiarySummary({ day }: { day: string }) {
   const diary = useCook((s) => s.diary);
   const goals = useCook((s) => s.goals);
   const total = dayTotals(diary, day);
+  const [burned, setBurned] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    if (day === dayKey())
+      void activeEnergyToday().then((v) => {
+        if (active) setBurned(v);
+      });
+    return () => {
+      active = false;
+    };
+  }, [day]);
   const remaining = goals.kcal - total.kcal;
   const over = remaining < 0;
   return (
@@ -51,22 +65,47 @@ export function DiarySummary({ day }: { day: string }) {
             Eaten
           </T>
         </View>
-        <Ring value={total.kcal / Math.max(1, goals.kcal)} size={136} stroke={10}>
+        <Ring
+          value={total.kcal / Math.max(1, goals.kcal)}
+          size={136}
+          stroke={10}
+        >
           <T bold size={30} original style={{ letterSpacing: -1 }}>
             {fmt(Math.abs(remaining))}
           </T>
           <T muted size={13}>
             {over ? "kcal over" : "kcal left"}
           </T>
+          <T muted size={12} original>
+            {`of ${fmt(goals.kcal)}`}
+          </T>
         </Ring>
-        <View style={{ flex: 1, alignItems: "center", gap: 2 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            burned === null
+              ? `Connect ${healthName} to see calories burned`
+              : `${burned} kcal burned`
+          }
+          disabled={burned !== null}
+          onPress={() => router.push("/health")}
+          style={{ flex: 1, alignItems: "center", gap: 2 }}
+        >
           <T bold size={22} original>
-            {fmt(goals.kcal)}
+            {burned === null ? "–" : fmt(burned)}
           </T>
           <T muted size={14}>
-            Goal
+            Burned
           </T>
-        </View>
+          {burned === null ? (
+            <T
+              size={12}
+              style={{ fontWeight: "700", textDecorationLine: "underline" }}
+            >
+              Connect
+            </T>
+          ) : null}
+        </Pressable>
       </Row>
       <View style={{ gap: 8 }}>
         <Row style={{ justifyContent: "space-between" }}>
