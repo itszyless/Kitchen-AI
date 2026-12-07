@@ -38,6 +38,7 @@ import {
 } from "@/components/ui";
 import { Ruler } from "@/components/Ruler";
 import { AnimatedRing, CountUp } from "@/components/metrics";
+import { macroColors } from "@/components/diary";
 import {
   Activity,
   Body,
@@ -213,7 +214,12 @@ export default function Setup() {
     }
     if (steps[index] === "plan" && delta > 0) {
       setBody(body, directional ? targetKg : null);
-      setGoals({ kcal: plan.kcal, protein: plan.protein });
+      setGoals({
+        kcal: plan.kcal,
+        protein: plan.protein,
+        carbs: plan.carbs,
+        fat: plan.fat,
+      });
     }
     if (steps[index] === "target" && delta > 0) {
       // keep pace sensible for small differences
@@ -270,7 +276,7 @@ export default function Setup() {
   const titles: Record<StepId, [string, string]> = {
     goal: [
       "What’s your goal?",
-      "We’ll set daily calories and protein to match.",
+      "We’ll set daily calories and macros to match.",
     ],
     sex: [
       "Which formula should we use?",
@@ -335,7 +341,12 @@ export default function Setup() {
             onPress={() => {
               if (editing && step === "plan") {
                 setBody(body, directional ? targetKg : null);
-                setGoals({ kcal: plan.kcal, protein: plan.protein });
+                setGoals({
+                  kcal: plan.kcal,
+                  protein: plan.protein,
+                  carbs: plan.carbs,
+                  fat: plan.fat,
+                });
                 finish();
               } else go(1);
             }}
@@ -560,37 +571,51 @@ export default function Setup() {
               </T>
             </AnimatedRing>
             <Row style={{ gap: 10, alignSelf: "stretch" }}>
-              {[
-                ["Protein", `${plan.protein} g`],
+              {(
                 [
-                  "Maintenance",
-                  `${plan.maintenance.toLocaleString("en-US")} kcal`,
-                ],
-              ].map(([label, value], i) => (
+                  ["Protein", plan.protein, "protein"],
+                  ["Carbs", plan.carbs, "carbs"],
+                  ["Fat", plan.fat, "fat"],
+                ] as const
+              ).map(([label, grams, key], i) => (
                 <Animated.View
                   key={label}
                   entering={
                     reduced
                       ? undefined
-                      : FadeIn.delay(500 + i * 150).duration(300)
+                      : FadeIn.delay(500 + i * 120).duration(300)
                   }
                   style={{
                     flex: 1,
                     borderRadius: 20,
-                    backgroundColor: c.surface,
-                    padding: 16,
-                    gap: 2,
+                    borderWidth: 1.5,
+                    borderColor: c.border,
+                    padding: 14,
+                    gap: 8,
                   }}
                 >
-                  <T muted size={13}>
-                    {label}
-                  </T>
+                  <Row style={{ gap: 6 }}>
+                    <View
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: 4,
+                        backgroundColor: macroColors[key],
+                      }}
+                    />
+                    <T muted size={13}>
+                      {label}
+                    </T>
+                  </Row>
                   <T bold size={20} original>
-                    {value}
+                    {`${grams} g`}
                   </T>
                 </Animated.View>
               ))}
             </Row>
+            <T muted size={14} original>
+              {`Maintenance: ${plan.maintenance.toLocaleString("en-US")} kcal a day`}
+            </T>
             {targetDate ? (
               <Animated.View
                 entering={reduced ? undefined : FadeIn.delay(800).duration(300)}
@@ -659,7 +684,7 @@ export default function Setup() {
             </View>
             <View style={{ gap: 16 }}>
               {[
-                "Save the meals you log with calories and protein",
+                "Save the meals you log with calories and macros",
                 "See calories burned next to what you’ve eaten",
                 "Keep your goal in step with your latest weight",
               ].map((line) => (

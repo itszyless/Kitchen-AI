@@ -4,7 +4,8 @@ import { ShoppingSwipe } from "@/components/ShoppingSwipe";
 import { View } from "react-native";
 import { Pressable } from "react-native-gesture-handler";
 import { Check } from "lucide-react-native";
-import { Screen, Back, T, Row, Empty, Progress } from "@/components/ui";
+import * as Haptics from "expo-haptics";
+import { Screen, Back, T, Row, Empty, Progress, Button } from "@/components/ui";
 import { useCook } from "@/state/store";
 import { ingredientById } from "@/data/catalog";
 import { useTheme } from "@/theme/useTheme";
@@ -22,6 +23,8 @@ export default function Shopping() {
   const items = useCook((s) => s.shopping);
   const remove = useCook((s) => s.removeShopping);
   const toggle = useCook((s) => s.toggleShopping);
+  const stock = useCook((s) => s.stockShopping);
+  const checked = items.filter((i) => i.checked).length;
   const c = useTheme();
   return (
     <Screen>
@@ -97,6 +100,17 @@ export default function Shopping() {
           </ShoppingSwipe>
         ))}
       </View>
+      {checked ? (
+        <Button
+          label={`Put ${checked} bought ${checked === 1 ? "item" : "items"} in pantry`}
+          onPress={() => {
+            stock();
+            void Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Success,
+            ).catch(() => {});
+          }}
+        />
+      ) : null}
       {deleted ? (
         <Row
           style={{

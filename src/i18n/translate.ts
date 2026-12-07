@@ -10,7 +10,11 @@ export function translate(text: string, language: Language): string {
     return text.startsWith(" ") || text.endsWith(" ")
       ? `${text.startsWith(" ") ? " " : ""}${value}${text.endsWith(" ") ? " " : ""}`
       : value;
-  if (key.includes(" · ")) return key.split(" · ").map(part => translate(part, language)).join(" · ");
+  if (key.includes(" · "))
+    return key
+      .split(" · ")
+      .map((part) => translate(part, language))
+      .join(" · ");
   const transformed = key
     .replace(/^(\d+) of (\d+)$/, "$1 von $2")
     .replace(/^([0-9.,]+) piece$/, "$1 Stück")
@@ -25,6 +29,14 @@ export function translate(text: string, language: Language): string {
     .replace(/^(\d+)% in your pantry$/, "$1 % in deinem Vorrat")
     .replace(/^Add (\d+) items to pantry$/, "$1 Lebensmittel hinzufügen")
     .replace(/^Step (\d+)$/, "Schritt $1")
+    .replace(
+      /^Put 1 bought item in pantry$/,
+      "1 gekauften Artikel in den Vorrat",
+    )
+    .replace(
+      /^Put (\d+) bought items in pantry$/,
+      "$1 gekaufte Artikel in den Vorrat",
+    )
     .replace(/^Product region · /, "Produktregion · ")
     .replace(/^(\d+)% pantry match$/, "$1 % aus deinem Vorrat");
   return transformed === key ? text : transformed;

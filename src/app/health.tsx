@@ -63,7 +63,7 @@ export default function HealthConnect() {
         </T>
         <View style={{ gap: 16 }}>
           {[
-            "Save the meals you log with calories and protein",
+            "Save the meals you log with calories and macros",
             "See calories burned next to what you’ve eaten",
             "Keep your goal in step with your latest weight",
           ].map((line) => (

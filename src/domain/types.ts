@@ -46,6 +46,9 @@ export type Recipe = {
   servings: number;
   protein: number;
   calories: number;
+  /** Estimated grams per serving, consistent with calories. */
+  carbs?: number;
+  fat?: number;
   cuisine: string;
   tags: string[];
   author: string;

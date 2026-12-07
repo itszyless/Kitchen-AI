@@ -10,13 +10,17 @@ import {
   UtensilsCrossed,
   Apple,
   Plus,
+  Flame,
+  Beef,
+  Wheat,
+  Droplet,
   LucideIcon,
 } from "lucide-react-native";
 import { useTheme } from "@/theme/useTheme";
 import { useCook } from "@/state/store";
-import { dayTotals, mealTotals, meals, Meal } from "@/domain/diary";
-import { Ring } from "./metrics";
-import { Progress, Row, T } from "./ui";
+import { dayTotals, macroGoals, mealTotals, meals, Meal } from "@/domain/diary";
+import { AnimatedRing, CountUp } from "./metrics";
+import { Row, T } from "./ui";
 
 export const mealIcons: Record<Meal, LucideIcon> = {
   Breakfast: Coffee,
@@ -26,12 +30,20 @@ export const mealIcons: Record<Meal, LucideIcon> = {
 };
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
-/** Daily calorie summary: eaten, remaining in a ring, and goal, plus protein. */
+export const macroColors = {
+  protein: "#E0565B",
+  carbs: "#E5A23A",
+  fat: "#3E8BE0",
+};
+
+/** Cal AI style summary: calories left with a ring, eaten and burned, then macros. */
 export function DiarySummary({ day }: { day: string }) {
   const c = useTheme();
   const diary = useCook((s) => s.diary);
-  const goals = useCook((s) => s.goals);
+  const goals = macroGoals(useCook((s) => s.goals));
   const total = dayTotals(diary, day);
+  const remaining = goals.kcal - total.kcal;
+  const over = remaining < 0;
   const [burned, setBurned] = useState<number | null>(null);
   useEffect(() => {
     let active = true;
@@ -43,81 +55,158 @@ export function DiarySummary({ day }: { day: string }) {
       active = false;
     };
   }, [day]);
-  const remaining = goals.kcal - total.kcal;
-  const over = remaining < 0;
+  const macros = [
+    {
+      key: "protein",
+      label: "Protein",
+      icon: Beef,
+      eaten: total.protein,
+      goal: goals.protein,
+    },
+    {
+      key: "carbs",
+      label: "Carbs",
+      icon: Wheat,
+      eaten: total.carbs,
+      goal: goals.carbs,
+    },
+    {
+      key: "fat",
+      label: "Fat",
+      icon: Droplet,
+      eaten: total.fat,
+      goal: goals.fat,
+    },
+  ] as const;
   return (
-    <View
-      style={{
-        borderRadius: 28,
-        borderWidth: 1.5,
-        borderColor: c.border,
-        paddingVertical: 22,
-        paddingHorizontal: 18,
-        gap: 20,
-      }}
-    >
-      <Row style={{ justifyContent: "space-between", gap: 8 }}>
-        <View style={{ flex: 1, alignItems: "center", gap: 2 }}>
-          <T bold size={22} original>
-            {fmt(total.kcal)}
-          </T>
-          <T muted size={14}>
-            Eaten
-          </T>
-        </View>
-        <Ring
-          value={total.kcal / Math.max(1, goals.kcal)}
-          size={136}
-          stroke={10}
-        >
-          <T bold size={30} original style={{ letterSpacing: -1 }}>
-            {fmt(Math.abs(remaining))}
-          </T>
-          <T muted size={13}>
-            {over ? "kcal over" : "kcal left"}
-          </T>
-          <T muted size={12} original>
-            {`of ${fmt(goals.kcal)}`}
-          </T>
-        </Ring>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            burned === null
-              ? `Connect ${healthName} to see calories burned`
-              : `${burned} kcal burned`
-          }
-          disabled={burned !== null}
-          onPress={() => router.push("/health")}
-          style={{ flex: 1, alignItems: "center", gap: 2 }}
-        >
-          <T bold size={22} original>
-            {burned === null ? "–" : fmt(burned)}
-          </T>
-          <T muted size={14}>
-            Burned
-          </T>
-          {burned === null ? (
-            <T
-              size={12}
-              style={{ fontWeight: "700", textDecorationLine: "underline" }}
-            >
-              Connect
-            </T>
-          ) : null}
-        </Pressable>
-      </Row>
-      <View style={{ gap: 8 }}>
+    <View style={{ gap: 12 }}>
+      <View
+        style={{
+          borderRadius: 28,
+          backgroundColor: c.bg,
+          borderWidth: 1.5,
+          borderColor: c.border,
+          padding: 20,
+          gap: 18,
+        }}
+      >
         <Row style={{ justifyContent: "space-between" }}>
-          <T size={14} style={{ fontWeight: "600" }}>
-            Protein
-          </T>
-          <T muted size={14} original>
-            {`${fmt(total.protein)} / ${fmt(goals.protein)} g`}
-          </T>
+          <View style={{ flex: 1, gap: 2 }}>
+            <CountUp
+              value={Math.abs(remaining)}
+              bold
+              size={48}
+              style={{ letterSpacing: -1.8 }}
+            />
+            <T muted size={15}>
+              {over ? "Calories over" : "Calories left"}
+            </T>
+          </View>
+          <AnimatedRing
+            value={total.kcal / Math.max(1, goals.kcal)}
+            size={104}
+            stroke={10}
+            color={over ? c.danger : c.primary}
+          >
+            <Flame size={28} color={c.text} strokeWidth={2} />
+          </AnimatedRing>
         </Row>
-        <Progress value={(total.protein / Math.max(1, goals.protein)) * 100} />
+        <Row
+          style={{
+            borderTopWidth: 1,
+            borderColor: c.border,
+            paddingTop: 14,
+            justifyContent: "space-between",
+          }}
+        >
+          <Stat label="Eaten" value={fmt(total.kcal)} />
+          <View
+            style={{
+              width: 1,
+              alignSelf: "stretch",
+              backgroundColor: c.border,
+            }}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              burned === null
+                ? `Connect ${healthName} to see calories burned`
+                : `${burned} kcal burned`
+            }
+            disabled={burned !== null}
+            onPress={() => router.push("/health")}
+            style={{ flex: 1, alignItems: "center" }}
+          >
+            <Stat
+              label="Burned"
+              value={burned === null ? "Connect" : fmt(burned)}
+            />
+          </Pressable>
+          <View
+            style={{
+              width: 1,
+              alignSelf: "stretch",
+              backgroundColor: c.border,
+            }}
+          />
+          <Stat label="Goal" value={fmt(goals.kcal)} />
+        </Row>
       </View>
+      <Row style={{ gap: 10 }}>
+        {macros.map((m) => {
+          const left = m.goal - m.eaten;
+          const color = macroColors[m.key];
+          return (
+            <View
+              key={m.key}
+              accessible
+              accessibilityLabel={`${m.label}: ${Math.round(m.eaten)} of ${m.goal} grams`}
+              style={{
+                flex: 1,
+                minWidth: 0,
+                borderRadius: 22,
+                borderWidth: 1.5,
+                borderColor: c.border,
+                padding: 14,
+                gap: 12,
+              }}
+            >
+              <View>
+                <CountUp
+                  value={Math.abs(left)}
+                  bold
+                  size={20}
+                  format={(n) => Math.round(n) + "g"}
+                />
+                <T muted size={13} numberOfLines={1}>
+                  {m.label + (left < 0 ? " over" : " left")}
+                </T>
+              </View>
+              <AnimatedRing
+                value={m.eaten / Math.max(1, m.goal)}
+                size={58}
+                stroke={6}
+                color={left < 0 ? c.danger : color}
+              >
+                <m.icon size={18} color={color} strokeWidth={2.2} />
+              </AnimatedRing>
+            </View>
+          );
+        })}
+      </Row>
+    </View>
+  );
+}
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ flex: 1, alignItems: "center", gap: 1 }}>
+      <T bold size={17} original>
+        {value}
+      </T>
+      <T muted size={12}>
+        {label}
+      </T>
     </View>
   );
 }

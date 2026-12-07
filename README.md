@@ -1,167 +1,125 @@
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/images/brand/wordmark-dark.png" />
-  <img src="assets/images/brand/wordmark-light.png" width="440" alt="Kitchen AI" />
+  <img src="assets/images/brand/wordmark-light.png" width="420" alt="Kitchen AI" />
 </picture>
 
-# Kitchen AI
-### What should I cook today?
+### Cook what you have. Eat what fits your goal.
 
-A mobile cooking companion built with React Native and Expo.
+Kitchen AI turns the food already in your kitchen into dinner ideas, then keeps track of what you ate, all in one calm, simple app.
 
-**AI-Assisted Development · Learning Project · Version 0.3.0**
+`Beta` · `iPhone and Android` · `English and Deutsch`
 
-**BETA · Actively developed**
+<br />
 
-Kitchen AI is in active development. Features, design and reliability are being refined through ongoing testing and feedback. This repository documents the current beta and its progress toward a public release.
+<img src="docs/screenshots/home.png" width="230" alt="Home: calories left and protein, carbs and fat for today" />
+&nbsp;
+<img src="docs/screenshots/recipe.png" width="230" alt="A recipe with calories, macros and how much of it you already have" />
+&nbsp;
+<img src="docs/screenshots/plan.png" width="230" alt="Your personal daily plan after onboarding" />
+
 </div>
 
-## About
+<br />
 
-Kitchen AI brings recipes, pantry ingredients, shopping lists and guided cooking into one app. The goal is to make everyday cooking easier while learning how a mobile application connects its interface, data and external services.
+## Why Kitchen AI?
 
-This repository contains the first working development version. It is still being improved and is not an App Store release.
+Most food apps make you choose: a recipe app that has no idea what is in your fridge, or a calorie counter that has no idea how to cook. Kitchen AI does both.
 
-## Latest update
+Snap a photo of your fridge, and it suggests meals you can make tonight. Pick one, cook it step by step, and it lands in your food diary with one tap. Your calories, protein, carbs and fat update on their own.
 
-The interface now uses the supplied outline/filled navigation icons, a compact header and a Monday-first cooking streak panel. Profile includes account editing, community recipe discovery and an honest Plus beta preview. Settings add searchable country/product-region selection, profile visibility controls and a Notifications switch. Password fields include visibility controls and the shared form layout adjusts for the iOS keyboard.
+<br />
 
-Onboarding now continues into a goal setup: goal, height, weight, target weight, activity and pace produce a daily calorie and protein goal (Mifflin-St Jeor with activity factors, a 1,200/1,500 kcal floor and an editable result). A Health connection screen follows; Apple Health and Health Connect adapters are planned but not installed, so it reports that a development build is required. The flow ends with a spin-to-reveal welcome offer (the same offer for everyone, worded as such) and a yearly-plan screen. Prices are labeled preview values from `src/services/billing.ts`; RevenueCat is not installed and `src/services/purchases.ts` never charges, so Plus stays free for accounts during the beta.
+## How it works
 
-A local food diary on Home records calories and protein per meal, with recent foods for one-tap logging and a search field. Burned calories appear once Health data is available. Handwritten recipe values are per-serving estimates and this is not dietary advice.
+| | | |
+| :---: | :---: | :---: |
+| **1. Tell it about you** | **2. Show it your kitchen** | **3. Cook and log** |
+| A few quick questions about your goal, your body and how you like to eat. You get a personal daily target for calories and macros. | Scan your fridge or pantry with the camera, scan a barcode, or just type. Kitchen AI keeps a list of what you have. | Get recipes that match your food and your goal, follow the steps with built-in timers, and log your meal in one tap. |
 
-Ingredient matching uses canonical food names (plurals, descriptors and regional names such as aubergine/eggplant are normalized, and basics like salt and oil are ignored), so scanned or typed pantry items can be matched against all 790 library recipes through the Discover "From my pantry" filter. The kitchen-ai Edge Function asks the vision model for a plain grocery name with each scanned item, uses a role-based substitution prompt, accepts shopping alternatives drawn from the library's most common ingredients, and supports separate `GROQ_VISION_MODEL` and `GROQ_TEXT_MODEL` secrets. Recognition quality still depends on the configured model and photo conditions.
+<br />
 
-The visual system follows a monochrome layout inspired by Cal AI: solid black pill buttons, outlined option cards and pill filters, a flat tab bar with a separate scan button, a weekly cooking strip and progress ring on Home, and a recipe detail sheet with calorie, protein and time cards. Calorie and protein values are shown only for the handwritten recipes that include them. Leaving onboarding, sign-in or a finished cooking session clears the earlier screens, so back gestures cannot return to them. Native appearance and keyboard behavior still require physical-device verification. Profile visibility choices are saved locally and default to hidden; public profiles and community publishing are not yet released. The verification badge means email verified. Future three-day subscription trials are reserved for the yearly plan only.
+## What you can do
 
-Native onboarding now includes an optional notification permission page and a five-second test alert, also accessible through Settings. Guided cooking timers schedule local notifications when permission is granted and notifications are enabled. Canceling a timer, finishing cooking or leaving its cooking screen cancels the pending alert. Local notifications are supported in Expo Go; permission and notification branding there belong to Expo Go. Browser timers remain foreground-only. Physical iPhone delivery validation is pending, and device notification/Focus settings can affect delivery. Paid subscriptions, discount offers and store review prompts remain deferred until an appropriate native build and store setup are available.
+### 🔥 See your day at a glance
+A clean home screen shows how many calories you have left, with rings for protein, carbs and fat that fill up as you eat. Tap any day of the week to look back.
 
-Version 0.3.0 introduces the Kitchen AI identity, supplied logo assets, SF Pro typography, a light default theme, refreshed onboarding, saved cooking goals, birthday selection and username setup. Google OAuth is enabled for the development backend; end-to-end device validation remains pending. Independent installations require their own provider configuration. Usernames are case-insensitively unique and support password sign-in alongside email addresses. Onboarding requires explicit answers and ends with optional account registration or guest access. Guests can browse recipes, manage their pantry and shopping list, and sign in or register later from Profile. AI scanning, substitutions and translation require an account. Email registration stays on a confirmation screen until the email is verified, then continues without re-entering credentials. Native authentication uses Expo Crypto for SHA-256 PKCE, and the date picker uses its current value/dismiss callbacks. New Google accounts complete username setup after authentication; existing accounts sign in directly.
+### 📸 Scan your fridge
+Point the camera at your fridge, a shelf or a grocery bag. Kitchen AI recognizes the food and adds it to your pantry. You can always check and edit what it found.
 
-## Set up on another computer
+### 🍝 Recipes that fit what you have
+Browse almost 800 recipes with photos. Kitchen AI shows how many of the ingredients you already own, so "what can I make right now?" has a real answer.
 
-Install Git and Node.js 22.13 or later, then clone this public repository.
+### 🔄 Smart swaps
+Missing an ingredient? Ask for a substitute that works for that specific recipe, ideally something you already have.
 
-```sh
-git clone https://github.com/itszyless/Kitchen-AI.git
-cd Kitchen-AI
-npm ci
-```
+### 👩‍🍳 Cook step by step
+Big, readable steps and timers that ping you when something is ready, so you can keep your hands on the food and off the screen.
 
-Copy `.env.example` to `.env` and fill in the Supabase URL and publishable key from your project dashboard. Keep private server secrets in Supabase, not on the laptop. Run `npm start` and scan the QR code, or press `w` for the browser preview.
+### ⚡ Log food in seconds
+Search, tap your recent foods, or add something quickly by hand. Undo is always one tap away.
 
-## Previous update
+### 🛒 A shopping list that thinks with you
+Missing ingredients go straight to your list. Tick them off in the store and they move to your pantry.
 
-Version 0.2.0 added 60-day food history with quick repeat, quantity sheets, read-only product identity, optional source nutrition, manual photo capture, automatic barcode scanning, swipe-to-delete shopping items with Undo, animated cooking steps and daily cooking streaks. Recipes now use food categories instead of a catch-all Community filter. Allergy search and custom exclusions are available in Settings.
+### ❤️ Works with Apple Health and Health Connect *(coming soon)*
+Save your meals to Health, and bring in your burned calories and weight so your plan stays up to date.
 
-Substitution requests include the full ingredient list and method. German explanations use the translation service. Free and Plus result limits are two and five; all current accounts retain free Plus access. This is an application-level limit, not a production billing entitlement.
+<br />
 
-Physical-device camera and gesture verification is still needed. AI quality depends on source data and provider availability; suggestions are not guaranteed to be suitable or allergy-safe.
+## Your personal plan
 
-## Features
+During setup, Kitchen AI asks for your goal (lose, keep or gain weight), height, weight, activity level and how fast you want to go. It then calculates a daily calorie target using the widely used Mifflin-St Jeor formula, and splits it into protein, carbs and fat.
 
-- Focused onboarding with age, food preferences and searchable allergy choices.
-- Recipe discovery, saved recipes and a collection of 790 recipes with photos and instructions from TheMealDB. Recipes can appear in several categories; selecting multiple filters shows recipes matching all of them.
-- Pantry quantities, ingredient matching and shopping lists.
-- Guided cooking with readable steps and timers.
-- Product search by country and barcode lookup through Open Food Facts.
-- A shared camera interface for ingredients, fridge photos and barcodes.
-- AI-assisted photo recognition and recipe-specific substitution suggestions.
-- Email registration with a unique username, and email or username/password authentication through Supabase.
-- English and German interface support, with recipe translation and an original-text option.
-- Light and dark themes with a phone-first layout.
+You can change your goal at any time. Kitchen AI never goes below a safe minimum, and it is a cooking and tracking tool, not medical or dietary advice. If you have a health condition, talk to a professional first.
 
-Camera behavior still needs testing on physical devices. AI and product results depend on external services and should be reviewed by the user, especially for allergies.
+<br />
 
-## Technology
+## Kitchen AI Plus
 
-| Area | Tools |
-| --- | --- |
-| Mobile interface | React Native, Expo SDK 57, Expo Router |
-| Application code | TypeScript, React |
-| State and storage | Zustand, AsyncStorage, SecureStore |
-| Backend | Supabase Auth, PostgreSQL, Edge Functions |
-| AI | Groq, accessed through a server-side function |
-| Food data | Open Food Facts, TheMealDB |
-| Quality checks | TypeScript, ESLint, Vitest, database policy tests |
+Kitchen AI is free to use. **Plus** is an optional subscription for people who cook with it every day: more AI scans and smart swaps, and more to come.
 
-## AI-Assisted Development
+* Yearly and monthly plans, with clear prices shown before you buy.
+* New members are offered a welcome discount on the yearly plan. Everyone gets the same offer; the wheel is just a fun way to reveal it.
+* Cancel any time in your App Store or Google Play settings.
 
-AI was used extensively as a development assistant. This includes generating and revising code, exploring interface ideas, debugging errors, writing tests and preparing documentation. This project is not presented as entirely hand-written work.
+> During the beta, paid subscriptions are not switched on yet and the prices shown in the app are previews.
 
-My role included defining the product idea, describing the intended behavior, writing and refining prompts, giving design feedback, testing flows and deciding which changes to keep. Working this way helped me understand that a convincing generated result still needs testing, careful review and iteration.
+<br />
 
-### What I learned
+## Privacy, in plain words
 
-- **React Native:** How screens, reusable components, navigation and application state fit together.
-- **Expo and Expo Go:** How to run a mobile project, use a phone preview and understand the difference between a preview and a release build.
-- **Supabase:** Initial experience with authentication, database tables, access policies and server-side functions.
-- **Google Cloud:** Configuring OAuth clients, consent settings and the Supabase authentication provider.
-- **AI prompting and vibe coding:** How to turn an idea into smaller requests, provide useful feedback and refine generated implementations.
-- **Debugging:** How runtime errors, type checks and tests help reveal problems that are not obvious from the interface.
-- **API integration:** Why external services need validation, error handling, usage limits and protected credentials.
+* Your pantry, diary and goals are stored on your phone.
+* An account is optional. You only need one for AI features like scanning and smart swaps.
+* Photos you scan are sent to our server only to recognize the food, and are not used for advertising.
+* AI can make mistakes. **Always check ingredients yourself if you have allergies.**
 
-These are areas of growing practical experience, rather than claims of expert knowledge. The project also showed me where I need to deepen my independent understanding of the generated code.
+<br />
 
-## Run locally
+## Status
 
-Use Node.js 22.13 or later and an Expo Go version compatible with SDK 57.
+Kitchen AI is in **beta**. The core app works and is being tested and polished on real devices before it comes to the App Store and Google Play. Some features above, like Health and paid Plus, are marked as coming soon because they are not live yet.
 
-```sh
-npm ci
-```
+Want to follow along or share feedback? Open an issue on this page.
 
-Copy `.env.example` to `.env`, then enter your own Supabase project URL and public publishable key. Authentication requires a configured Supabase project. Never add an AI key or a Supabase service-role key to an `EXPO_PUBLIC_` variable.
+<br />
 
-```sh
-npm start
-```
+<details>
+<summary><b>How this app was made</b></summary>
+<br />
 
-Scan the displayed QR code with your phone on the same network. For a browser preview:
+Kitchen AI is a personal project, built with extensive help from AI coding assistants. AI generated and revised much of the code, helped explore designs, fix bugs, write tests and prepare documentation. My role was the product idea, the design direction, describing how things should behave, testing every flow and deciding what to keep.
 
-```sh
-npm run web
-```
+Along the way I gained practical experience with React Native and Expo, Supabase, Google Cloud sign-in, API integration, debugging and turning ideas into clear requests for AI. These are areas of growing experience, not claims of expertise.
 
-On Windows, `scripts/Start-KitchenAI.ps1` is available if Node needs the Windows trusted certificate roots. Run the script as a file, rather than pasting its contents into a terminal.
+Recipes and photos come from [TheMealDB](https://www.themealdb.com), product data from [Open Food Facts](https://world.openfoodfacts.org). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
-The SQL migrations and seed are in `supabase/`. Apply all migrations, including `202609160001_unique_usernames.sql`, and deploy `username-login` for username registration and sign-in. This password-authenticated endpoint uses `verify_jwt = false`, resolves email addresses only on the server, and rate-limits attempts. It requires the standard Supabase URL, anon key and service-role environment variables provided to Edge Functions. The `kitchen-ai` function requires server-side `GROQ_API_KEY` and `GROQ_MODEL` secrets. Its handler validates the signed-in user and enforces usage limits. No hosted credentials are supplied in this repository.
+</details>
 
-## Configure Google sign-in for your own installation
+<details>
+<summary><b>For developers</b></summary>
+<br />
 
-1. Create your own Supabase project and apply the backend setup above.
-2. In Google Cloud, configure Google Auth Platform branding and audience. Add test users if the consent screen is in testing mode.
-3. Create a **Web application** OAuth client for the Supabase browser-based flow. Add `https://<your-project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI.
-4. In Supabase Authentication → Sign In / Providers → Google, enable the provider and enter the Google client ID and client secret. Keep the secret in Supabase, never in the app, README or Git repository.
-5. In Supabase Authentication → URL Configuration, allow `kitchen-ai://auth` for a native development/release build and the exact browser callback used locally, such as `http://localhost:8083/auth`. Use your deployed HTTPS callback for a hosted web installation.
-6. Test a complete sign-in, cancellation, return to the app and sign-out. Native OAuth testing requires a development build with the app's URL scheme; Expo Go is not the supported OAuth test environment. Development-build configuration is planned and is not included yet.
+Setup, architecture, backend configuration, checks and known limits are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). No license for the Kitchen AI code is granted by this README.
 
-In Expo Go, Google sign-in displays an explanation before opening a browser; use email/password or guest access there. A redirect to `localhost` on a phone addresses the phone itself, not the development computer. Check the requested callback against Supabase's allowed redirect URLs when validating a development build.
-
-The local `.env` needs only your Supabase URL and publishable key. Google client secrets, Apple signing keys, AI keys and Supabase service-role credentials must remain outside client bundles and source control. See the [Supabase Google guide](https://supabase.com/docs/guides/auth/social-login/auth-google) and [Expo authentication guide](https://docs.expo.dev/guides/authentication/).
-
-## Checks
-
-```sh
-npm run check
-npm run test:db
-```
-
-The first command runs TypeScript, lint and unit tests. Database tests use embedded PostgreSQL with authentication stand-ins. They do not replace tests against a deployed backend. An iOS JavaScript export also does not prove that native camera behavior or store signing works.
-
-## Current limits
-
-- Pantry and other kitchen state are stored on the device. Complete account-based cloud synchronization is unfinished.
-- Google sign-in is enabled on the development backend; full device validation is pending. Independent deployments need their own credentials and redirect configuration. Apple sign-in is deferred.
-- Kitchen AI Plus is currently free. Paid billing is not connected.
-- Translation coverage and physical-device testing are still being improved.
-- Imported recipes have limited verified dietary metadata, so preference filtering is conservative. Most imports also lack total cooking times. The “Under 20 min” filter includes only known totals below 20 minutes; verified source times are recorded in `src/data/recipeTimes.ts`. Unknown times are not guessed from the cooking instructions.
-- Store submission, account deletion and final privacy documentation remain release work.
-
-## Data and publishing
-
-TheMealDB recipes are retained for development. **A suitable license must be purchased and its terms checked before publishing the app.** This was deliberately deferred until launch, and is recorded in the [release checklist](docs/RELEASE.md).
-
-Open Food Facts data and third-party assets retain their respective terms. See [third-party notices](THIRD_PARTY_NOTICES.md). No license for original Kitchen AI code is granted by this README.
-
-Local environment files, credentials, generated builds and QA account files are excluded from Git.
+</details>

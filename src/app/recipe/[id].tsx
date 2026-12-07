@@ -15,9 +15,12 @@ import {
   Beef,
   Clock,
   Users,
+  Wheat,
+  Droplet,
   LucideIcon,
 } from "lucide-react-native";
-import { StatCard, metricTints } from "@/components/metrics";
+import { StatCard } from "@/components/metrics";
+import { macroColors } from "@/components/diary";
 import { goBack } from "@/lib/nav";
 import {
   Back,
@@ -160,60 +163,82 @@ export default function Detail() {
             onPress={() => setOriginal(!original)}
           />
         ) : null}
-        {r.calories > 0 ? (
-          <Row
-            style={{
-              borderRadius: 24,
-              borderWidth: 1.5,
-              borderColor: c.border,
-              padding: 18,
-              gap: 14,
-            }}
-          >
-            <View
-              style={{
-                width: 52,
-                height: 52,
-                borderRadius: 26,
-                backgroundColor: c.surface,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Flame size={24} color={c.text} strokeWidth={2} />
-            </View>
-            <View style={{ flex: 1 }}>
+        <Row
+          style={{
+            borderRadius: 24,
+            borderWidth: 1.5,
+            borderColor: c.border,
+            padding: 18,
+            gap: 14,
+          }}
+        >
+          {r.calories > 0 ? (
+            <>
+              <View
+                style={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: 26,
+                  backgroundColor: c.surface,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Flame size={24} color={c.text} strokeWidth={2} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <T muted size={14}>
+                  Calories per serving
+                </T>
+                <T bold size={30} original style={{ letterSpacing: -0.8 }}>
+                  {String(r.calories)}
+                </T>
+              </View>
+            </>
+          ) : (
+            <View style={{ flex: 1 }} />
+          )}
+          <View style={{ gap: 8 }}>
+            <Row style={{ gap: 6 }}>
+              <Clock size={16} color={c.muted} />
+              <T muted size={14} original>
+                {r.minutes ? r.minutes + " min" : "–"}
+              </T>
+            </Row>
+            <Row style={{ gap: 6 }}>
+              <Users size={16} color={c.muted} />
               <T muted size={14}>
-                Calories
+                {r.servings === 1 ? "1 serving" : r.servings + " servings"}
               </T>
-              <T bold size={30} original style={{ letterSpacing: -0.8 }}>
-                {String(r.calories)}
-              </T>
-            </View>
-          </Row>
-        ) : null}
-        <Row style={{ gap: 10 }}>
-          {r.protein > 0 ? (
+            </Row>
+          </View>
+        </Row>
+        {r.calories > 0 ? (
+          <Row style={{ gap: 10 }}>
             <StatCard
               value={r.protein + " g"}
               label="Protein"
               icon={Beef}
-              tint={metricTints.protein}
+              tint={macroColors.protein}
             />
-          ) : null}
-          <StatCard
-            value={r.minutes + " min"}
-            label="Total time"
-            icon={Clock}
-            tint={metricTints.time}
-          />
-          <StatCard
-            value={r.servings}
-            label="Servings"
-            icon={Users}
-            tint={metricTints.pantry}
-          />
-        </Row>
+            {r.carbs !== undefined ? (
+              <StatCard
+                value={r.carbs + " g"}
+                label="Carbs"
+                icon={Wheat}
+                tint={macroColors.carbs}
+              />
+            ) : null}
+            {r.fat !== undefined ? (
+              <StatCard
+                value={r.fat + " g"}
+                label="Fat"
+                icon={Droplet}
+                tint={macroColors.fat}
+              />
+            ) : null}
+          </Row>
+        ) : null}
         <View
           style={{
             backgroundColor: c.surface,

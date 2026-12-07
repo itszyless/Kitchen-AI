@@ -41,9 +41,13 @@ export function dailyGoal(b: Body) {
   const kcal = Math.max(floor, Math.round((maintenance + delta) / 10) * 10);
   const perKg = b.goal === "maintain" || b.goal === "healthier" ? 1.2 : 1.6;
   const protein = Math.round(b.weightKg * perKg);
+  const fat = Math.round((kcal * 0.3) / 9);
+  const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
   return {
     kcal,
     protein,
+    carbs,
+    fat,
     maintenance: Math.round(maintenance / 10) * 10,
     /** True when the floor stopped a deficit from going lower. */
     limited: b.goal === "lose" && kcal === floor && maintenance + delta < floor,

@@ -17,6 +17,7 @@ import {
   pruneDiary,
 } from "@/domain/diary";
 import { createId } from "@/domain/id";
+import { ingredientById } from "@/data/catalog";
 import type { Body } from "@/domain/goals";
 export const initialPreferences: Preferences = {
   country: getLocales()[0]?.regionCode || "US",
@@ -69,12 +70,14 @@ type CookState = {
   toggleSaved: (id: string) => void;
   addShopping: (items: RecipeIngredient[]) => void;
   toggleShopping: (index: number) => void;
+  /** Moves ticked shopping items into the pantry. */
+  stockShopping: () => void;
   setTheme: (t: CookState["theme"]) => void;
   complete: () => void;
 };
 export const useCook = create<CookState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       hydrated: false,
       storageError: false,
       onboarded: false,
@@ -121,7 +124,8 @@ export const useCook = create<CookState>()(
         set((s) => {
           if (
             s.shopping.some(
-              (i) => i.ingredientId === item.ingredientId && i.unit === item.unit,
+              (i) =>
+                i.ingredientId === item.ingredientId && i.unit === item.unit,
             )
           )
             return s;
@@ -173,6 +177,20 @@ export const useCook = create<CookState>()(
         })),
       addShopping: (items) =>
         set((s) => ({ shopping: mergeShopping(s.shopping, items) })),
+      stockShopping: () => {
+        const bought = get().shopping.filter((i) => i.checked);
+        if (!bought.length) return;
+        get().addPantry(
+          bought.map((i) => ({
+            id: createId(i.ingredientId),
+            ingredientId: i.ingredientId,
+            name: ingredientById[i.ingredientId]?.name || i.ingredientId,
+            quantity: i.quantity,
+            unit: i.unit,
+          })),
+        );
+        set((s) => ({ shopping: s.shopping.filter((i) => !i.checked) }));
+      },
       toggleShopping: (index) =>
         set((s) => ({
           shopping: s.shopping.map((i, n) =>

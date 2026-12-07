@@ -8,21 +8,45 @@ export type DiaryEntry = {
   name: string;
   kcal: number;
   protein: number;
+  carbs?: number;
+  fat?: number;
   recipeId?: string;
 };
-export type NutritionGoals = { kcal: number; protein: number };
+export type NutritionGoals = {
+  kcal: number;
+  protein: number;
+  carbs?: number;
+  fat?: number;
+};
 /**
  * Starting goals use the general nutrition-label reference values
  * (2,000 kcal and 50 g protein). They are editable and not personal advice.
  */
-export const defaultGoals: NutritionGoals = { kcal: 2000, protein: 50 };
+export const defaultGoals: NutritionGoals = {
+  kcal: 2000,
+  protein: 50,
+  carbs: 275,
+  fat: 78,
+};
+/** Fills carbs and fat: 30% of energy from fat, the rest of energy from carbs. */
+export function macroGoals(g: NutritionGoals) {
+  const fat = g.fat ?? Math.round((g.kcal * 0.3) / 9);
+  const carbs =
+    g.carbs ?? Math.max(0, Math.round((g.kcal - g.protein * 4 - fat * 9) / 4));
+  return { kcal: g.kcal, protein: g.protein, carbs, fat };
+}
 
 export function dayTotals(entries: DiaryEntry[], day: string) {
   return entries
     .filter((e) => e.day === day)
     .reduce(
-      (sum, e) => ({ kcal: sum.kcal + e.kcal, protein: sum.protein + e.protein }),
-      { kcal: 0, protein: 0 },
+      (sum, e) => ({
+        kcal: sum.kcal + e.kcal,
+        protein: sum.protein + e.protein,
+        carbs: sum.carbs + (e.carbs ?? 0),
+        fat: sum.fat + (e.fat ?? 0),
+      }),
+      { kcal: 0, protein: 0, carbs: 0, fat: 0 },
     );
 }
 export function mealTotals(entries: DiaryEntry[], day: string, meal: Meal) {
@@ -42,12 +66,27 @@ export function mealForTime(now = new Date()): Meal {
   return "Snacks";
 }
 /** Validates a manual entry; returns null when the values cannot be logged. */
-export function parseEntry(name: string, kcal: string, protein: string) {
+const grams = (value: string) =>
+  value.trim() ? Number(value.replace(",", ".")) : 0;
+export function parseEntry(
+  name: string,
+  kcal: string,
+  protein: string,
+  carbs = "",
+  fat = "",
+) {
   const k = Number(kcal.replace(",", "."));
-  const p = protein.trim() ? Number(protein.replace(",", ".")) : 0;
   if (!name.trim() || !Number.isFinite(k) || k <= 0 || k > 5000) return null;
-  if (!Number.isFinite(p) || p < 0 || p > 500) return null;
-  return { name: name.trim().slice(0, 60), kcal: Math.round(k), protein: Math.round(p) };
+  const [p, c, f] = [protein, carbs, fat].map(grams);
+  if ([p, c, f].some((g) => !Number.isFinite(g) || g < 0 || g > 500))
+    return null;
+  return {
+    name: name.trim().slice(0, 60),
+    kcal: Math.round(k),
+    protein: Math.round(p),
+    carbs: Math.round(c),
+    fat: Math.round(f),
+  };
 }
 /** Keeps roughly a year of entries so local storage stays small. */
 export function pruneDiary(entries: DiaryEntry[], now = new Date()) {

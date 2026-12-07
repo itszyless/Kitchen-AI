@@ -1,4 +1,4 @@
-import { PropsWithChildren, useEffect, useState } from "react";
+import { PropsWithChildren, useEffect, useRef, useState } from "react";
 import Animated, {
   Easing,
   useAnimatedProps,
@@ -139,12 +139,14 @@ export function AnimatedRing({
   size = 180,
   stroke = 14,
   duration = 900,
+  color,
   children,
 }: PropsWithChildren<{
   value: number;
   size?: number;
   stroke?: number;
   duration?: number;
+  color?: string;
 }>) {
   const c = useTheme();
   const reduced = useReducedMotion();
@@ -159,6 +161,7 @@ export function AnimatedRing({
   }, [value, duration, reduced, progress]);
   const props = useAnimatedProps(() => ({
     strokeDashoffset: circumference * (1 - progress.value),
+    strokeOpacity: progress.value > 0.004 ? 1 : 0,
   }));
   return (
     <View
@@ -186,7 +189,7 @@ export function AnimatedRing({
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={c.primary}
+          stroke={color ?? c.primary}
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
@@ -199,10 +202,10 @@ export function AnimatedRing({
   );
 }
 
-/** Number that counts up to its value once mounted. */
+/** Number that eases from its previous value to the new one. */
 export function CountUp({
   value,
-  duration = 900,
+  duration = 700,
   format = (n: number) => Math.round(n).toLocaleString("en-US"),
   ...props
 }: { value: number; duration?: number; format?: (n: number) => string } & Omit<
@@ -211,16 +214,16 @@ export function CountUp({
 >) {
   const reduced = useReducedMotion();
   const [shown, setShown] = useState(reduced ? value : 0);
+  const from = useRef(reduced ? value : 0);
   useEffect(() => {
-    if (reduced) {
-      const t = setTimeout(() => setShown(value), 0);
-      return () => clearTimeout(t);
-    }
     const start = Date.now();
+    const origin = from.current;
     let frame = 0;
     const tick = () => {
-      const t = Math.min(1, (Date.now() - start) / duration);
-      setShown(value * (1 - Math.pow(1 - t, 3)));
+      const t = reduced ? 1 : Math.min(1, (Date.now() - start) / duration);
+      const next = origin + (value - origin) * (1 - Math.pow(1 - t, 3));
+      from.current = next;
+      setShown(next);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);

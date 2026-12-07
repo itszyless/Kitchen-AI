@@ -62,6 +62,6 @@ export const plusBenefits = [
   },
   {
     title: "Your personal plan",
-    body: "Calorie and protein goals with recipes that fit what you have.",
+    body: "Calorie and macro goals with recipes that fit what you have.",
   },
 ] as const;

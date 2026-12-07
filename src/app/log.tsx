@@ -49,6 +49,8 @@ export default function LogFood() {
   const [name, setName] = useState("");
   const [kcal, setKcal] = useState("");
   const [protein, setProtein] = useState("");
+  const [carbs, setCarbs] = useState("");
+  const [fat, setFat] = useState("");
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [removed, setRemoved] = useState<DiaryEntry | null>(null);
   useEffect(() => {
@@ -61,7 +63,7 @@ export default function LogFood() {
     const t = setTimeout(() => setJustAdded(null), 1600);
     return () => clearTimeout(t);
   }, [justAdded]);
-  const entry = parseEntry(name, kcal, protein);
+  const entry = parseEntry(name, kcal, protein, carbs, fat);
   const logged = mealTotals(diary, day, meal);
   const [search, setSearch] = useState("");
   const deferred = useDeferredValue(search);
@@ -92,6 +94,8 @@ export default function LogFood() {
     name: string;
     kcal: number;
     protein: number;
+    carbs?: number;
+    fat?: number;
     recipeId?: string;
   }) => {
     logFood({ ...e, day, meal });
@@ -142,7 +146,7 @@ export default function LogFood() {
                   {item.name}
                 </T>
                 <T muted size={13} original>
-                  {`${item.kcal} kcal${item.protein ? ` · ${item.protein} g protein` : ""}`}
+                  {macroLine(item)}
                 </T>
               </View>
               <Pressable
@@ -223,14 +227,20 @@ export default function LogFood() {
                       {e.name}
                     </T>
                     <T muted size={13} original>
-                      {`${e.kcal} kcal${e.protein ? ` · ${e.protein} g protein` : ""}`}
+                      {macroLine(e)}
                     </T>
                   </View>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={"Log " + e.name + " again"}
                     onPress={() =>
-                      add({ name: e.name, kcal: e.kcal, protein: e.protein })
+                      add({
+                        name: e.name,
+                        kcal: e.kcal,
+                        protein: e.protein,
+                        carbs: e.carbs,
+                        fat: e.fat,
+                      })
                     }
                     style={({ pressed }) => ({
                       width: 40,
@@ -269,11 +279,15 @@ export default function LogFood() {
                 <T bold size={16} numberOfLines={1}>
                   {r.title}
                 </T>
-                <T
-                  muted
-                  size={13}
-                  original
-                >{`1 serving · ${r.calories} kcal · ${r.protein} g protein`}</T>
+                <T muted size={13} original>
+                  {"1 serving · " +
+                    macroLine({
+                      kcal: r.calories,
+                      protein: r.protein,
+                      carbs: r.carbs,
+                      fat: r.fat,
+                    })}
+                </T>
               </View>
               <Pressable
                 accessibilityRole="button"
@@ -283,6 +297,8 @@ export default function LogFood() {
                     name: r.title,
                     kcal: r.calories,
                     protein: r.protein,
+                    carbs: r.carbs,
+                    fat: r.fat,
                     recipeId: r.id,
                   })
                 }
@@ -332,6 +348,24 @@ export default function LogFood() {
           style={{ flex: 1 }}
         />
       </Row>
+      <Row style={{ gap: 10 }}>
+        <Field
+          accessibilityLabel="Carbs in grams (optional)"
+          placeholder="Carbs (g)"
+          keyboardType="numeric"
+          value={carbs}
+          onChangeText={setCarbs}
+          style={{ flex: 1 }}
+        />
+        <Field
+          accessibilityLabel="Fat in grams (optional)"
+          placeholder="Fat (g)"
+          keyboardType="numeric"
+          value={fat}
+          onChangeText={setFat}
+          style={{ flex: 1 }}
+        />
+      </Row>
       <Button
         label={
           justAdded && justAdded === name.trim() ? "Added" : "Add to " + meal
@@ -343,6 +377,8 @@ export default function LogFood() {
           setName("");
           setKcal("");
           setProtein("");
+          setCarbs("");
+          setFat("");
         }}
       />
       <SectionHeader
@@ -380,22 +416,30 @@ function GoalEditor() {
   return (
     <>
       <Row style={{ gap: 10 }}>
-        <Field
-          accessibilityLabel="Daily calorie goal"
-          placeholder="kcal"
-          keyboardType="numeric"
-          value={goalKcal}
-          onChangeText={setGoalKcal}
-          style={{ flex: 1 }}
-        />
-        <Field
-          accessibilityLabel="Daily protein goal in grams"
-          placeholder="Protein (g)"
-          keyboardType="numeric"
-          value={goalProtein}
-          onChangeText={setGoalProtein}
-          style={{ flex: 1 }}
-        />
+        <View style={{ flex: 1, gap: 6 }}>
+          <T muted size={13}>
+            Calories (kcal)
+          </T>
+          <Field
+            accessibilityLabel="Daily calorie goal"
+            placeholder="kcal"
+            keyboardType="numeric"
+            value={goalKcal}
+            onChangeText={setGoalKcal}
+          />
+        </View>
+        <View style={{ flex: 1, gap: 6 }}>
+          <T muted size={13}>
+            Protein (g)
+          </T>
+          <Field
+            accessibilityLabel="Daily protein goal in grams"
+            placeholder="Protein (g)"
+            keyboardType="numeric"
+            value={goalProtein}
+            onChangeText={setGoalProtein}
+          />
+        </View>
       </Row>
       {changed ? (
         <Button
@@ -403,10 +447,28 @@ function GoalEditor() {
           label="Save goal"
           disabled={!valid}
           onPress={() =>
-            setGoals({ kcal: Math.round(goalK), protein: Math.round(goalP) })
+            setGoals({
+              kcal: Math.round(goalK),
+              protein: Math.round(goalP),
+              carbs: undefined,
+              fat: undefined,
+            })
           }
         />
       ) : null}
     </>
   );
+}
+
+function macroLine(e: {
+  kcal: number;
+  protein: number;
+  carbs?: number;
+  fat?: number;
+}) {
+  const parts = [`${e.kcal} kcal`];
+  if (e.protein) parts.push(`P ${e.protein}g`);
+  if (e.carbs) parts.push(`C ${e.carbs}g`);
+  if (e.fat) parts.push(`F ${e.fat}g`);
+  return parts.join(" · ");
 }

@@ -14,7 +14,10 @@ import { recipes } from "@/data/catalog";
 import { eligible } from "@/domain/matching";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
-import { scheduleTimerAlert, cancelTimerAlert } from "@/services/timer-notifications";
+import {
+  scheduleTimerAlert,
+  cancelTimerAlert,
+} from "@/services/timer-notifications";
 export default function Cooking() {
   useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const { id, servings: servingParam } = useLocalSearchParams<{
@@ -41,12 +44,29 @@ export default function Cooking() {
     if (!end || !r) return;
     let active = true;
     let notificationId: string | null = null;
-    void scheduleTimerAlert(end, r.title, p.notificationsEnabled !== false).then(id => {
-      notificationId = id;
-      if (!active) { if (id) void cancelTimerAlert(id).catch(() => {}); return; }
-      setAlertStatus(id ? "A timer alert is scheduled. Phone settings may silence or delay it." : "Keep Kitchen AI open for alerts, or enable Notifications in Settings.");
-    }).catch(() => { if (active) setAlertStatus("Couldn't schedule an alert. Keep Kitchen AI open for this timer."); });
-    return () => { active = false; if (notificationId) void cancelTimerAlert(notificationId).catch(() => {}); };
+    void scheduleTimerAlert(end, r.title, p.notificationsEnabled !== false)
+      .then((id) => {
+        notificationId = id;
+        if (!active) {
+          if (id) void cancelTimerAlert(id).catch(() => {});
+          return;
+        }
+        setAlertStatus(
+          id
+            ? "A timer alert is scheduled. Phone settings may silence or delay it."
+            : "Keep Kitchen AI open for alerts, or enable Notifications in Settings.",
+        );
+      })
+      .catch(() => {
+        if (active)
+          setAlertStatus(
+            "Couldn't schedule an alert. Keep Kitchen AI open for this timer.",
+          );
+      });
+    return () => {
+      active = false;
+      if (notificationId) void cancelTimerAlert(notificationId).catch(() => {});
+    };
   }, [end, r, p.notificationsEnabled]);
   useEffect(() => {
     if (!end) return;
@@ -97,7 +117,9 @@ export default function Cooking() {
         </T>
         {r.calories > 0 ? (
           <Button
-            label={logged ? "Logged to today’s diary" : "Log 1 serving to diary"}
+            label={
+              logged ? "Logged to today’s diary" : "Log 1 serving to diary"
+            }
             disabled={logged}
             onPress={() => {
               logFood({
@@ -106,6 +128,8 @@ export default function Cooking() {
                 name: r.title,
                 kcal: r.calories,
                 protein: r.protein,
+                carbs: r.carbs,
+                fat: r.fat,
                 recipeId: r.id,
               });
               setLogged(true);
@@ -214,7 +238,8 @@ export default function Cooking() {
         </T>
       ) : null}
       <T size={12} muted>
-        {alertStatus || "Enable timer notifications in Profile for alerts outside the app. Leaving this cooking screen cancels its timer alert."}
+        {alertStatus ||
+          "Enable timer notifications in Profile for alerts outside the app. Leaving this cooking screen cancels its timer alert."}
       </T>
     </Screen>
   );

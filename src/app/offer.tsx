@@ -316,7 +316,7 @@ export default function Offer() {
           {[
             "Recipes matched to your goal and your pantry",
             "Scan your fridge and get smarter swaps",
-            "Track calories and protein with one tap",
+            "Track calories and macros with one tap",
           ].map((line) => (
             <Row key={line} style={{ gap: 12 }}>
               <View
