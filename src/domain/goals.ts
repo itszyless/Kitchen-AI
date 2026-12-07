@@ -92,3 +92,21 @@ export function projection(fromKg: number, toKg: number | null, samples = 48) {
   }
   return points;
 }
+
+/**
+ * Illustrative crash-diet curve for the comparison chart: a fast drop past
+ * the target, then a rebound that ends a little beyond the starting weight.
+ * It is a teaching sketch, not a prediction for any person.
+ */
+export function crashProjection(fromKg: number, toKg: number, samples = 48) {
+  const diff = toKg - fromKg;
+  const points: { t: number; kg: number }[] = [];
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples;
+    const drop = t < 0.32 ? Math.sin((t / 0.32) * (Math.PI / 2)) : 1;
+    const back = t < 0.32 ? 0 : Math.pow((t - 0.32) / 0.68, 1.3);
+    const rel = 1.15 * drop - 1.27 * back;
+    points.push({ t, kg: fromKg + diff * rel });
+  }
+  return points;
+}

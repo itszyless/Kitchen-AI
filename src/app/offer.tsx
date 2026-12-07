@@ -3,9 +3,11 @@ import { View, Pressable } from "react-native";
 import { router } from "expo-router";
 import Svg, { Path, Circle } from "react-native-svg";
 import { Confetti } from "@/components/Confetti";
+import { BrandMark } from "@/components/Brand";
 import Animated, {
   Easing,
   FadeIn,
+  SlideInDown,
   ZoomIn,
   useAnimatedStyle,
   useReducedMotion,
@@ -23,6 +25,7 @@ import {
   Gift,
   Cherry,
   Pizza,
+  MapPin,
   X,
   Check,
   LucideIcon,
@@ -48,6 +51,12 @@ const segments: LucideIcon[] = [
   Pizza,
 ];
 const GIFT = 3;
+const wheel = {
+  rim: "#1E6B43",
+  dark: "#2E9E62",
+  light: "#D9F2E4",
+  gift: "#F4C44E",
+};
 const SLICE = 360 / segments.length;
 /** Clockwise rotation that brings the gift slice under the pointer. */
 const LANDING = 360 * 6 - GIFT * SLICE;
@@ -69,10 +78,15 @@ function leaveOnboarding() {
   else router.replace({ pathname: "/auth", params: { mode: "register" } });
 }
 
-function Wheel({ onDone }: { onDone: () => void }) {
-  const c = useTheme();
+function Wheel({
+  onDone,
+  landed = false,
+}: {
+  onDone?: () => void;
+  landed?: boolean;
+}) {
   const reduced = useReducedMotion();
-  const rotation = useSharedValue(0);
+  const rotation = useSharedValue(landed ? LANDING : 0);
   const [spinning, setSpinning] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -99,7 +113,7 @@ function Wheel({ onDone }: { onDone: () => void }) {
       void Haptics.notificationAsync(
         Haptics.NotificationFeedbackType.Success,
       ).catch(() => {});
-      onDone();
+      onDone?.();
     }, duration + 250);
   };
   return (
@@ -107,15 +121,37 @@ function Wheel({ onDone }: { onDone: () => void }) {
       <View style={{ width: SIZE, height: SIZE, alignSelf: "center" }}>
         <Animated.View style={[{ width: SIZE, height: SIZE }, style]}>
           <Svg width={SIZE} height={SIZE}>
-            <Circle cx={R} cy={R} r={R - 1} fill={c.primary} />
+            <Circle cx={R} cy={R} r={R - 1} fill={wheel.rim} />
             {segments.map((_, i) => (
               <Path
                 key={i}
                 d={slicePath(i)}
-                fill={i === GIFT ? c.accent : i % 2 ? c.surface : c.bg}
+                fill={
+                  i === GIFT ? wheel.gift : i % 2 ? wheel.dark : wheel.light
+                }
               />
             ))}
-            <Circle cx={R} cy={R} r={26} fill={c.primary} />
+            {Array.from({ length: 16 }, (_, i) => {
+              const [x, y] = point(i * 22.5 + 11.25, R - 6);
+              return (
+                <Circle
+                  key={i}
+                  cx={x}
+                  cy={y}
+                  r={3}
+                  fill={i % 2 ? "#FFFFFF" : wheel.gift}
+                />
+              );
+            })}
+            <Circle cx={R} cy={R} r={30} fill="#FFFFFF" />
+            <Circle
+              cx={R}
+              cy={R}
+              r={30}
+              fill="none"
+              stroke={wheel.rim}
+              strokeWidth={4}
+            />
           </Svg>
           {segments.map((Icon, i) => {
             const [x, y] = point(i * SLICE, R * 0.66);
@@ -135,7 +171,7 @@ function Wheel({ onDone }: { onDone: () => void }) {
               >
                 <Icon
                   size={28}
-                  color={i === GIFT ? "#111113" : c.text}
+                  color={i === GIFT ? "#111113" : i % 2 ? "#FFFFFF" : wheel.rim}
                   strokeWidth={1.9}
                 />
               </View>
@@ -146,24 +182,39 @@ function Wheel({ onDone }: { onDone: () => void }) {
           pointerEvents="none"
           style={{
             position: "absolute",
-            top: -10,
-            left: R - 14,
-            width: 0,
-            height: 0,
-            borderLeftWidth: 14,
-            borderRightWidth: 14,
-            borderTopWidth: 26,
-            borderLeftColor: "transparent",
-            borderRightColor: "transparent",
-            borderTopColor: c.primary,
+            top: -26,
+            left: R - 22,
+            width: 44,
+            alignItems: "center",
           }}
+        >
+          <MapPin size={44} color="#FFFFFF" fill="#E0565B" strokeWidth={1.6} />
+        </View>
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: R - 18,
+            top: R - 18,
+            width: 36,
+            height: 36,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <BrandMark size={30} />
+        </View>
+      </View>
+      <View
+        style={{ opacity: landed ? 0 : 1 }}
+        pointerEvents={landed ? "none" : "auto"}
+      >
+        <Button
+          label={spinning ? "Spinning…" : "Spin the wheel"}
+          disabled={spinning || landed}
+          onPress={spin}
         />
       </View>
-      <Button
-        label={spinning ? "Spinning…" : "Spin the wheel"}
-        disabled={spinning}
-        onPress={spin}
-      />
     </View>
   );
 }
@@ -197,77 +248,37 @@ export default function Offer() {
     </Row>
   );
 
-  if (phase === "spin")
+  if (phase === "spin" || phase === "reveal")
     return (
-      <Screen
-        style={{ flexGrow: 1, paddingTop: Math.max(insets.top, 16), gap: 20 }}
-      >
-        {close}
-        <View style={{ gap: 8 }}>
-          <T bold size={32} style={{ textAlign: "center" }}>
-            Spin to reveal your welcome offer
-          </T>
-          <T muted size={16} style={{ textAlign: "center" }}>
-            A thank-you for setting up your plan. Everyone who finishes setup
-            gets the same offer.
-          </T>
-        </View>
-        <View style={{ flexGrow: 1, justifyContent: "center" }}>
-          <Wheel onDone={() => setPhase("reveal")} />
-        </View>
-      </Screen>
-    );
-
-  if (phase === "reveal")
-    return (
-      <Screen
-        style={{
-          flexGrow: 1,
-          paddingTop: Math.max(insets.top, 16),
-          justifyContent: "center",
-        }}
-        footer={
-          <Button label="Claim my offer" onPress={() => setPhase("paywall")} />
-        }
-      >
-        <Animated.View
-          entering={ZoomIn.duration(320)}
-          style={{ alignItems: "center", gap: 14 }}
+      <View style={{ flex: 1, backgroundColor: c.bg }}>
+        <Screen
+          style={{
+            flexGrow: 1,
+            paddingTop: Math.max(insets.top, 16),
+            gap: 20,
+          }}
         >
-          <View
-            style={{
-              width: 88,
-              height: 88,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Confetti />
-            <View
-              style={{
-                width: 88,
-                height: 88,
-                borderRadius: 44,
-                backgroundColor: c.accent,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Gift size={42} color="#111113" strokeWidth={1.9} />
-            </View>
+          {close}
+          <View style={{ gap: 8 }}>
+            <T bold size={32} style={{ textAlign: "center" }}>
+              Spin to reveal your welcome offer
+            </T>
+            <T muted size={16} style={{ textAlign: "center" }}>
+              A thank-you for setting up your plan. Everyone who finishes setup
+              gets the same offer.
+            </T>
           </View>
-          <T bold size={88} original style={{ letterSpacing: -4 }}>
-            {`-${welcomeDiscount}%`}
-          </T>
-          <T bold size={24} style={{ textAlign: "center" }}>
-            Welcome offer unlocked
-          </T>
-          <T muted size={17} original style={{ textAlign: "center" }}>
-            {`Your first year of Kitchen AI Plus for ${yearly.introPrice} instead of ${yearly.price}.`}
-          </T>
-          <PreviewPricesTag />
-        </Animated.View>
-      </Screen>
+          <View style={{ flexGrow: 1, justifyContent: "center" }}>
+            <Wheel
+              landed={phase === "reveal"}
+              onDone={() => setPhase("reveal")}
+            />
+          </View>
+        </Screen>
+        {phase === "reveal" ? (
+          <Reveal onClaim={() => setPhase("paywall")} />
+        ) : null}
+      </View>
     );
 
   return (
@@ -365,5 +376,89 @@ export default function Offer() {
         </Row>
       </Animated.View>
     </Screen>
+  );
+}
+
+function Reveal({ onClaim }: { onClaim: () => void }) {
+  const c = useTheme();
+  const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  return (
+    <View
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        justifyContent: "flex-end",
+      }}
+    >
+      <Animated.View
+        entering={reduced ? undefined : FadeIn.duration(250)}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: "rgba(17,17,19,0.45)",
+        }}
+      />
+      <Animated.View
+        entering={reduced ? undefined : SlideInDown.springify().damping(18)}
+        accessibilityViewIsModal
+        style={{
+          backgroundColor: c.bg,
+          borderTopLeftRadius: 32,
+          borderTopRightRadius: 32,
+          paddingHorizontal: 24,
+          paddingTop: 28,
+          paddingBottom: Math.max(insets.bottom, 20) + 8,
+          gap: 14,
+          alignItems: "center",
+          width: "100%",
+          maxWidth: 600,
+          alignSelf: "center",
+        }}
+      >
+        <Animated.View
+          entering={reduced ? undefined : ZoomIn.delay(250).springify()}
+          style={{
+            width: 84,
+            height: 84,
+            borderRadius: 26,
+            backgroundColor: "#F4C44E",
+            alignItems: "center",
+            justifyContent: "center",
+            transform: [{ rotate: "-8deg" }],
+            marginTop: -70,
+            borderWidth: 5,
+            borderColor: c.bg,
+          }}
+        >
+          <Gift size={40} color="#111113" strokeWidth={2} />
+        </Animated.View>
+        <T
+          bold
+          size={76}
+          original
+          style={{ letterSpacing: -3, color: "#E0565B" }}
+        >
+          {`-${welcomeDiscount}%`}
+        </T>
+        <T bold size={24} style={{ textAlign: "center" }}>
+          Welcome offer unlocked
+        </T>
+        <T muted size={16} original style={{ textAlign: "center" }}>
+          {`Your first year of Kitchen AI Plus for ${yearly.introPrice} instead of ${yearly.price}.`}
+        </T>
+        <PreviewPricesTag />
+        <View style={{ alignSelf: "stretch", marginTop: 6 }}>
+          <Button label="Claim my offer" onPress={onClaim} />
+        </View>
+      </Animated.View>
+      <Confetti />
+    </View>
   );
 }

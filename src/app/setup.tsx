@@ -641,7 +641,49 @@ export default function Setup() {
                 startedAt={startedAt}
                 color={journeyColor}
                 label={weightLabel}
+                compare={Boolean(targetDate)}
               />
+              {targetDate ? (
+                <View style={{ gap: 8 }}>
+                  <Row style={{ gap: 16, flexWrap: "wrap" }}>
+                    <Row style={{ gap: 6 }}>
+                      <View
+                        style={{
+                          width: 16,
+                          height: 4,
+                          borderRadius: 2,
+                          backgroundColor: journeyColor,
+                        }}
+                      />
+                      <T size={13} bold>
+                        Your Kitchen AI plan
+                      </T>
+                    </Row>
+                    <Row style={{ gap: 6 }}>
+                      <Row style={{ gap: 3 }}>
+                        {[0, 1, 2].map((i) => (
+                          <View
+                            key={i}
+                            style={{
+                              width: 4,
+                              height: 4,
+                              borderRadius: 2,
+                              backgroundColor: c.muted,
+                            }}
+                          />
+                        ))}
+                      </Row>
+                      <T size={13} muted>
+                        Crash diet
+                      </T>
+                    </Row>
+                  </Row>
+                  <T muted size={12}>
+                    Illustration, not a prediction. Very fast diets are often
+                    followed by regain; steady changes are easier to keep.
+                  </T>
+                </View>
+              ) : null}
             </Animated.View>
             <Row style={{ gap: 10, alignSelf: "stretch" }}>
               {(

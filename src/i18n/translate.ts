@@ -29,6 +29,8 @@ export function translate(text: string, language: Language): string {
     .replace(/^(\d+)% in your pantry$/, "$1 % in deinem Vorrat")
     .replace(/^Add (\d+) items to pantry$/, "$1 Lebensmittel hinzufügen")
     .replace(/^Step (\d+)$/, "Schritt $1")
+    .replace(/^Show (\d+) recipes$/, "$1 Rezepte anzeigen")
+    .replace(/^Recipe filters, (\d+) on$/, "Rezeptfilter, $1 aktiv")
     .replace(
       /^Put 1 bought item in pantry$/,
       "1 gekauften Artikel in den Vorrat",

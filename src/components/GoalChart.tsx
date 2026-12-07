@@ -13,7 +13,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Defs, Line, LinearGradient, Path, Stop } from "react-native-svg";
 import { Flag } from "lucide-react-native";
-import { projection } from "@/domain/goals";
+import { crashProjection, projection } from "@/domain/goals";
 import { useTheme } from "@/theme/useTheme";
 import { T } from "./ui";
 
@@ -37,6 +37,8 @@ type Props = {
   height?: number;
   /** Changing this key replays the drawing animation. */
   replayKey?: string | number;
+  /** Adds a dashed crash-diet line for comparison (illustration only). */
+  compare?: boolean;
 };
 
 const fmtDate = (ms: number, withDay = true) =>
@@ -55,6 +57,7 @@ export function GoalChart({
   label,
   height = 168,
   replayKey,
+  compare = false,
 }: Props) {
   const c = useTheme();
   const reduced = useReducedMotion();
@@ -63,30 +66,42 @@ export function GoalChart({
   const plotW = Math.max(1, width - pad.left - pad.right);
   const plotH = height - pad.top - pad.bottom;
 
-  const { line, area, length, start, end } = useMemo(() => {
+  const { line, area, length, start, end, crash } = useMemo(() => {
     const pts = projection(fromKg, toKg);
-    const values = pts.map((p) => p.kg);
+    const crashPts =
+      compare && toKg !== null ? crashProjection(fromKg, toKg) : [];
+    const values = [...pts, ...crashPts].map((p) => p.kg);
     const lo = Math.min(...values);
     const hi = Math.max(...values);
     const span = Math.max(hi - lo, 1.5);
     const mid = (hi + lo) / 2;
     const y = (kg: number) =>
       pad.top + plotH * (0.08 + 0.84 * (1 - (kg - (mid - span / 2)) / span));
-    const xy = pts.map((p) => [pad.left + p.t * plotW, y(p.kg)] as const);
-    let d = `M${xy[0][0]},${xy[0][1]}`;
-    let len = 0;
-    for (let i = 1; i < xy.length; i++) {
-      const [x0, y0] = xy[i - 1];
-      const [x1, y1] = xy[i];
-      const cx = (x0 + x1) / 2;
-      d += ` Q${x0},${y0} ${cx},${(y0 + y1) / 2}`;
-      len += Math.hypot(x1 - x0, y1 - y0);
-    }
-    const last = xy[xy.length - 1];
-    d += ` T${last[0]},${last[1]}`;
-    const a = `${d} L${last[0]},${height} L${xy[0][0]},${height} Z`;
-    return { line: d, area: a, length: len + 4, start: xy[0], end: last };
-  }, [fromKg, toKg, plotW, plotH, height, pad.left, pad.top]);
+    const toPath = (list: { t: number; kg: number }[]) => {
+      const xy = list.map((p) => [pad.left + p.t * plotW, y(p.kg)] as const);
+      let d = `M${xy[0][0]},${xy[0][1]}`;
+      let len = 0;
+      for (let i = 1; i < xy.length; i++) {
+        const [x0, y0] = xy[i - 1];
+        const [x1, y1] = xy[i];
+        d += ` Q${x0},${y0} ${(x0 + x1) / 2},${(y0 + y1) / 2}`;
+        len += Math.hypot(x1 - x0, y1 - y0);
+      }
+      const last = xy[xy.length - 1];
+      d += ` T${last[0]},${last[1]}`;
+      return { d, len, xy, last };
+    };
+    const main = toPath(pts);
+    const a = `${main.d} L${main.last[0]},${height} L${main.xy[0][0]},${height} Z`;
+    return {
+      line: main.d,
+      area: a,
+      length: main.len + 4,
+      start: main.xy[0],
+      end: main.last,
+      crash: crashPts.length ? toPath(crashPts) : null,
+    };
+  }, [fromKg, toKg, compare, plotW, plotH, height, pad.left, pad.top]);
 
   const progress = useSharedValue(reduced ? 1 : 0);
   useEffect(() => {
@@ -102,6 +117,9 @@ export function GoalChart({
   }, [width, replayKey, reduced, progress]);
   const lineProps = useAnimatedProps(() => ({
     strokeDashoffset: length * (1 - progress.value),
+  }));
+  const crashProps = useAnimatedProps(() => ({
+    strokeOpacity: Math.max(0, (progress.value - 0.2) / 0.8) * 0.9,
   }));
   const areaStyle = useAnimatedStyle(() => ({
     opacity: Math.max(0, (progress.value - 0.35) / 0.65),
@@ -156,6 +174,17 @@ export function GoalChart({
                 strokeDasharray="3 5"
               />
             ))}
+            {crash ? (
+              <AnimatedPath
+                d={crash.d}
+                stroke={c.muted}
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeDasharray="2 7"
+                fill="none"
+                animatedProps={crashProps}
+              />
+            ) : null}
             <AnimatedPath
               d={line}
               stroke={color}
