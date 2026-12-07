@@ -1,6 +1,7 @@
 import {
+  filterGroups,
+  matchesFilters,
   recipeCategories,
-  matchesCategories,
 } from "@/domain/recipe-categories";
 import { router } from "expo-router";
 import { Image } from "expo-image";
@@ -28,6 +29,34 @@ import { RecipeCard } from "@/components/RecipeCard";
 import { recipes, ingredientById } from "@/data/catalog";
 import { eligible, normalize, match } from "@/domain/matching";
 import { useCook } from "@/state/store";
+const catalogCategories = new Map(
+  recipes.map((r) => [
+    r.id,
+    recipeCategories({
+      ...r,
+      ingredients: r.ingredients.map((i) => ({
+        name: ingredientById[i.ingredientId]?.name ?? i.ingredientId,
+      })),
+    }),
+  ]),
+);
+const quickFilters = [
+  "Quick & easy",
+  "Main course",
+  "Vegetarian",
+  "Protein-rich",
+  "Chicken",
+  "Beef",
+  "Seafood",
+  "Pasta",
+  "Italian",
+  "Dessert",
+  "Breakfast",
+  "Soup",
+  "Salad",
+  "Saved",
+];
+
 export default function Discover() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(20);
@@ -53,13 +82,8 @@ export default function Discover() {
   const result = recipes
     .filter((r) => eligible(r, p))
     .filter((r) =>
-      matchesCategories(
-        recipeCategories({
-          ...r,
-          ingredients: r.ingredients.map((i) => ({
-            name: ingredientById[i.ingredientId].name,
-          })),
-        }),
+      matchesFilters(
+        { categories: catalogCategories.get(r.id) ?? [], cuisine: r.cuisine },
         categoryFilters,
         saved.includes(r.id),
       ),
@@ -108,11 +132,7 @@ export default function Discover() {
       recipeLibrary.filter(
         (r) =>
           libraryEligible(r, p) &&
-          matchesCategories(
-            r.categories,
-            categoryFilters,
-            saved.includes(r.id),
-          ) &&
+          matchesFilters(r, categoryFilters, saved.includes(r.id)) &&
           (!q || r.searchText.includes(q)),
       ),
     // categoryFilters is derived from filters
@@ -135,11 +155,38 @@ export default function Discover() {
         <T size={34} bold>
           Recipes
         </T>
-        <IconButton
-          icon={SlidersHorizontal}
-          label="Recipe filters"
-          onPress={() => setSheetOpen(true)}
-        />
+        <View>
+          <IconButton
+            icon={SlidersHorizontal}
+            label={
+              categoryFilters.length
+                ? `Recipe filters, ${categoryFilters.length} on`
+                : "Recipe filters"
+            }
+            onPress={() => setSheetOpen(true)}
+          />
+          {categoryFilters.length ? (
+            <View
+              pointerEvents="none"
+              style={{
+                position: "absolute",
+                top: -2,
+                right: -2,
+                minWidth: 20,
+                height: 20,
+                borderRadius: 10,
+                backgroundColor: "#E0565B",
+                alignItems: "center",
+                justifyContent: "center",
+                paddingHorizontal: 5,
+              }}
+            >
+              <T bold size={11} original style={{ color: "#FFFFFF" }}>
+                {String(categoryFilters.length)}
+              </T>
+            </View>
+          ) : null}
+        </View>
       </Row>
       <SearchBar
         accessibilityLabel="Search recipes"
@@ -157,20 +204,11 @@ export default function Discover() {
         {[
           "All recipes",
           ...(pantry.length ? ["From my pantry"] : []),
-          "Under 20 min",
-          "High protein",
-          "Vegan",
-          "Saved",
-          "Pasta",
-          "Seafood",
-          "Chicken",
-          "Beef",
-          "Vegetarian",
-          "Breakfast",
-          "Dessert",
-          "Side",
-          "Salad",
-          "Soup",
+          // Selected filters from the sheet stay visible at the front.
+          ...filters.filter(
+            (f) => f !== "From my pantry" && !quickFilters.includes(f),
+          ),
+          ...quickFilters,
         ].map((f) => (
           <Chip
             key={f}
@@ -182,20 +220,32 @@ export default function Discover() {
           />
         ))}
       </ScrollView>
-      {filters.length > 1 ? (
-        <T muted size={13}>
-          Matching all selected filters
-        </T>
-      ) : null}
+
       {filters.includes("Under 20 min") ? (
         <T muted size={13}>
           Only recipes with a confirmed total time are shown.
         </T>
       ) : null}
-      <T muted size={13}>
-        {shown.length + library.length} recipes · tailored to your food
-        preferences
-      </T>
+      <Row style={{ justifyContent: "space-between" }}>
+        <T muted size={13} original>
+          {`${shown.length + library.length} recipes`}
+        </T>
+        {filters.length ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => selectFilter("All recipes")}
+            hitSlop={10}
+          >
+            <T bold size={13}>
+              Clear filters
+            </T>
+          </Pressable>
+        ) : (
+          <T muted size={13}>
+            Tailored to your food preferences
+          </T>
+        )}
+      </Row>
       <View style={{ gap: 8 }}>
         {shown.map(({ recipe: r, score }) => (
           <RecipeCard
@@ -230,7 +280,9 @@ export default function Discover() {
               <T muted size={13}>
                 {[
                   r.cuisine,
-                  ...r.categories,
+                  ...r.categories
+                    .filter((k) => k !== "Main course" && k !== "Miscellaneous")
+                    .slice(0, 2),
                   r.minutes ? r.minutes + " min" : "",
                 ]
                   .filter(Boolean)
@@ -247,8 +299,9 @@ export default function Discover() {
       ))}
       {library.length ? (
         <T muted size={12}>
-          Library recipes from TheMealDB. Pantry matches compare ingredient
-          names and skip basics like salt and oil.
+          {p.allergies.length || p.customAllergies?.length
+            ? "Library recipes from TheMealDB are screened for your allergies by ingredient name. This is not a guarantee, so always check the ingredient list."
+            : "Library recipes from TheMealDB. Pantry matches compare ingredient names and skip basics like salt and oil."}
         </T>
       ) : null}
       {library.length > visibleCount ? (
@@ -269,36 +322,44 @@ export default function Discover() {
         onClose={() => setSheetOpen(false)}
         title="Your kind of cooking"
       >
-        <T muted>Allergy exclusions always stay on.</T>
-        <Row style={{ flexWrap: "wrap" }}>
-          {[
-            "All recipes",
-            "Under 20 min",
-            "High protein",
-            "Vegan",
-            "Saved",
-            "Pasta",
-            "Seafood",
-            "Chicken",
-            "Beef",
-            "Vegetarian",
-            "Breakfast",
-            "Dessert",
-            "Side",
-            "Salad",
-            "Soup",
-          ].map((f) => (
-            <Chip
-              key={f}
-              label={f}
-              selected={
-                f === "All recipes" ? filters.length === 0 : filters.includes(f)
-              }
-              onPress={() => selectFilter(f)}
+        <T muted size={14}>
+          Pick as many as you like. Choices in the same group are combined with
+          “or”, different groups narrow it down. Allergy exclusions always stay
+          on.
+        </T>
+        {filterGroups.map((g) => (
+          <View key={g.id} style={{ gap: 10 }}>
+            <T bold size={16}>
+              {g.title}
+            </T>
+            <Row style={{ flexWrap: "wrap", gap: 8 }}>
+              {g.options.map((f) => (
+                <Chip
+                  key={f}
+                  label={f}
+                  selected={filters.includes(f)}
+                  onPress={() => selectFilter(f)}
+                />
+              ))}
+            </Row>
+          </View>
+        ))}
+        <Row style={{ gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Button
+              secondary
+              label="Clear all"
+              disabled={!filters.length}
+              onPress={() => selectFilter("All recipes")}
             />
-          ))}
+          </View>
+          <View style={{ flex: 1.4 }}>
+            <Button
+              label={`Show ${shown.length + library.length} recipes`}
+              onPress={() => setSheetOpen(false)}
+            />
+          </View>
         </Row>
-        <Button label="Show recipes" onPress={() => setSheetOpen(false)} />
       </CookSheet>
     </Screen>
   );

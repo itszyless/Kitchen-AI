@@ -1,3 +1,4 @@
+import { fitsPreference, foodFlags } from "./diets";
 import { ingredientById, ingredients } from "@/data/catalog";
 import {
   Allergen,
@@ -39,8 +40,17 @@ export function eligible(recipe: Recipe, p: Preferences) {
         );
       }),
     ) &&
-    (p.foodPreferences ?? []).every((preference) =>
-      recipe.tags.includes(preference),
+    (p.foodPreferences ?? []).every(
+      (preference) =>
+        recipe.tags.includes(preference) ||
+        fitsPreference(
+          preference,
+          foodFlags(
+            recipe.ingredients.map(
+              (i) => ingredientById[i.ingredientId]?.name ?? i.ingredientId,
+            ),
+          ),
+        ),
     ) &&
     recipe.ingredients.every((i) =>
       safeIngredient(i.ingredientId, p.allergies),

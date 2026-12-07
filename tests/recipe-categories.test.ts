@@ -1,8 +1,5 @@
 import { expect, it } from "vitest";
-import {
-  recipeCategories,
-  matchesCategories,
-} from "@/domain/recipe-categories";
+import { recipeCategories, matchesFilters } from "@/domain/recipe-categories";
 import { recipes, ingredientById } from "@/data/catalog";
 import { recipeLibrary } from "@/data/recipeLibrary";
 it("allows overlapping ingredient, source and time categories", () => {
@@ -15,9 +12,15 @@ it("allows overlapping ingredient, source and time categories", () => {
   expect(tags).toEqual(
     expect.arrayContaining(["Chicken", "Pasta", "Under 20 min"]),
   );
-  expect(matchesCategories(tags, ["Chicken", "Pasta"], false)).toBe(true);
-  expect(matchesCategories(tags, ["Pasta", "Saved"], false)).toBe(false);
-  expect(matchesCategories(tags, ["Pasta", "Saved"], true)).toBe(true);
+  expect(
+    matchesFilters({ categories: tags }, ["Chicken", "Pasta"], false),
+  ).toBe(true);
+  expect(matchesFilters({ categories: tags }, ["Pasta", "Saved"], false)).toBe(
+    false,
+  );
+  expect(matchesFilters({ categories: tags }, ["Pasta", "Saved"], true)).toBe(
+    true,
+  );
 });
 it("does not invent timings or infer chicken from stock", () => {
   expect(
@@ -60,7 +63,9 @@ it("uses the same quick filter for original and imported recipes", () => {
   );
   const all = [...local, ...recipeLibrary.map((r) => r.categories)];
   expect(
-    all.filter((tags) => matchesCategories(tags, ["Under 20 min"], false)),
+    all.filter((tags) =>
+      matchesFilters({ categories: tags }, ["Under 20 min"], false),
+    ),
   ).toHaveLength(9);
   expect(
     recipeCategories({
