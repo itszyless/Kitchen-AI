@@ -14,7 +14,7 @@ Oliver Weiner
 Wasserturmsiedlung 1/A/4
 2320 Rauchenwarth
 Österreich
-E-Mail: [E-Mail-Adresse]
+E-Mail: oliver.weiner03@gmail.com
 
 ## 2. Kurz zusammengefasst
 
@@ -57,13 +57,13 @@ Daten, die nur auf deinem Handy liegen (Vorrat, Tagebuch, gespeicherte Rezepte, 
 
 ## 6. Deine Rechte
 
-Du hast das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21 DSGVO). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3), zum Beispiel durch Löschen deines Kontos. Kontakt: [E-Mail-Adresse].
+Du hast das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21 DSGVO). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3), zum Beispiel durch Löschen deines Kontos. Kontakt: oliver.weiner03@gmail.com.
 
 Du hast außerdem das Recht auf Beschwerde bei einer Aufsichtsbehörde. In Österreich ist das die **Österreichische Datenschutzbehörde**, Barichgasse 40–42, 1030 Wien, dsb@dsb.gv.at, www.dsb.gv.at.
 
 ## 7. Konto löschen
 
-In der App: **Profil → Einstellungen → Konto löschen**. Dein Konto und alle damit auf unserem Server gespeicherten Daten werden sofort gelöscht. Wenn du keinen Zugriff auf die App hast, schreib von der E-Mail-Adresse deines Kontos an [E-Mail-Adresse]. Siehe auch [Konto löschen](delete-account).
+In der App: **Profil → Einstellungen → Konto löschen**. Dein Konto und alle damit auf unserem Server gespeicherten Daten werden sofort gelöscht. Wenn du keinen Zugriff auf die App hast, schreib von der E-Mail-Adresse deines Kontos an oliver.weiner03@gmail.com. Siehe auch [Konto löschen](delete-account).
 
 ## 8. Kinder
 

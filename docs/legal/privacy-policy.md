@@ -14,7 +14,7 @@ Oliver Weiner
 Wasserturmsiedlung 1/A/4
 2320 Rauchenwarth
 Austria
-Email: [contact email]
+Email: oliver.weiner03@gmail.com
 
 ## 2. Summary
 
@@ -57,13 +57,13 @@ Data that stays on your phone (pantry, diary, saved recipes, shopping list, time
 
 ## 6. Your rights
 
-You have the right to access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction (Art. 18), data portability (Art. 20) and to object to processing based on legitimate interests (Art. 21). You can withdraw consent at any time with effect for the future (Art. 7(3)), for example by deleting your account. Contact: [contact email].
+You have the right to access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction (Art. 18), data portability (Art. 20) and to object to processing based on legitimate interests (Art. 21). You can withdraw consent at any time with effect for the future (Art. 7(3)), for example by deleting your account. Contact: oliver.weiner03@gmail.com.
 
 You also have the right to lodge a complaint with a supervisory authority. In Austria this is the **Österreichische Datenschutzbehörde**, Barichgasse 40–42, 1030 Vienna, dsb@dsb.gv.at, www.dsb.gv.at.
 
 ## 7. Deleting your account
 
-In the app: **Profile → Settings → Delete account**. This immediately deletes your account and all data stored with it on our server. If you cannot access the app, email [contact email] from the address of your account. See also [Delete your account](delete-account).
+In the app: **Profile → Settings → Delete account**. This immediately deletes your account and all data stored with it on our server. If you cannot access the app, email oliver.weiner03@gmail.com from the address of your account. See also [Delete your account](delete-account).
 
 ## 8. Children
 

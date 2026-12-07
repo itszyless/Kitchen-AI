@@ -6,7 +6,7 @@ title: Terms of Use
 
 Last updated: 7 December 2026 · [Deutsche Version](nutzungsbedingungen)
 
-These terms apply to the Kitchen AI app, offered by Oliver Weiner, Wasserturmsiedlung 1/A/4, 2320 Rauchenwarth, Austria, [contact email] ("we").
+These terms apply to the Kitchen AI app, offered by Oliver Weiner, Wasserturmsiedlung 1/A/4, 2320 Rauchenwarth, Austria, oliver.weiner03@gmail.com ("we").
 
 ## 1. Using the app
 

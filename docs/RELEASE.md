@@ -7,7 +7,7 @@ This working version is for development. Complete this checklist before store su
 - [ ] Complete Google provider configuration and test authentication on real devices.
 - [x] Implement account deletion (Settings → Delete account, `delete-account` Edge Function).
 - [x] Privacy policy, terms, imprint and account deletion page in English and German (`docs/legal/`), linked in the app via `src/lib/legal.ts`.
-- [ ] Replace `[contact email]` / `[E-Mail-Adresse]` in `docs/legal/` with a public contact address.
+- [ ] Replace the temporary contact email in `docs/legal/` with a dedicated address when available.
 - [ ] Enable GitHub Pages: repository Settings → Pages → Deploy from a branch → `main` / `docs`. Check https://itszyless.github.io/Kitchen-AI/legal/.
 - [ ] Accept the Supabase DPA (Dashboard → Organization → Legal documents) and keep a copy of Groq's data processing addendum.
 - [ ] Before selling Plus: check whether a trade licence (Gewerbe) and tax registration are needed in Austria, and add the details to the imprint. Have the legal texts reviewed (for example by the WKO or a lawyer).

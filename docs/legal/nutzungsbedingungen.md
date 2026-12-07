@@ -6,7 +6,7 @@ title: Nutzungsbedingungen
 
 Stand: 7. Dezember 2026 · [English version](terms)
 
-Diese Bedingungen gelten für die App Kitchen AI, angeboten von Oliver Weiner, Wasserturmsiedlung 1/A/4, 2320 Rauchenwarth, Österreich, [E-Mail-Adresse] („wir“).
+Diese Bedingungen gelten für die App Kitchen AI, angeboten von Oliver Weiner, Wasserturmsiedlung 1/A/4, 2320 Rauchenwarth, Österreich, oliver.weiner03@gmail.com („wir“).
 
 ## 1. Nutzung
 

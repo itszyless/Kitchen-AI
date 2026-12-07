@@ -12,7 +12,7 @@ Wasserturmsiedlung 1/A/4
 2320 Rauchenwarth
 Österreich
 
-**Kontakt:** [E-Mail-Adresse]
+**Kontakt:** oliver.weiner03@gmail.com
 
 **Grundlegende Richtung:** Informationen über die App Kitchen AI, eine App zum Kochen mit vorhandenen Lebensmitteln und zum Erfassen von Mahlzeiten, sowie deren Datenschutzerklärung und Nutzungsbedingungen.
 
@@ -22,6 +22,6 @@ Wasserturmsiedlung 1/A/4
 
 ---
 
-Information under the Austrian E-Commerce Act and Media Act. Service provider and media owner: Oliver Weiner, Wasserturmsiedlung 1/A/4, 2320 Rauchenwarth, Austria. Contact: [contact email].
+Information under the Austrian E-Commerce Act and Media Act. Service provider and media owner: Oliver Weiner, Wasserturmsiedlung 1/A/4, 2320 Rauchenwarth, Austria. Contact: oliver.weiner03@gmail.com.
 
 [Privacy Policy](privacy-policy) · [Datenschutzerklärung](datenschutz) · [Terms of Use](terms) · [Nutzungsbedingungen](nutzungsbedingungen)
