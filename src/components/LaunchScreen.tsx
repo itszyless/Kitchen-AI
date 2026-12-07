@@ -1,14 +1,18 @@
 import { PropsWithChildren, useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import Animated, {
-  FadeIn,
-  FadeOut,
+  useAnimatedStyle,
   useReducedMotion,
+  useSharedValue,
+  withTiming,
 } from "react-native-reanimated";
 import { useTheme } from "@/theme/useTheme";
 import { Brand } from "./Brand";
 
-/** One launch reveal per app mount. Waits for real storage and auth readiness. */
+/**
+ * One launch reveal per app mount. Waits for real storage and auth readiness,
+ * then fades out and fully unmounts so it can never sit over the app or catch taps.
+ */
 export function LaunchScreen({
   ready,
   children,
@@ -17,36 +21,45 @@ export function LaunchScreen({
   const reduced = useReducedMotion();
   const [minimumElapsed, setMinimumElapsed] = useState(false);
   const [slow, setSlow] = useState(false);
+  const [gone, setGone] = useState(false);
+  const opacity = useSharedValue(1);
   useEffect(() => {
-    const reveal = setTimeout(() => setMinimumElapsed(true), 3000);
+    const reveal = setTimeout(() => setMinimumElapsed(true), 1100);
     const loading = setTimeout(() => setSlow(true), 2500);
     return () => {
       clearTimeout(reveal);
       clearTimeout(loading);
     };
-  }, [reduced]);
-  const visible = !ready || !minimumElapsed;
+  }, []);
+  const leaving = ready && minimumElapsed;
+  useEffect(() => {
+    if (!leaving || gone) return;
+    opacity.value = withTiming(0, { duration: reduced ? 0 : 260 });
+    const unmount = setTimeout(() => setGone(true), reduced ? 0 : 300);
+    return () => clearTimeout(unmount);
+  }, [leaving, gone, reduced, opacity]);
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.value }));
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       {ready ? children : null}
-      {visible ? (
+      {gone ? null : (
         <Animated.View
-          key="launch"
-          exiting={reduced ? undefined : FadeOut.duration(450)}
           accessibilityLabel="Kitchen AI"
           accessibilityState={{ busy: !ready }}
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 100,
-            backgroundColor: c.bg,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+          pointerEvents={leaving ? "none" : "auto"}
+          style={[
+            {
+              position: "absolute",
+              inset: 0,
+              zIndex: 100,
+              backgroundColor: c.bg,
+              alignItems: "center",
+              justifyContent: "center",
+            },
+            fade,
+          ]}
         >
-          <Animated.View entering={reduced ? undefined : FadeIn.duration(500)}>
-            <Brand width={240} />
-          </Animated.View>
+          <Brand width={220} />
           {slow && !ready ? (
             <ActivityIndicator
               color={c.muted}
@@ -54,7 +67,7 @@ export function LaunchScreen({
             />
           ) : null}
         </Animated.View>
-      ) : null}
+      )}
     </View>
   );
 }

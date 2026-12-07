@@ -6,82 +6,91 @@ import {
   TabSlot,
   TabTriggerSlotProps,
 } from "expo-router/ui";
-import { Pressable, View, Platform } from "react-native";
+import { Pressable, View, StyleSheet } from "react-native";
 import { ScanLine } from "lucide-react-native";
+import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
-import { T, Loading } from "@/components/ui";
+import { T } from "@/components/ui";
 import { AppIcon, AppIconName } from "@/components/app-icon";
-import { GlassSurface } from "@/components/glass-surface";
-import { useAuth } from "@/services/supabase/AuthProvider";
 function Tab({
   name,
   label,
-  center = false,
   isFocused,
+  onPress,
   ...props
 }: TabTriggerSlotProps & {
-  name?: AppIconName;
+  name: AppIconName;
   label: string;
-  center?: boolean;
 }) {
   const c = useTheme();
   return (
     <Pressable
       {...props}
+      onPress={(e) => {
+        if (!isFocused) void Haptics.selectionAsync().catch(() => {});
+        onPress?.(e);
+      }}
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: isFocused }}
-      style={{
+      style={({ pressed }) => ({
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        gap: 1,
-        paddingVertical: 7,
-        minHeight: 56,
-        borderRadius: 30,
-        backgroundColor: isFocused ? c.soft : "transparent",
-      }}
+        gap: 3,
+        minHeight: 54,
+        opacity: pressed ? 0.6 : 1,
+      })}
     >
-      {center ? (
-        <View style={{ backgroundColor: c.ink, padding: 5, borderRadius: 16 }}>
-          <ScanLine size={23} color="#FFFFFF" />
-        </View>
-      ) : (
-        <AppIcon
-          name={name!}
-          filled={isFocused}
-          size={23}
-          color={isFocused ? c.text : c.muted}
-        />
-      )}
-      <T size={10} bold={isFocused} muted={!isFocused}>
+      <AppIcon
+        name={name}
+        filled={isFocused}
+        size={24}
+        color={isFocused ? c.text : c.muted}
+      />
+      <T
+        size={11}
+        style={{
+          color: isFocused ? c.text : c.muted,
+          fontWeight: isFocused ? "700" : "500",
+        }}
+      >
         {label}
       </T>
     </Pressable>
   );
 }
 export default function Layout() {
-  const { ready } = useAuth();
   const onboarded = useCook((s) => s.onboarded);
   const c = useTheme();
   const insets = useSafeAreaInsets();
   if (!onboarded) return <Redirect href="/onboarding" />;
-  if (!ready) return <Loading />;
+  return <TabsShell c={c} bottom={insets.bottom} />;
+}
+function TabsShell({
+  c,
+  bottom,
+}: {
+  c: ReturnType<typeof useTheme>;
+  bottom: number;
+}) {
   return (
     <Tabs style={{ flex: 1, backgroundColor: c.bg }}>
       <TabSlot style={{ flex: 1 }} />
       <TabList asChild>
-        <GlassSurface
+        <View
           style={{
-            borderRadius: 36,
-            padding: 4,
-            marginTop: 6,
-            marginBottom: Math.max(insets.bottom, 8),
-            width: Platform.OS === "ios" ? "92%" : "96%",
-            maxWidth: 600,
-            alignSelf: "center",
+            flexDirection: "row",
+            alignItems: "center",
+            backgroundColor: c.bg,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderColor: c.border,
+            paddingBottom: Math.max(bottom, 8),
+            paddingTop: 6,
+            paddingHorizontal: 12,
+            gap: 4,
           }}
         >
           <TabTrigger name="home" href="/" asChild>
@@ -90,16 +99,38 @@ export default function Layout() {
           <TabTrigger name="discover" href="/discover" asChild>
             <Tab name="recipes" label="Recipes" />
           </TabTrigger>
-          <View style={{ flex: 1 }}>
-            <Tab label="Scan" center onPress={() => router.push("/capture")} />
-          </View>
           <TabTrigger name="pantry" href="/pantry" asChild>
             <Tab name="pantry" label="Pantry" />
           </TabTrigger>
           <TabTrigger name="profile" href="/profile" asChild>
             <Tab name="profile" label="Profile" />
           </TabTrigger>
-        </GlassSurface>
+          <TabTrigger name="scan" href="/scan" style={{ display: "none" }} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Scan food"
+            onPress={() => {
+              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+                () => {},
+              );
+              router.push("/capture");
+            }}
+            style={({ pressed }) => ({
+              width: 58,
+              height: 58,
+              borderRadius: 29,
+              marginLeft: 6,
+              backgroundColor: c.primary,
+              alignItems: "center",
+              justifyContent: "center",
+              marginTop: -14,
+              transform: [{ scale: pressed ? 0.94 : 1 }],
+              boxShadow: "0px 6px 16px rgba(0,0,0,0.18)",
+            })}
+          >
+            <ScanLine size={26} color={c.onPrimary} strokeWidth={2.2} />
+          </Pressable>
+        </View>
       </TabList>
     </Tabs>
   );

@@ -62,24 +62,32 @@ function Routes() {
           contentStyle: { backgroundColor: c.bg },
         }}
       >
-        <Stack.Screen name="onboarding" />
+        <Stack.Protected guard={!onboarded}>
+          <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        </Stack.Protected>
         <Stack.Screen name="auth" />
         <Stack.Screen name="notifications" />
-        <Stack.Screen name="username" />
+        <Stack.Screen name="username" options={{ gestureEnabled: false }} />
         <Stack.Protected
           guard={
             (!session || !needsSocialUsername(session.user)) && onboarded
           }
         >
-          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="(tabs)"
+            options={{ gestureEnabled: false, animation: "fade" }}
+          />
           <Stack.Screen name="add" />
           <Stack.Screen name="barcode" />
           <Stack.Screen name="capture" />
-          <Stack.Screen name="cook/[id]" />
+          <Stack.Screen
+            name="cook/[id]"
+            options={{ gestureEnabled: false, fullScreenGestureEnabled: false }}
+          />
           <Stack.Screen name="library/[id]" />
           <Stack.Screen name="products" />
           <Stack.Screen name="recipe/[id]" />
-          <Stack.Screen name="review" />
+          <Stack.Screen name="review" options={{ gestureEnabled: false }} />
           <Stack.Screen name="shopping" />
         </Stack.Protected>
       </Stack>

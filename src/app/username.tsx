@@ -1,3 +1,4 @@
+import { goHome } from "@/lib/nav";
 import { useState } from "react";
 import { Redirect, router } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
@@ -32,7 +33,7 @@ export default function Username() {
         );
       const { error: refreshError } = await supabase.auth.refreshSession();
       if (refreshError) throw refreshError;
-      router.replace("/");
+      goHome();
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Could not save. Please try again.",

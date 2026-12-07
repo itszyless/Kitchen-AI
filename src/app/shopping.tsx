@@ -1,15 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShoppingItem } from "@/domain/types";
 import { ShoppingSwipe } from "@/components/ShoppingSwipe";
 import { View } from "react-native";
 import { Pressable } from "react-native-gesture-handler";
 import { Check } from "lucide-react-native";
-import { Screen, Back, T, Row, Empty, Progress, Button } from "@/components/ui";
+import { Screen, Back, T, Row, Empty, Progress } from "@/components/ui";
 import { useCook } from "@/state/store";
 import { ingredientById } from "@/data/catalog";
 import { useTheme } from "@/theme/useTheme";
 export default function Shopping() {
-  const [deleted, setDeleted] = useState<ShoppingItem | null>(null);
+  const [deleted, setDeleted] = useState<{
+    item: ShoppingItem;
+    index: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!deleted) return;
+    const timer = setTimeout(() => setDeleted(null), 6000);
+    return () => clearTimeout(timer);
+  }, [deleted]);
   const restoreShopping = useCook((s) => s.restoreShopping);
   const items = useCook((s) => s.shopping);
   const remove = useCook((s) => s.removeShopping);
@@ -42,7 +50,7 @@ export default function Shopping() {
             key={i.ingredientId + i.unit}
             first={n === 0}
             onDelete={() => {
-              setDeleted(i);
+              setDeleted({ item: i, index: n });
               remove(n);
             }}
           >
@@ -90,14 +98,30 @@ export default function Shopping() {
         ))}
       </View>
       {deleted ? (
-        <Button
-          secondary
-          label="Undo delete"
-          onPress={() => {
-            restoreShopping(deleted);
-            setDeleted(null);
+        <Row
+          style={{
+            backgroundColor: c.primary,
+            borderRadius: 18,
+            paddingLeft: 18,
+            paddingRight: 6,
+            paddingVertical: 6,
+            justifyContent: "space-between",
           }}
-        />
+        >
+          <T style={{ color: c.onPrimary, flex: 1 }}>Item removed</T>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              restoreShopping(deleted.item, deleted.index);
+              setDeleted(null);
+            }}
+            style={{ paddingHorizontal: 14, paddingVertical: 10 }}
+          >
+            <T bold style={{ color: c.onPrimary }}>
+              Undo
+            </T>
+          </Pressable>
+        </Row>
       ) : null}
       {!items.length ? (
         <Empty

@@ -36,7 +36,7 @@ type CookState = {
   shoppingHintSeen: boolean;
   markShoppingHint: () => void;
   removeShopping: (index: number) => void;
-  restoreShopping: (item: ShoppingItem) => void;
+  restoreShopping: (item: ShoppingItem, index?: number) => void;
   setHydrated: () => void;
   setStorageError: () => void;
   updatePreferences: (p: Partial<Preferences>) => void;
@@ -44,6 +44,7 @@ type CookState = {
   addPantry: (items: PantryItem[]) => void;
   updatePantry: (id: string, p: Partial<PantryItem>) => void;
   removePantry: (id: string) => void;
+  restorePantry: (item: PantryItem) => void;
   toggleSaved: (id: string) => void;
   addShopping: (items: RecipeIngredient[]) => void;
   toggleShopping: (index: number) => void;
@@ -73,8 +74,18 @@ export const useCook = create<CookState>()(
       cookedDays: [],
       shoppingHintSeen: false,
       markShoppingHint: () => set({ shoppingHintSeen: true }),
-      restoreShopping: (item) =>
-        set((s) => ({ shopping: [...s.shopping, item] })),
+      restoreShopping: (item, index) =>
+        set((s) => {
+          if (
+            s.shopping.some(
+              (i) => i.ingredientId === item.ingredientId && i.unit === item.unit,
+            )
+          )
+            return s;
+          const shopping = [...s.shopping];
+          shopping.splice(index ?? shopping.length, 0, item);
+          return { shopping };
+        }),
       removeShopping: (index) =>
         set((s) => ({ shopping: s.shopping.filter((_, n) => n !== index) })),
       setHydrated: () => set({ hydrated: true }),
@@ -103,6 +114,12 @@ export const useCook = create<CookState>()(
             i.id === id ? { ...i, ...p, id: i.id } : i,
           ),
         })),
+      restorePantry: (item) =>
+        set((s) =>
+          s.pantry.some((i) => i.id === item.id)
+            ? s
+            : { pantry: [...s.pantry, item] },
+        ),
       removePantry: (id) =>
         set((s) => ({ pantry: s.pantry.filter((i) => i.id !== id) })),
       toggleSaved: (id) =>

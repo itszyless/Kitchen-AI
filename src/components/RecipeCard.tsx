@@ -1,12 +1,12 @@
 import { Pressable, View } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { Bookmark, Clock } from "lucide-react-native";
+import { Bookmark, Clock, Flame, Beef, LucideIcon } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { Recipe } from "@/domain/types";
 import { useTheme } from "@/theme/useTheme";
 import { useCook } from "@/state/store";
-import { Row, T, IconButton, Button, Progress } from "./ui";
+import { Row, T, IconButton, Progress } from "./ui";
 export function RecipeCard({
   recipe,
   score,
@@ -74,85 +74,150 @@ export function RecipeCard({
         />
       </Row>
     );
-  return (
-    <View
-      style={{
-        gap: 10,
-        flexShrink: 0,
-        width: kind === "rail" ? 222 : undefined,
-      }}
-    >
-      <View
-        style={{ borderRadius: 16, overflow: "hidden", backgroundColor: c.bg }}
-      >
+  const meta = (
+    <Row style={{ gap: 6, flexWrap: "wrap" }}>
+      <MetaPill icon={Clock} label={`${recipe.minutes} min`} />
+      {recipe.calories > 0 ? (
+        <MetaPill icon={Flame} label={`${recipe.calories} kcal`} />
+      ) : null}
+      {recipe.protein > 0 ? (
+        <MetaPill icon={Beef} label={`${recipe.protein} g protein`} />
+      ) : null}
+    </Row>
+  );
+  if (kind === "rail")
+    return (
+      <View style={{ width: 210, flexShrink: 0 }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={"Open " + recipe.title}
           onPress={open}
+          style={({ pressed }) => ({ gap: 10, opacity: pressed ? 0.85 : 1 })}
         >
           <Image
             source={recipe.image}
-            style={{ height: kind === "rail" ? 156 : 240, width: "100%" }}
+            style={{ height: 150, width: "100%", borderRadius: 22 }}
             contentFit="cover"
             transition={180}
           />
-        </Pressable>
-        <View style={{ position: "absolute", top: 12, right: 12 }}>
-          <IconButton
-            icon={Bookmark}
-            active={saved}
-            label={saved ? "Unsave " + recipe.title : "Save " + recipe.title}
-            onPress={save}
-          />
-        </View>
-        {kind === "featured" ? (
-          <View style={{ paddingTop: 16, gap: 14, backgroundColor: c.bg }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={"Recipe " + recipe.title}
-              onPress={open}
-            >
-              <T bold size={22}>
-                {recipe.title}
-              </T>
-              <T muted size={13}>
-                {recipe.minutes} min · Beginner friendly
-              </T>
-            </Pressable>
-            <View style={{ gap: 16 }}>
-              <Row style={{ gap: 16 }}>
-                <View style={{ flex: 1, gap: 8 }}>
-                  <T size={12} bold style={{ color: c.success }}>
-                    {score === undefined
-                      ? "A fresh idea for tonight"
-                      : score + "% pantry match"}
-                  </T>
-                  {score !== undefined ? <Progress value={score} /> : null}
-                </View>
-              </Row>
-              <Button label="View recipe" onPress={open} />
-            </View>
-          </View>
-        ) : null}
-      </View>
-      {kind === "rail" ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={"Recipe " + recipe.title}
-          onPress={open}
-          style={{ gap: 5 }}
-        >
-          <T bold size={16}>
-            {recipe.title}
-          </T>
-          <Row style={{ gap: 5 }}>
-            <Clock size={14} color={c.muted} />
-            <T muted size={12}>
-              {recipe.minutes} min · {recipe.tags[0]}
+          <View style={{ gap: 3, paddingHorizontal: 2 }}>
+            <T bold size={16} numberOfLines={2}>
+              {recipe.title}
             </T>
-          </Row>
+            <T muted size={13}>
+              {recipe.minutes} min
+              {recipe.calories > 0 ? ` · ${recipe.calories} kcal` : ""}
+            </T>
+          </View>
         </Pressable>
-      ) : null}
+        <View style={{ position: "absolute", top: 10, right: 10 }}>
+          <SaveButton saved={saved} title={recipe.title} onPress={save} />
+        </View>
+      </View>
+    );
+  return (
+    <View
+      style={{
+        borderRadius: 28,
+        overflow: "hidden",
+        backgroundColor: c.bg,
+        borderWidth: 1.5,
+        borderColor: c.border,
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={"Open " + recipe.title}
+        onPress={open}
+        style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
+      >
+        <Image
+          source={recipe.image}
+          style={{ height: 220, width: "100%" }}
+          contentFit="cover"
+          transition={180}
+        />
+        <View style={{ padding: 18, gap: 12 }}>
+          <View style={{ gap: 4 }}>
+            <T bold size={22}>
+              {recipe.title}
+            </T>
+            <T muted size={15} numberOfLines={2}>
+              {recipe.subtitle}
+            </T>
+          </View>
+          {meta}
+          {score !== undefined ? (
+            <View style={{ gap: 8 }}>
+              <Row style={{ justifyContent: "space-between" }}>
+                <T muted size={14}>
+                  Pantry match
+                </T>
+                <T bold size={14} original>
+                  {score + "%"}
+                </T>
+              </Row>
+              <Progress value={score} />
+            </View>
+          ) : null}
+        </View>
+      </Pressable>
+      <View style={{ position: "absolute", top: 12, right: 12 }}>
+        <SaveButton saved={saved} title={recipe.title} onPress={save} />
+      </View>
     </View>
+  );
+}
+function MetaPill({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+  const c = useTheme();
+  return (
+    <Row
+      style={{
+        gap: 5,
+        backgroundColor: c.surface,
+        borderRadius: 999,
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+      }}
+    >
+      <Icon size={14} color={c.text} strokeWidth={2} />
+      <T size={13} style={{ fontWeight: "600" }}>
+        {label}
+      </T>
+    </Row>
+  );
+}
+function SaveButton({
+  saved,
+  title,
+  onPress,
+}: {
+  saved: boolean;
+  title: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={saved ? "Unsave " + title : "Save " + title}
+      hitSlop={8}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: "rgba(255,255,255,0.94)",
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Bookmark
+        size={19}
+        color="#111113"
+        fill={saved ? "#111113" : "none"}
+        strokeWidth={2}
+      />
+    </Pressable>
   );
 }

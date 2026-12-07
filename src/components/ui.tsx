@@ -1,6 +1,5 @@
 import { PropsWithChildren, ReactNode, Children, Ref, useState } from "react";
 import { AppIcon } from "./app-icon";
-import { GlassSurface } from "./glass-surface";
 import {
   StyleSheet,
   KeyboardAvoidingView,
@@ -19,7 +18,6 @@ import {
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  withSpring,
   useReducedMotion,
   withTiming,
 } from "react-native-reanimated";
@@ -28,7 +26,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ArrowLeft,
   Search,
-  Check,
   LucideIcon,
   Utensils,
 } from "lucide-react-native";
@@ -40,7 +37,7 @@ import { tokens } from "@/theme/tokens";
 import { Brand } from "./Brand";
 export function T({
   children,
-  size = 15,
+  size = 16,
   muted = false,
   bold = false,
   original = false,
@@ -79,10 +76,10 @@ export function T({
       style={[
         {
           fontSize: size,
-          lineHeight: size * (size >= 28 ? 1.15 : 1.45),
+          lineHeight: Math.round(size * (size >= 28 ? 1.12 : size >= 20 ? 1.25 : 1.4)),
           color: muted ? c.muted : c.text,
           fontWeight: bold ? "700" : "400",
-          letterSpacing: size >= 24 ? -0.9 : 0,
+          letterSpacing: size >= 28 ? -0.8 : size >= 20 ? -0.4 : 0,
         },
         style,
         { fontFamily, fontWeight: "normal" },
@@ -116,8 +113,8 @@ export function Screen({
         contentContainerStyle={[
           {
             paddingTop: Math.max(insets.top, 20),
-            paddingHorizontal: 24,
-            paddingBottom: 32,
+            paddingHorizontal: 20,
+            paddingBottom: 40,
             gap: 20,
             width: "100%",
             maxWidth: 600,
@@ -136,7 +133,7 @@ export function Screen({
             paddingHorizontal: 20,
             paddingTop: 12,
             paddingBottom: Math.max(insets.bottom, 16),
-            borderTopWidth: 1,
+            borderTopWidth: StyleSheet.hairlineWidth,
             borderColor: c.border,
             backgroundColor: c.bg,
             width: "100%",
@@ -180,6 +177,13 @@ export function Button({
   const scale = useSharedValue(1);
   const reduce = useReducedMotion();
   const a = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const fg = disabled
+    ? c.dark
+      ? "#8E8E93"
+      : "#FFFFFF"
+    : secondary
+      ? c.text
+      : c.onPrimary;
   return (
     <Animated.View style={a}>
       <Pressable
@@ -187,56 +191,36 @@ export function Button({
         disabled={disabled}
         accessibilityState={{ disabled }}
         onPressIn={() => {
-          if (!reduce) scale.set(withSpring(0.975, tokens.motion.spring));
+          if (!reduce)
+            scale.set(withTiming(0.97, { duration: tokens.motion.quick }));
         }}
         onPressOut={() => {
-          scale.set(withSpring(1, tokens.motion.spring));
+          scale.set(withTiming(1, { duration: tokens.motion.quick }));
         }}
         onPress={() => {
           void Haptics.selectionAsync().catch(() => {});
           onPress();
         }}
-        style={{
+        style={({ pressed }) => ({
           backgroundColor: disabled
             ? c.dark
-              ? "#55565C"
-              : "#BCBCC0"
-            : Platform.OS === "ios"
-              ? "transparent"
-              : secondary
-                ? c.surface
-                : c.primary,
+              ? "#3A3A3F"
+              : "#D1D1D6"
+            : secondary
+              ? c.surface
+              : c.primary,
           borderRadius: 999,
-          minHeight: 52,
-          paddingHorizontal: 18,
+          minHeight: 56,
+          paddingHorizontal: 22,
           paddingVertical: 15,
           alignItems: "center",
           justifyContent: "center",
-          opacity: 1,
-        }}
+          opacity: pressed && !disabled ? 0.88 : 1,
+        })}
       >
-        {!disabled ? (
-          <GlassSurface
-            tintColor={secondary ? undefined : c.primary}
-            style={{
-              position: "absolute",
-              inset: 0,
-              borderRadius: 999,
-              pointerEvents: "none",
-            }}
-          />
-        ) : null}
-        <Row>
-          {Icon ? (
-            <Icon size={20} color={secondary ? c.text : c.onPrimary} />
-          ) : null}
-          <T
-            bold
-            style={{
-              color: disabled ? "#FFFFFF" : secondary ? c.text : c.onPrimary,
-              textAlign: "center",
-            }}
-          >
+        <Row style={{ gap: 8 }}>
+          {Icon ? <Icon size={20} color={fg} strokeWidth={2} /> : null}
+          <T bold size={17} style={{ color: fg, textAlign: "center" }}>
             {label}
           </T>
         </Row>
@@ -272,22 +256,23 @@ export function IconButton({
         opacity: pressed ? 0.6 : 1,
       })}
     >
-      <GlassSurface
+      <View
         style={{
           width: 44,
           height: 44,
           borderRadius: 22,
           alignItems: "center",
           justifyContent: "center",
+          backgroundColor: c.surface,
         }}
       >
         <Icon
-          size={21}
+          size={20}
           color={active ? c.primary : c.text}
           fill={active ? c.primary : "none"}
-          strokeWidth={1.8}
+          strokeWidth={2}
         />
-      </GlassSurface>
+      </View>
     </Pressable>
   );
 }
@@ -307,20 +292,23 @@ export function Chip({
       accessibilityState={{ selected }}
       aria-selected={selected}
       onPress={onPress}
-      style={{
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-        minHeight: 44,
-        borderRadius: 14,
-        backgroundColor: selected ? c.soft : c.surface,
-        borderWidth: 1,
-        borderColor: selected ? c.primary : "transparent",
-      }}
+      style={({ pressed }) => ({
+        paddingHorizontal: 18,
+        minHeight: 42,
+        justifyContent: "center",
+        borderRadius: 999,
+        backgroundColor: selected ? c.primary : c.bg,
+        borderWidth: 1.5,
+        borderColor: selected ? c.primary : c.border,
+        opacity: pressed ? 0.8 : 1,
+      })}
     >
       <T
-        size={13}
-        bold={selected}
-        style={{ color: selected ? c.primary : c.text }}
+        size={15}
+        style={{
+          color: selected ? c.onPrimary : c.text,
+          fontWeight: "600",
+        }}
       >
         {label}
       </T>
@@ -348,15 +336,15 @@ export function Field(props: TextInputProps) {
         }
         style={[
           {
-            borderWidth: 1,
+            borderWidth: 1.5,
             borderColor: c.border,
-            borderRadius: 14,
-            minHeight: 52,
-            paddingHorizontal: 15,
-            paddingVertical: 12,
+            borderRadius: 16,
+            minHeight: 56,
+            paddingHorizontal: 16,
+            paddingVertical: 14,
             color: c.text,
-            backgroundColor: c.surface,
-            fontSize: 15,
+            backgroundColor: c.bg,
+            fontSize: 16,
             fontFamily: "SFRegular",
           },
           props.style,
@@ -390,8 +378,8 @@ export function SearchBar(props: TextInputProps) {
     <Row
       style={{
         backgroundColor: c.surface,
-        borderRadius: 16,
-        paddingLeft: 15,
+        borderRadius: 999,
+        paddingLeft: 16,
         gap: 4,
       }}
     >
@@ -413,7 +401,7 @@ export function Back({ title }: { title: string }) {
           router.canGoBack() ? router.back() : router.replace("/")
         }
       />
-      <T bold size={16}>
+      <T bold size={17} style={{ flex: 1 }} numberOfLines={1}>
         {title}
       </T>
     </Row>
@@ -424,9 +412,9 @@ export function Panel({ children }: PropsWithChildren) {
   return (
     <View
       style={{
-        padding: 18,
+        padding: 20,
         gap: 10,
-        borderRadius: 18,
+        borderRadius: 24,
         backgroundColor: c.surface,
       }}
     >
@@ -438,8 +426,19 @@ export function Empty({ title, body }: { title: string; body: string }) {
   const c = useTheme();
   return (
     <View style={{ paddingVertical: 36, gap: 12, alignItems: "center" }}>
-      <Utensils color={c.primary} size={40} />
-      <T bold size={23} style={{ textAlign: "center" }}>
+      <View
+        style={{
+          width: 76,
+          height: 76,
+          borderRadius: 38,
+          backgroundColor: c.surface,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Utensils color={c.primary} size={32} strokeWidth={1.8} />
+      </View>
+      <T bold size={22} style={{ textAlign: "center" }}>
         {title}
       </T>
       <T muted style={{ textAlign: "center", maxWidth: 300 }}>
@@ -477,7 +476,7 @@ export function SectionHeader({
   const c = useTheme();
   return (
     <Row style={{ justifyContent: "space-between" }}>
-      <T bold size={21} style={{ flex: 1 }}>
+      <T bold size={20} style={{ flex: 1 }}>
         {title}
       </T>
       {action ? (
@@ -486,7 +485,7 @@ export function SectionHeader({
           onPress={onPress}
           style={{ minHeight: 44, justifyContent: "center" }}
         >
-          <T bold size={13} style={{ color: c.primary }}>
+          <T size={15} style={{ color: c.muted, fontWeight: "600" }}>
             {action}
           </T>
         </Pressable>
@@ -511,15 +510,15 @@ export function Progress({ value }: { value: number }) {
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: value }}
       style={{
-        height: 7,
-        backgroundColor: c.border,
-        borderRadius: 8,
+        height: 4,
+        backgroundColor: c.soft,
+        borderRadius: 4,
         overflow: "hidden",
         flex: 1,
       }}
     >
       <Animated.View
-        style={[{ height: 7, borderRadius: 8, backgroundColor: c.primary }, a]}
+        style={[{ height: 4, borderRadius: 4, backgroundColor: c.primary }, a]}
       />
     </View>
   );
@@ -547,45 +546,55 @@ export function Choice({
         void Haptics.selectionAsync().catch(() => {});
         onPress();
       }}
-      style={{
-        padding: 18,
-        borderRadius: 18,
-        borderWidth: selected ? 2 : 1,
+      style={({ pressed }) => ({
+        paddingHorizontal: 18,
+        paddingVertical: 16,
+        borderRadius: 20,
+        borderWidth: selected ? 2 : 1.5,
         borderColor: selected ? c.primary : c.border,
-        backgroundColor: selected ? c.soft : c.surface,
-        minHeight: 90,
-      }}
+        backgroundColor: c.bg,
+        minHeight: 72,
+        justifyContent: "center",
+        opacity: pressed ? 0.85 : 1,
+      })}
     >
-      <Row>
-        <Icon
-          size={30}
-          color={selected ? c.primary : c.text}
-          strokeWidth={1.6}
-        />
-        <View style={{ flex: 1, gap: 5 }}>
+      <Row style={{ gap: 14 }}>
+        <View
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: selected ? c.primary : c.surface,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icon
+            size={22}
+            color={selected ? c.onPrimary : c.text}
+            strokeWidth={1.8}
+          />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
           <T bold size={17}>
             {title}
           </T>
           {body ? (
-            <T muted size={13}>
+            <T muted size={14}>
               {body}
             </T>
           ) : null}
         </View>
         <View
           style={{
-            width: 23,
-            height: 23,
+            width: 24,
+            height: 24,
             borderRadius: 12,
-            borderWidth: 1.5,
-            borderColor: selected ? c.primary : c.muted,
-            backgroundColor: selected ? c.primary : "transparent",
-            alignItems: "center",
-            justifyContent: "center",
+            borderWidth: selected ? 7 : 1.5,
+            borderColor: selected ? c.primary : c.border,
+            backgroundColor: c.bg,
           }}
-        >
-          {selected ? <Check size={15} color={c.onPrimary} /> : null}
-        </View>
+        />
       </Row>
     </Pressable>
   );

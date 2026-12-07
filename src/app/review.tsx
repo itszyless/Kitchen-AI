@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { Image } from "expo-image";
 import { useScan } from "@/state/scan";
 import { router } from "expo-router";
+import { goHome } from "@/lib/nav";
 import { Trash2, CheckCircle2 } from "lucide-react-native";
 import {
   Screen,
@@ -46,7 +47,7 @@ export default function Review() {
       })),
     );
     clearScan();
-    router.replace("/pantry");
+    goHome("/pantry");
   };
   return (
     <Screen

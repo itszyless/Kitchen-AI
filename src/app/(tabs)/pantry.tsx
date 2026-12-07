@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, ScrollView, Pressable } from "react-native";
 import { router } from "expo-router";
 import {
@@ -33,7 +33,12 @@ export default function Pantry() {
   const pantry = useCook((s) => s.pantry);
   const update = useCook((s) => s.updatePantry);
   const remove = useCook((s) => s.removePantry);
-  const add = useCook((s) => s.addPantry);
+  const restore = useCook((s) => s.restorePantry);
+  useEffect(() => {
+    if (!removed) return;
+    const timer = setTimeout(() => setRemoved(null), 6000);
+    return () => clearTimeout(timer);
+  }, [removed]);
   const c = useTheme();
   const result = pantry
     .filter(
@@ -46,7 +51,7 @@ export default function Pantry() {
   return (
     <Screen style={{ gap: 18 }}>
       <Row style={{ justifyContent: "space-between" }}>
-        <T bold size={32}>
+        <T bold size={34}>
           Pantry
         </T>
         <IconButton
@@ -76,21 +81,11 @@ export default function Pantry() {
           />
         ))}
       </ScrollView>
-      {removed ? (
-        <Button
-          secondary
-          label={"Undo removing " + removed.name}
-          onPress={() => {
-            add([removed]);
-            setRemoved(null);
-          }}
-        />
-      ) : null}
-      <T muted size={12}>
+      <T muted size={14}>
         {result.length === 1 ? "1 ingredient" : `${result.length} ingredients`}{" "}
         · Soonest expiry first
       </T>
-      <View>
+      <View style={{ gap: 10 }}>
         {result.map((item) => {
           const cat = ingredientById[item.ingredientId]?.category;
           const Icon =
@@ -98,7 +93,11 @@ export default function Pantry() {
           return (
             <View
               key={item.id}
-              style={{ borderBottomWidth: 1, borderColor: c.border }}
+              style={{
+                borderRadius: 20,
+                backgroundColor: c.surface,
+                paddingHorizontal: 14,
+              }}
             >
               <Pressable
                 accessibilityRole="button"
@@ -107,32 +106,32 @@ export default function Pantry() {
                 onPress={() =>
                   setExpanded(expanded === item.id ? null : item.id)
                 }
-                style={{ paddingVertical: 16 }}
+                style={{ paddingVertical: 14 }}
               >
                 <Row>
                   <View
                     style={{
                       width: 44,
-                      height: 48,
-                      borderRadius: 13,
-                      backgroundColor: c.surface,
+                      height: 44,
+                      borderRadius: 22,
+                      backgroundColor: c.bg,
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <Icon color={c.muted} size={24} />
+                    <Icon color={c.text} size={22} strokeWidth={1.8} />
                   </View>
                   <View style={{ flex: 1, gap: 4 }}>
-                    <T bold size={15}>
+                    <T bold size={16}>
                       {item.name}
                     </T>
-                    <T muted size={12}>
+                    <T muted size={13}>
                       {item.expires
                         ? "Use by " + item.expires
                         : cat || "Added by you"}
                     </T>
                   </View>
-                  <T size={13}>
+                  <T bold size={15}>
                     {item.quantity} {item.unit}
                   </T>
                   <ChevronDown size={16} color={c.muted} />
@@ -146,16 +145,19 @@ export default function Pantry() {
                     <IconButton
                       icon={Minus}
                       label={"Decrease " + item.name}
-                      onPress={() =>
-                        update(item.id, {
-                          quantity: Math.max(
-                            0,
-                            item.quantity - (item.unit === "piece" ? 1 : 25),
-                          ),
-                        })
-                      }
+                      onPress={() => {
+                        const next =
+                          item.quantity - (item.unit === "piece" ? 1 : 25);
+                        if (next <= 0) {
+                          remove(item.id);
+                          setRemoved(item);
+                          setExpanded(null);
+                        } else update(item.id, { quantity: next });
+                      }}
                     />
-                    <T size={13}>Adjust amount</T>
+                    <T size={14} muted>
+                      Adjust amount
+                    </T>
                     <IconButton
                       icon={Plus}
                       label={"Increase " + item.name}
@@ -173,6 +175,7 @@ export default function Pantry() {
                     onPress={() => {
                       remove(item.id);
                       setRemoved(item);
+                      setExpanded(null);
                     }}
                   />
                 </Row>
@@ -181,6 +184,34 @@ export default function Pantry() {
           );
         })}
       </View>
+      {removed ? (
+        <Row
+          style={{
+            backgroundColor: c.primary,
+            borderRadius: 18,
+            paddingLeft: 18,
+            paddingRight: 6,
+            paddingVertical: 6,
+          }}
+        >
+          <T style={{ color: c.onPrimary, flex: 1 }} numberOfLines={1}>
+            {removed.name + " removed"}
+          </T>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={"Undo removing " + removed.name}
+            onPress={() => {
+              restore(removed);
+              setRemoved(null);
+            }}
+            style={{ paddingHorizontal: 14, paddingVertical: 10 }}
+          >
+            <T bold style={{ color: c.onPrimary }}>
+              Undo
+            </T>
+          </Pressable>
+        </Row>
+      ) : null}
       {!result.length ? (
         <>
           <Empty

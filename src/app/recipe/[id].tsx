@@ -11,7 +11,14 @@ import {
   Plus,
   Minus,
   ArrowLeft,
+  Flame,
+  Beef,
+  Clock,
+  Users,
+  LucideIcon,
 } from "lucide-react-native";
+import { StatCard, metricTints } from "@/components/metrics";
+import { goBack } from "@/lib/nav";
 import {
   Back,
   Screen,
@@ -78,100 +85,156 @@ export default function Detail() {
         <Image
           source={r.image}
           contentFit="cover"
-          style={{ width: "100%", height: 300 }}
+          style={{ width: "100%", height: 340 }}
         />
         <Row
           style={{
             position: "absolute",
-            top: Math.max(insets.top, 20),
-            left: 20,
-            right: 20,
+            top: Math.max(insets.top, 16),
+            left: 16,
+            right: 16,
             justifyContent: "space-between",
           }}
         >
-          <IconButton
-            icon={ArrowLeft}
-            label="Go back"
-            onPress={() =>
-              router.canGoBack() ? router.back() : router.replace("/")
-            }
-          />
-          <Row>
-            <IconButton
+          <PhotoButton icon={ArrowLeft} label="Go back" onPress={goBack} />
+          <Row style={{ gap: 10 }}>
+            <PhotoButton
+              icon={Share2}
+              label="Share recipe"
+              onPress={() =>
+                void Share.share({
+                  message: r.title + ": " + r.subtitle + " From Kitchen AI.",
+                }).catch(() => {})
+              }
+            />
+            <PhotoButton
               icon={Bookmark}
               active={saved.includes(r.id)}
               label={saved.includes(r.id) ? "Unsave recipe" : "Save recipe"}
               onPress={() => toggle(r.id)}
             />
-            <IconButton
-              icon={Share2}
-              label="Share recipe"
-              onPress={() =>
-                void Share.share({
-                  message: r.title + " — " + r.subtitle + " From Kitchen AI.",
-                }).catch(() => {})
-              }
-            />
           </Row>
         </Row>
       </View>
-      <T muted size={12}>
-        {r.source === "Kitchen AI" ? "THE Kitchen AI KITCHEN" : "COMMUNITY"}
-      </T>
-      <T bold size={32} original={original}>
-        {r.title}
-      </T>
-      <T muted original={original}>
-        {r.subtitle}
-      </T>
-      {language === "de" ? (
-        <Button
-          secondary
-          label={original ? "Show translation" : "Show original"}
-          onPress={() => setOriginal(!original)}
-        />
-      ) : null}
-      <Row
+      <View
         style={{
-          paddingVertical: 12,
-          borderTopWidth: 1,
-          borderBottomWidth: 1,
-          borderColor: c.border,
-          justifyContent: "space-between",
+          marginHorizontal: -20,
+          marginTop: -50,
+          paddingHorizontal: 20,
+          paddingTop: 24,
+          borderTopLeftRadius: 32,
+          borderTopRightRadius: 32,
+          backgroundColor: c.bg,
+          gap: 16,
         }}
       >
-        <View style={{ gap: 4 }}>
-          <T bold>{r.minutes} min</T>
-          <T muted size={12}>
-            Total time
+        <Row style={{ justifyContent: "space-between" }}>
+          <View
+            style={{
+              backgroundColor: c.surface,
+              borderRadius: 999,
+              paddingHorizontal: 12,
+              paddingVertical: 6,
+            }}
+          >
+            <T size={13} style={{ fontWeight: "600" }}>
+              {r.source === "Kitchen AI" ? "Kitchen AI recipe" : "Community"}
+            </T>
+          </View>
+          <T muted size={14}>
+            {r.cuisine}
+          </T>
+        </Row>
+        <View style={{ gap: 6 }}>
+          <T bold size={30} original={original}>
+            {r.title}
+          </T>
+          <T muted size={16} original={original}>
+            {r.subtitle}
           </T>
         </View>
-        <View style={{ gap: 4 }}>
-          <T bold>Easy</T>
-          <T muted size={12}>
-            Skill level
-          </T>
-        </View>
-        <View style={{ gap: 4 }}>
-          <T bold>{r.servings}</T>
-          <T muted size={12}>
-            Servings
-          </T>
-        </View>
-      </Row>
-      <Row>
-        <View style={{ flex: 1, gap: 8 }}>
-          <T bold size={15}>
-            {m.score}% in your pantry
-          </T>
+        {language === "de" ? (
+          <Button
+            secondary
+            label={original ? "Show translation" : "Show original"}
+            onPress={() => setOriginal(!original)}
+          />
+        ) : null}
+        {r.calories > 0 ? (
+          <Row
+            style={{
+              borderRadius: 24,
+              borderWidth: 1.5,
+              borderColor: c.border,
+              padding: 18,
+              gap: 14,
+            }}
+          >
+            <View
+              style={{
+                width: 52,
+                height: 52,
+                borderRadius: 26,
+                backgroundColor: c.surface,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Flame size={24} color={c.text} strokeWidth={2} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <T muted size={14}>
+                Calories
+              </T>
+              <T bold size={30} original style={{ letterSpacing: -0.8 }}>
+                {String(r.calories)}
+              </T>
+            </View>
+          </Row>
+        ) : null}
+        <Row style={{ gap: 10 }}>
+          {r.protein > 0 ? (
+            <StatCard
+              value={r.protein + " g"}
+              label="Protein"
+              icon={Beef}
+              tint={metricTints.protein}
+            />
+          ) : null}
+          <StatCard
+            value={r.minutes + " min"}
+            label="Total time"
+            icon={Clock}
+            tint={metricTints.time}
+          />
+          <StatCard
+            value={r.servings}
+            label="Servings"
+            icon={Users}
+            tint={metricTints.pantry}
+          />
+        </Row>
+        <View
+          style={{
+            backgroundColor: c.surface,
+            borderRadius: 20,
+            padding: 16,
+            gap: 10,
+          }}
+        >
+          <Row style={{ justifyContent: "space-between" }}>
+            <T bold size={15}>
+              {m.score}% in your pantry
+            </T>
+            <T muted size={14}>
+              {m.missing.length} missing
+            </T>
+          </Row>
           <Progress value={m.score} />
         </View>
-        <T muted size={12}>
-          {m.missing.length} missing
-        </T>
-      </Row>
+      </View>
       <Row style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
-        <T bold size={24}>
+        <T bold size={22}>
           Ingredients
         </T>
         <Row style={{ gap: 8 }}>
@@ -280,20 +343,70 @@ export default function Detail() {
           setAdded(true);
         }}
       />
-      <T bold size={24}>
+      <T bold size={22}>
         A peek at the steps
       </T>
       {r.steps.map((s, n) => (
-        <Row key={s.title}>
-          <T bold muted>
-            {String(n + 1).padStart(2, "0")}
+        <Row key={s.title} style={{ gap: 14 }}>
+          <View
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 16,
+              backgroundColor: c.surface,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <T bold size={14} original>
+              {String(n + 1)}
+            </T>
+          </View>
+          <T original={original} style={{ flex: 1 }}>
+            {s.title}
           </T>
-          <T original={original}>{s.title}</T>
         </Row>
       ))}
       <T size={12} muted>
         Always check ingredient labels and allergy cross-contact risks.
       </T>
     </Screen>
+  );
+}
+
+function PhotoButton({
+  icon: Icon,
+  label,
+  onPress,
+  active = false,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+  active?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={6}
+      style={({ pressed }) => ({
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: "rgba(0,0,0,0.42)",
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Icon
+        size={21}
+        color="#FFFFFF"
+        fill={active ? "#FFFFFF" : "none"}
+        strokeWidth={2}
+      />
+    </Pressable>
   );
 }

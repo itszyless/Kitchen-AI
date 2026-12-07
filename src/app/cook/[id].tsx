@@ -2,7 +2,8 @@ import { CookingStage } from "@/components/CookingStage";
 import { useLanguage } from "@/i18n";
 import { useEffect, useState, useRef } from "react";
 import { AppState } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { goHome } from "@/lib/nav";
 import { useKeepAwake } from "expo-keep-awake";
 import * as Haptics from "expo-haptics";
 import { Timer, Check } from "lucide-react-native";
@@ -92,7 +93,7 @@ export default function Cooking() {
         </T>
         <Button
           label="Back to my kitchen"
-          onPress={() => router.replace("/")}
+          onPress={() => goHome()}
         />
       </Screen>
     );

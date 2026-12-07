@@ -4,10 +4,12 @@ The owner selected a mostly monochrome direction, using Cal AI's restrained mobi
 
 ## Composition
 
-- Home: one photographic recommendation, open title and metadata, pantry progress, full-width recipe action; secondary inspiration below.
+- Home: weekly cooking strip, a days-cooked ring card, pantry/saved/cooked stat cards, then one photographic recommendation with time, calorie and protein pills; secondary inspiration below.
+- Recipe detail: full-bleed photo with dark circular header buttons, a rounded sheet, a calorie card and protein/time/servings stat cards (Cal AI meal-detail layout).
+- Navigation: flat bottom bar with four tabs and a separate black circular scan button. Tabs, onboarding, review and active cooking disable swipe-back; flows that finish return with `goHome()` (`src/lib/nav.ts`) so finished screens are not left underneath.
 - Discover: horizontal filters, native filter sheet, compact image/text results.
 - Onboarding: welcome, cooking goals and obstacles, age and optional gender, dietary preferences, allergies, time, skill, household, country, acquisition source and a summary. Email or Google account access follows; no paid gate.
-- Pantry: compact category rows with quantities; tap to reveal adjustment/removal. Removal retains undo.
+- Pantry: light-gray rounded rows with quantities; tap to reveal adjustment/removal. Decreasing to zero removes the item. Removal shows a short-lived undo bar that restores the exact item.
 - Recipe/cooking/review: important actions remain in a safe-area footer while content scrolls.
 - Profile/shopping: open rows and dividers, limited containers.
 

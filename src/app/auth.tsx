@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { goHome } from "@/lib/nav";
 import { View, Pressable, Platform } from "react-native";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import { ArrowLeft } from "lucide-react-native";
@@ -165,7 +166,7 @@ export default function Auth() {
           label="Back"
           onPress={() => {
             if (router.canGoBack()) router.back();
-            else router.replace("/onboarding");
+            else router.replace(useCook.getState().onboarded ? "/" : "/onboarding");
           }}
         />
         <LanguagePicker compact />
@@ -273,7 +274,7 @@ export default function Auth() {
           </T>
         </T>
       </Pressable>
-      <Button secondary label="Continue as guest" disabled={busy} onPress={() => { enter(); router.replace("/"); }} />
+      <Button secondary label="Continue as guest" disabled={busy} onPress={() => { enter(); goHome(); }} />
     </Screen>
   );
 }
