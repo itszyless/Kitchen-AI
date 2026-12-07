@@ -7,7 +7,8 @@ import { Image } from "expo-image";
 import { recipeLibrary, libraryEligible } from "@/data/recipeLibrary";
 import { SlidersHorizontal } from "lucide-react-native";
 import { CookSheet } from "@/components/CookSheet";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { foodMatches } from "@/domain/foods";
 import { View, ScrollView, Pressable } from "react-native";
 import {
   Screen,
@@ -51,7 +52,7 @@ export default function Discover() {
             name: ingredientById[i.ingredientId].name,
           })),
         }),
-        filters,
+        categoryFilters,
         saved.includes(r.id),
       ),
     )
@@ -69,10 +70,24 @@ export default function Discover() {
           ).includes(t),
         ),
     );
-  const library = recipeLibrary
+  const pantryNames = useMemo(() => pantry.map((i) => i.name), [pantry]);
+  const coverage = useMemo(() => {
+    const map = new Map<string, { have: number; total: number }>();
+    if (!pantryNames.length) return map;
+    for (const r of recipeLibrary) {
+      const have = r.foods.filter((f) =>
+        pantryNames.some((n) => foodMatches(n, f)),
+      ).length;
+      map.set(r.id, { have, total: r.foods.length });
+    }
+    return map;
+  }, [pantryNames]);
+  const fromPantry = filters.includes("From my pantry");
+  const categoryFilters = filters.filter((f) => f !== "From my pantry");
+  const libraryAll = recipeLibrary
     .filter((r) => libraryEligible(r, p))
     .filter((r) =>
-      matchesCategories(r.categories, filters, saved.includes(r.id)),
+      matchesCategories(r.categories, categoryFilters, saved.includes(r.id)),
     )
     .filter((r) =>
       normalize(
@@ -84,10 +99,19 @@ export default function Discover() {
         ].join(" "),
       ).includes(normalize(query)),
     );
+  const ratio = (id: string) => {
+    const c = coverage.get(id);
+    return c && c.total ? c.have / c.total : 0;
+  };
+  const library = fromPantry
+    ? libraryAll
+        .filter((r) => (coverage.get(r.id)?.have ?? 0) > 0)
+        .sort((a, b) => ratio(b.id) - ratio(a.id))
+    : libraryAll;
   return (
     <Screen>
       <Row style={{ justifyContent: "space-between" }}>
-        <T size={32} bold>
+        <T size={34} bold>
           Recipes
         </T>
         <IconButton
@@ -111,6 +135,7 @@ export default function Discover() {
       >
         {[
           "All recipes",
+          ...(pantry.length ? ["From my pantry"] : []),
           "Under 20 min",
           "High protein",
           "Vegan",
@@ -172,14 +197,14 @@ export default function Discover() {
           <Row>
             <Image
               source={r.image}
-              style={{ width: 96, height: 96, borderRadius: 16 }}
+              style={{ width: 96, height: 96, borderRadius: 20 }}
               contentFit="cover"
             />
             <View style={{ flex: 1, gap: 6 }}>
               <T bold size={17}>
                 {r.title}
               </T>
-              <T muted size={12}>
+              <T muted size={13}>
                 {[
                   r.cuisine,
                   ...r.categories,
@@ -188,13 +213,21 @@ export default function Discover() {
                   .filter(Boolean)
                   .join(" · ")}
               </T>
-              <T muted size={11}>
-                TheMealDB
-              </T>
+              {coverage.get(r.id) ? (
+                <T size={13} style={{ fontWeight: "600" }} original>
+                  {`${coverage.get(r.id)!.have} of ${coverage.get(r.id)!.total} ingredients in your pantry`}
+                </T>
+              ) : null}
             </View>
           </Row>
         </Pressable>
       ))}
+      {library.length ? (
+        <T muted size={12}>
+          Library recipes from TheMealDB. Pantry matches compare ingredient
+          names and skip basics like salt and oil.
+        </T>
+      ) : null}
       {library.length > visibleCount ? (
         <Button
           label="Load more recipes"

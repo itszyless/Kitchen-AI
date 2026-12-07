@@ -2,6 +2,7 @@ import imported from "./importedRecipes.json";
 import { Preferences } from "@/domain/types";
 import { recipeCategories } from "@/domain/recipe-categories";
 import { recipeTimes } from "./recipeTimes";
+import { canonicalFood, isStaple } from "@/domain/foods";
 export const recipeLibrary = imported.map((recipe) => {
   const timing = recipeTimes[recipe.id];
   const minutes = timing?.minutes ?? null;
@@ -10,6 +11,16 @@ export const recipeLibrary = imported.map((recipe) => {
     minutes,
     timeSource: timing?.source,
     categories: recipeCategories({ ...recipe, minutes }),
+    /** Canonical, non-staple ingredient names used for pantry matching. */
+    foods: [
+      ...new Set(
+        recipe.ingredients
+          .map((i) => i.name)
+          .filter((n) => !isStaple(n))
+          .map(canonicalFood)
+          .filter(Boolean),
+      ),
+    ],
   };
 });
 export type LibraryRecipe = (typeof recipeLibrary)[number];

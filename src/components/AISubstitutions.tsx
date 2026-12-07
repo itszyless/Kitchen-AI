@@ -9,6 +9,8 @@ import { useCook } from "@/state/store";
 import { router } from "expo-router";
 import { ingredientById } from "@/data/catalog";
 import { safeIngredient, normalize } from "@/domain/matching";
+import { canonicalFood } from "@/domain/foods";
+import { commonFoods } from "@/data/foodVocabulary";
 import { kitchenAI } from "@/services/ai/client";
 import { useAuth } from "@/services/supabase/AuthProvider";
 const schema = z.object({
@@ -53,14 +55,31 @@ export function AISubstitutions({
       setMessage("");
       setSuggestions([]);
       try {
+        const catalogue = Object.values(ingredientById);
         const candidates = outside
-          ? Object.values(ingredientById).map((i) => ({
-              id: i.id,
-              ingredientId: i.id,
-              name: i.name,
-              quantity: 100000,
-              unit: "g" as const,
-            }))
+          ? [
+              ...catalogue.map((i) => ({
+                id: i.id,
+                ingredientId: i.id,
+                name: i.name,
+                quantity: 100000,
+                unit: "g" as const,
+              })),
+              ...commonFoods
+                .filter(
+                  (f) =>
+                    !catalogue.some(
+                      (i) => canonicalFood(i.name) === f,
+                    ) && f !== canonicalFood(ingredient),
+                )
+                .map((f) => ({
+                  id: "food:" + f,
+                  ingredientId: "food:" + f,
+                  name: f.charAt(0).toUpperCase() + f.slice(1),
+                  quantity: 100000,
+                  unit: "g" as const,
+                })),
+            ]
           : pantry;
         const allowed = candidates.filter((p) => {
           const i = ingredientById[p.ingredientId];
@@ -115,11 +134,12 @@ export function AISubstitutions({
               responseLanguage: language === "de" ? "German" : "English",
               dietaryPreferences: { diet: preferences.diet, allergies: preferences.allergies, customAllergies: preferences.customAllergies, foodPreferences: preferences.foodPreferences, dislikes: preferences.dislikes },
             }),
-            pantry: allowed.map((p) => ({
+            pantry: allowed.slice(0, 250).map((p) => ({
               id: p.id,
               name: ingredientById[p.ingredientId]?.name ?? p.name,
               quantity: p.quantity,
               unit: p.unit,
+              ...(outside ? { flexibleUnit: true } : {}),
             })),
           }),
         );
@@ -127,8 +147,7 @@ export function AISubstitutions({
           allowed.some(
             (p) =>
               p.id === s.pantryId &&
-              p.unit === s.unit &&
-              p.quantity >= s.quantity,
+              (outside || (p.unit === s.unit && p.quantity >= s.quantity)),
           ),
         );
         if (version !== requestVersion.current) return;
