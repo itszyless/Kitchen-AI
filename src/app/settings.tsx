@@ -16,6 +16,8 @@ import { supabase } from "@/services/supabase/client";
 export default function Settings() {
   const [allergyQuery, setAllergyQuery] = useState("");
   const [message, setMessage] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const t = useTranslate();
   const { session } = useAuth();
   const p = useCook((s) => s.preferences);
@@ -183,6 +185,58 @@ export default function Settings() {
               .catch(() => setMessage("Could not sign out. Try again."));
           }}
         />
+      ) : null}
+      {session ? (
+        confirmDelete ? (
+          <View
+            style={{
+              gap: 10,
+              padding: 14,
+              borderRadius: 16,
+              borderWidth: 1.5,
+              borderColor: "#E0565B",
+            }}
+          >
+            <T bold>Delete your account for good?</T>
+            <T size={13} muted>
+              Your account, username and everything saved with it on our
+              server are deleted right away. This cannot be undone. Food,
+              diary and goals stored only on this phone stay until you delete
+              the app. An active subscription is not cancelled here; manage
+              it in your App Store or Google Play settings.
+            </T>
+            <Button
+              label={deleting ? "Deleting..." : "Delete my account"}
+              disabled={deleting}
+              onPress={() => {
+                if (!supabase) return;
+                setDeleting(true);
+                void supabase.functions
+                  .invoke("delete-account", { body: {} })
+                  .then(async ({ error }) => {
+                    if (error) throw error;
+                    await supabase?.auth.signOut({ scope: "local" });
+                    router.replace("/profile");
+                  })
+                  .catch(() =>
+                    setMessage("Your account could not be deleted. Try again."),
+                  )
+                  .finally(() => setDeleting(false));
+              }}
+            />
+            <Button
+              secondary
+              label="Keep my account"
+              onPress={() => setConfirmDelete(false)}
+            />
+          </View>
+        ) : (
+          <Button
+            secondary
+            label="Delete account"
+            onPress={() => setConfirmDelete(true)}
+          />
+        )
       ) : null}
       {message ? <T accessibilityRole="alert">{message}</T> : null}
     </Screen>

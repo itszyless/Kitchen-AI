@@ -830,5 +830,12 @@
   "Library recipes from TheMealDB are screened for your allergies by ingredient name. This is not a guarantee, so always check the ingredient list.": "Bibliotheksrezepte von TheMealDB werden anhand der Zutatennamen auf deine Allergien geprüft. Das ist keine Garantie, prüfe also immer die Zutatenliste.",
   "French": "Französisch",
   "American": "Amerikanisch",
-  "Indian": "Indisch"
+  "Indian": "Indisch",
+  "Delete account": "Konto löschen",
+  "Delete your account for good?": "Dein Konto endgültig löschen?",
+  "Your account, username and everything saved with it on our server are deleted right away. This cannot be undone. Food, diary and goals stored only on this phone stay until you delete the app. An active subscription is not cancelled here; manage it in your App Store or Google Play settings.": "Dein Konto, dein Benutzername und alles, was damit auf unserem Server gespeichert ist, werden sofort gelöscht. Das kann nicht rückgängig gemacht werden. Lebensmittel, Tagebuch und Ziele, die nur auf diesem Handy gespeichert sind, bleiben, bis du die App löschst. Ein aktives Abo wird hier nicht gekündigt; verwalte es in den Einstellungen von App Store oder Google Play.",
+  "Deleting...": "Wird gelöscht...",
+  "Delete my account": "Mein Konto löschen",
+  "Keep my account": "Konto behalten",
+  "Your account could not be deleted. Try again.": "Dein Konto konnte nicht gelöscht werden. Versuch es noch einmal."
 }

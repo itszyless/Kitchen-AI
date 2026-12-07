@@ -5,3 +5,7 @@ verify_jwt = false
 [functions.username-login]
 # Password verification is delegated to Supabase Auth; server-side attempts are limited.
 verify_jwt = false
+
+[functions.delete-account]
+# The handler verifies the bearer token and deletes only that user.
+verify_jwt = false
