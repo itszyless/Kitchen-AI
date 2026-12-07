@@ -1,5 +1,14 @@
 import { useEffect, useState } from "react";
 import { View, Pressable } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedProps,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
+import Svg, { Path } from "react-native-svg";
 import { activeEnergyToday, healthName } from "@/services/health";
 import { dayKey } from "@/domain/activity";
 import { router } from "expo-router";
@@ -10,16 +19,19 @@ import {
   UtensilsCrossed,
   Apple,
   Plus,
-  Flame,
-  Beef,
-  Wheat,
-  Droplet,
   LucideIcon,
 } from "lucide-react-native";
 import { useTheme } from "@/theme/useTheme";
 import { useCook } from "@/state/store";
-import { dayTotals, macroGoals, mealTotals, meals, Meal } from "@/domain/diary";
-import { AnimatedRing, CountUp } from "./metrics";
+import {
+  dayTotals,
+  macroGoals,
+  mealGoal,
+  mealTotals,
+  meals,
+  Meal,
+} from "@/domain/diary";
+import { CountUp } from "./metrics";
 import { Row, T } from "./ui";
 
 export const mealIcons: Record<Meal, LucideIcon> = {
@@ -36,172 +48,212 @@ export const macroColors = {
   fat: "#3E8BE0",
 };
 
-/** Cal AI style summary: calories left with a ring, eaten and burned, then macros. */
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** 240 degree gauge, open at the bottom, filled by `value` from 0 to 1. */
+function Gauge({
+  value,
+  size,
+  stroke,
+  color,
+}: {
+  value: number;
+  size: number;
+  stroke: number;
+  color: string;
+}) {
+  const c = useTheme();
+  const reduced = useReducedMotion();
+  const r = (size - stroke) / 2;
+  const cx = size / 2;
+  const sweep = (240 * Math.PI) / 180;
+  const start = Math.PI / 2 + (Math.PI * 2 - sweep) / 2;
+  const point = (a: number) =>
+    `${(cx + r * Math.cos(a)).toFixed(2)} ${(cx + r * Math.sin(a)).toFixed(2)}`;
+  const d = `M${point(start)} A${r} ${r} 0 1 1 ${point(start + sweep)}`;
+  const length = r * sweep;
+  const progress = useSharedValue(0);
+  useEffect(() => {
+    progress.set(
+      withTiming(Math.max(0, Math.min(1, value)), {
+        duration: reduced ? 0 : 900,
+        easing: Easing.out(Easing.cubic),
+      }),
+    );
+  }, [value, reduced, progress]);
+  const props = useAnimatedProps(() => ({
+    strokeDashoffset: length * (1 - progress.get()),
+    strokeOpacity: progress.get() > 0.004 ? 1 : 0,
+  }));
+  return (
+    <Svg width={size} height={size * 0.86} style={{ position: "absolute" }}>
+      <Path
+        d={d}
+        stroke={c.soft}
+        strokeWidth={stroke}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <AnimatedPath
+        d={d}
+        stroke={color}
+        strokeWidth={stroke}
+        strokeLinecap="round"
+        fill="none"
+        strokeDasharray={`${length} ${length}`}
+        animatedProps={props}
+      />
+    </Svg>
+  );
+}
+
+/** Thin progress bar that grows to its value. */
+export function Bar({ value, color }: { value: number; color: string }) {
+  const c = useTheme();
+  const reduced = useReducedMotion();
+  const width = useSharedValue(0);
+  useEffect(() => {
+    width.set(
+      withTiming(Math.max(0, Math.min(1, value)), {
+        duration: reduced ? 0 : 800,
+        easing: Easing.out(Easing.cubic),
+      }),
+    );
+  }, [value, reduced, width]);
+  const style = useAnimatedStyle(() => ({
+    width: `${width.get() * 100}%`,
+  }));
+  return (
+    <View
+      style={{
+        height: 6,
+        borderRadius: 3,
+        backgroundColor: c.soft,
+        overflow: "hidden",
+      }}
+    >
+      <Animated.View
+        style={[{ height: 6, borderRadius: 3, backgroundColor: color }, style]}
+      />
+    </View>
+  );
+}
+
+/** Yazio style summary: eaten, calories remaining on a gauge, burned, then macro bars. */
 export function DiarySummary({ day }: { day: string }) {
   const c = useTheme();
   const diary = useCook((s) => s.diary);
   const goals = macroGoals(useCook((s) => s.goals));
   const total = dayTotals(diary, day);
-  const remaining = goals.kcal - total.kcal;
-  const over = remaining < 0;
   const [burned, setBurned] = useState<number | null>(null);
+  const isToday = day === dayKey();
   useEffect(() => {
     let active = true;
-    if (day === dayKey())
+    if (isToday)
       void activeEnergyToday().then((v) => {
         if (active) setBurned(v);
       });
     return () => {
       active = false;
     };
-  }, [day]);
+  }, [isToday]);
+  const budget = goals.kcal + (isToday && burned ? burned : 0);
+  const remaining = budget - total.kcal;
+  const over = remaining < 0;
   const macros = [
+    { key: "carbs", label: "Carbs", eaten: total.carbs, goal: goals.carbs },
     {
       key: "protein",
       label: "Protein",
-      icon: Beef,
       eaten: total.protein,
       goal: goals.protein,
     },
-    {
-      key: "carbs",
-      label: "Carbs",
-      icon: Wheat,
-      eaten: total.carbs,
-      goal: goals.carbs,
-    },
-    {
-      key: "fat",
-      label: "Fat",
-      icon: Droplet,
-      eaten: total.fat,
-      goal: goals.fat,
-    },
+    { key: "fat", label: "Fat", eaten: total.fat, goal: goals.fat },
   ] as const;
+  const size = 176;
   return (
-    <View style={{ gap: 12 }}>
-      <View
-        style={{
-          borderRadius: 28,
-          backgroundColor: c.bg,
-          borderWidth: 1.5,
-          borderColor: c.border,
-          padding: 20,
-          gap: 18,
-        }}
-      >
-        <Row style={{ justifyContent: "space-between" }}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <CountUp
-              value={Math.abs(remaining)}
-              bold
-              size={48}
-              style={{ letterSpacing: -1.8 }}
-            />
-            <T muted size={15}>
-              {over ? "Calories over" : "Calories left"}
-            </T>
-          </View>
-          <AnimatedRing
-            value={total.kcal / Math.max(1, goals.kcal)}
-            size={104}
-            stroke={10}
-            color={over ? c.danger : c.primary}
-          >
-            <Flame size={28} color={c.text} strokeWidth={2} />
-          </AnimatedRing>
-        </Row>
-        <Row
+    <View
+      style={{
+        borderRadius: 28,
+        backgroundColor: c.bg,
+        borderWidth: 1.5,
+        borderColor: c.border,
+        padding: 20,
+        gap: 20,
+      }}
+    >
+      <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <Side label="Eaten" value={fmt(total.kcal)} />
+        <View
+          accessible
+          accessibilityLabel={`${fmt(Math.abs(remaining))} kcal ${over ? "over" : "remaining"}`}
           style={{
-            borderTopWidth: 1,
-            borderColor: c.border,
-            paddingTop: 14,
-            justifyContent: "space-between",
+            width: size,
+            height: size * 0.86,
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
-          <Stat label="Eaten" value={fmt(total.kcal)} />
-          <View
-            style={{
-              width: 1,
-              alignSelf: "stretch",
-              backgroundColor: c.border,
-            }}
+          <Gauge
+            value={total.kcal / Math.max(1, budget)}
+            size={size}
+            stroke={12}
+            color={over ? c.danger : c.primary}
           />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              burned === null
-                ? `Connect ${healthName} to see calories burned`
-                : `${burned} kcal burned`
-            }
-            disabled={burned !== null}
-            onPress={() => router.push("/health")}
-            style={{ flex: 1, alignItems: "center" }}
+          <CountUp
+            value={Math.abs(remaining)}
+            bold
+            size={36}
+            style={{ letterSpacing: -1.2, marginTop: 6 }}
+          />
+          <T muted size={13}>
+            {over ? "Over" : "Remaining"}
+          </T>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            burned === null
+              ? `Connect ${healthName} to see calories burned`
+              : `${burned} kcal burned`
+          }
+          disabled={burned !== null}
+          onPress={() => router.push("/health")}
+        >
+          <Side
+            label="Burned"
+            value={burned === null ? (isToday ? "Connect" : "0") : fmt(burned)}
+          />
+        </Pressable>
+      </Row>
+      <Row style={{ gap: 14 }}>
+        {macros.map((m) => (
+          <View
+            key={m.key}
+            accessible
+            accessibilityLabel={`${m.label}: ${Math.round(m.eaten)} of ${m.goal} grams`}
+            style={{ flex: 1, minWidth: 0, gap: 7 }}
           >
-            <Stat
-              label="Burned"
-              value={burned === null ? "Connect" : fmt(burned)}
+            <T bold size={13} style={{ textAlign: "center" }}>
+              {m.label}
+            </T>
+            <Bar
+              value={m.eaten / Math.max(1, m.goal)}
+              color={m.eaten > m.goal ? c.danger : macroColors[m.key]}
             />
-          </Pressable>
-          <View
-            style={{
-              width: 1,
-              alignSelf: "stretch",
-              backgroundColor: c.border,
-            }}
-          />
-          <Stat label="Goal" value={fmt(goals.kcal)} />
-        </Row>
-      </View>
-      <Row style={{ gap: 10 }}>
-        {macros.map((m) => {
-          const left = m.goal - m.eaten;
-          const color = macroColors[m.key];
-          return (
-            <View
-              key={m.key}
-              accessible
-              accessibilityLabel={`${m.label}: ${Math.round(m.eaten)} of ${m.goal} grams`}
-              style={{
-                flex: 1,
-                minWidth: 0,
-                borderRadius: 22,
-                borderWidth: 1.5,
-                borderColor: c.border,
-                padding: 14,
-                gap: 12,
-              }}
-            >
-              <View>
-                <CountUp
-                  value={Math.abs(left)}
-                  bold
-                  size={20}
-                  format={(n) => Math.round(n) + "g"}
-                />
-                <T muted size={13} numberOfLines={1}>
-                  {m.label + (left < 0 ? " over" : " left")}
-                </T>
-              </View>
-              <AnimatedRing
-                value={m.eaten / Math.max(1, m.goal)}
-                size={58}
-                stroke={6}
-                color={left < 0 ? c.danger : color}
-              >
-                <m.icon size={18} color={color} strokeWidth={2.2} />
-              </AnimatedRing>
-            </View>
-          );
-        })}
+            <T muted size={12} original style={{ textAlign: "center" }}>
+              {fmt(m.eaten)} / {fmt(m.goal)} g
+            </T>
+          </View>
+        ))}
       </Row>
     </View>
   );
 }
-function Stat({ label, value }: { label: string; value: string }) {
+function Side({ label, value }: { label: string; value: string }) {
   return (
-    <View style={{ flex: 1, alignItems: "center", gap: 1 }}>
-      <T bold size={17} original>
+    <View style={{ alignItems: "center", gap: 1, minWidth: 64 }}>
+      <T bold size={19} original>
         {value}
       </T>
       <T muted size={12}>
@@ -211,10 +263,11 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** One row per meal with its logged calories and a quick add button. */
+/** One card per meal: logged against the meal's share of the goal, food names and a + button. */
 export function MealList({ day }: { day: string }) {
   const c = useTheme();
   const diary = useCook((s) => s.diary);
+  const goal = useCook((s) => s.goals.kcal);
   const open = (meal: Meal) => {
     void Haptics.selectionAsync().catch(() => {});
     router.push({ pathname: "/log", params: { meal, day } });
@@ -231,11 +284,12 @@ export function MealList({ day }: { day: string }) {
       {meals.map((meal, index) => {
         const Icon = mealIcons[meal];
         const m = mealTotals(diary, day, meal);
+        const target = mealGoal(goal, meal);
         return (
           <Pressable
             key={meal}
             accessibilityRole="button"
-            accessibilityLabel={`${meal}: ${m.kcal} kcal. Add food`}
+            accessibilityLabel={`${meal}: ${fmt(m.kcal)} of ${fmt(target)} kcal. Add food`}
             onPress={() => open(meal)}
             style={({ pressed }) => ({
               paddingHorizontal: 16,
@@ -258,14 +312,19 @@ export function MealList({ day }: { day: string }) {
               >
                 <Icon size={21} color={c.text} strokeWidth={1.9} />
               </View>
-              <View style={{ flex: 1, gap: 1 }}>
-                <T bold size={17}>
-                  {meal}
-                </T>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Row style={{ gap: 6 }}>
+                  <T bold size={17}>
+                    {meal}
+                  </T>
+                  <T muted size={13} original>
+                    {fmt(m.kcal)} / {fmt(target)} kcal
+                  </T>
+                </Row>
                 <T muted size={14} numberOfLines={1} original>
                   {m.items.length
-                    ? `${fmt(m.kcal)} kcal · ${m.items.map((i) => i.name).join(", ")}`
-                    : "Nothing logged"}
+                    ? m.items.map((i) => i.name).join(", ")
+                    : `Recommended ${fmt(target)} kcal`}
                 </T>
               </View>
               <View
@@ -273,16 +332,12 @@ export function MealList({ day }: { day: string }) {
                   width: 38,
                   height: 38,
                   borderRadius: 19,
-                  backgroundColor: m.items.length ? c.surface : c.primary,
+                  backgroundColor: c.primary,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Plus
-                  size={20}
-                  color={m.items.length ? c.text : c.onPrimary}
-                  strokeWidth={2.4}
-                />
+                <Plus size={20} color={c.onPrimary} strokeWidth={2.4} />
               </View>
             </Row>
           </Pressable>

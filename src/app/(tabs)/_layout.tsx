@@ -7,7 +7,7 @@ import {
   TabTriggerSlotProps,
 } from "expo-router/ui";
 import { Pressable, View, StyleSheet } from "react-native";
-import { ScanLine } from "lucide-react-native";
+import { NotebookText, ScanLine } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCook } from "@/state/store";
@@ -21,7 +21,7 @@ function Tab({
   onPress,
   ...props
 }: TabTriggerSlotProps & {
-  name: AppIconName;
+  name: AppIconName | "diary";
   label: string;
 }) {
   const c = useTheme();
@@ -44,12 +44,20 @@ function Tab({
         opacity: pressed ? 0.6 : 1,
       })}
     >
-      <AppIcon
-        name={name}
-        filled={isFocused}
-        size={24}
-        color={isFocused ? c.text : c.muted}
-      />
+      {name === "diary" ? (
+        <NotebookText
+          size={24}
+          color={isFocused ? c.text : c.muted}
+          strokeWidth={isFocused ? 2.4 : 1.9}
+        />
+      ) : (
+        <AppIcon
+          name={name}
+          filled={isFocused}
+          size={24}
+          color={isFocused ? c.text : c.muted}
+        />
+      )}
       <T
         size={11}
         style={{
@@ -98,6 +106,9 @@ function TabsShell({
           </TabTrigger>
           <TabTrigger name="discover" href="/discover" asChild>
             <Tab name="recipes" label="Recipes" />
+          </TabTrigger>
+          <TabTrigger name="diary" href="/diary" asChild>
+            <Tab name="diary" label="Diary" />
           </TabTrigger>
           <TabTrigger name="pantry" href="/pantry" asChild>
             <Tab name="pantry" label="Pantry" />

@@ -4,6 +4,8 @@ import { Image } from "expo-image";
 import { Check } from "lucide-react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { cookingStreak, cookingWeek } from "@/domain/activity";
+import { activeDays, dayToShield } from "@/domain/rewards";
+import { Shield } from "lucide-react-native";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
 import { Brand } from "./Brand";
@@ -13,7 +15,17 @@ import unfinished from "../../assets/images/icons/ui/streak_unfinished.png";
 export function Streak() {
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const days = useCook((s) => s.cookedDays);
+  const cooked = useCook((s) => s.cookedDays);
+  const diary = useCook((s) => s.diary);
+  const shieldDays = useCook((s) => s.shieldDays);
+  const shields = useCook((s) => s.shields);
+  const spendShield = useCook((s) => s.spendShield);
+  const days = activeDays(cooked, diary, shieldDays);
+  const toShield = dayToShield(days, shields, now);
+  // A missed day is covered automatically when a shield is available.
+  useEffect(() => {
+    if (toShield) spendShield(toShield);
+  }, [toShield, spendShield]);
   const c = useTheme();
   const reduced = useReducedMotion();
   useEffect(() => {
@@ -32,7 +44,7 @@ export function Streak() {
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Cooking streak: ${streak.count} days`}
+        accessibilityLabel={`Streak: ${streak.count} days`}
         onPress={() => {
           setNow(new Date());
           setOpen(true);
@@ -109,7 +121,7 @@ export function Streak() {
                 <View
                   key={day.key}
                   style={{ alignItems: "center", gap: 9 }}
-                  accessibilityLabel={`${day.label}: ${day.done ? "cooked" : "not completed"}`}
+                  accessibilityLabel={`${day.label}: ${day.done ? "done" : "not completed"}`}
                 >
                   <T size={11} muted>
                     {day.label}
@@ -133,9 +145,17 @@ export function Streak() {
               {streak.active
                 ? "A little cooking, a little progress. See you tomorrow."
                 : streak.count > 0
-                  ? "Your streak is still going. Cook a meal today to keep it warm."
-                  : "A fresh start is one meal away. Let’s cook something good."}
+                  ? "Your streak is still going. Cook or track a meal today to keep it warm."
+                  : "A fresh start is one meal away. Cook or track something today."}
             </T>
+            <Row style={{ gap: 8, justifyContent: "center" }}>
+              <Shield size={16} color={c.muted} />
+              <T muted size={13}>
+                {shields
+                  ? `${shields} streak ${shields === 1 ? "shield" : "shields"} ready for a missed day`
+                  : "Get a streak shield with diamonds"}
+              </T>
+            </Row>
             <Button label="Close" onPress={() => setOpen(false)} />
           </ScrollView>
         </View>

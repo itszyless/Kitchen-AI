@@ -19,6 +19,14 @@ import {
 import { createId } from "@/domain/id";
 import { ingredientById } from "@/data/catalog";
 import type { Body } from "@/domain/goals";
+import {
+  chests,
+  chestState,
+  periodKey,
+  SHIELD_PRICE,
+  MAX_SHIELDS,
+  type ChestId,
+} from "@/domain/rewards";
 export const initialPreferences: Preferences = {
   country: getLocales()[0]?.regionCode || "US",
   allergies: [],
@@ -45,6 +53,13 @@ type CookState = {
   shoppingHintSeen: boolean;
   diary: DiaryEntry[];
   goals: NutritionGoals;
+  diamonds: number;
+  chestClaims: Partial<Record<ChestId, string>>;
+  shields: number;
+  shieldDays: string[];
+  claimChest: (id: ChestId) => void;
+  buyShield: () => void;
+  spendShield: (day: string) => void;
   logFood: (entry: Omit<DiaryEntry, "id">) => void;
   removeFood: (id: string) => void;
   restoreFood: (entry: DiaryEntry) => void;
@@ -99,9 +114,44 @@ export const useCook = create<CookState>()(
       shoppingHintSeen: false,
       diary: [],
       goals: defaultGoals,
+      diamonds: 0,
+      chestClaims: {},
+      shields: 0,
+      shieldDays: [],
+      claimChest: (id) =>
+        set((s) => {
+          const chest = chests.find((c) => c.id === id);
+          if (
+            !chest ||
+            chestState(id, s.chestClaims, s.diary, s.cookedDays) !== "claimable"
+          )
+            return s;
+          return {
+            diamonds: s.diamonds + chest.reward,
+            chestClaims: { ...s.chestClaims, [id]: periodKey(id) },
+          };
+        }),
+      buyShield: () =>
+        set((s) =>
+          s.diamonds >= SHIELD_PRICE && s.shields < MAX_SHIELDS
+            ? { diamonds: s.diamonds - SHIELD_PRICE, shields: s.shields + 1 }
+            : s,
+        ),
+      spendShield: (day) =>
+        set((s) =>
+          s.shields > 0 && !s.shieldDays.includes(day)
+            ? {
+                shields: s.shields - 1,
+                shieldDays: [...s.shieldDays, day].slice(-30),
+              }
+            : s,
+        ),
       logFood: (entry) =>
         set((s) => ({
-          diary: pruneDiary([...s.diary, { ...entry, id: createId("food") }]),
+          diary: pruneDiary([
+            ...s.diary,
+            { at: new Date().toISOString(), ...entry, id: createId("food") },
+          ]),
         })),
       removeFood: (id) =>
         set((s) => ({ diary: s.diary.filter((e) => e.id !== id) })),
@@ -245,6 +295,10 @@ export const useCook = create<CookState>()(
         shoppingHintSeen: s.shoppingHintSeen,
         diary: s.diary,
         goals: s.goals,
+        diamonds: s.diamonds,
+        chestClaims: s.chestClaims,
+        shields: s.shields,
+        shieldDays: s.shieldDays,
         body: s.body,
         targetWeightKg: s.targetWeightKg,
         units: s.units,

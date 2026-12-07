@@ -11,6 +11,8 @@ export type DiaryEntry = {
   carbs?: number;
   fat?: number;
   recipeId?: string;
+  /** When it was tracked, ISO time. Used for the morning and evening chests. */
+  at?: string;
 };
 export type NutritionGoals = {
   kcal: number;
@@ -108,7 +110,12 @@ export function portionEntry(
   grams: number,
 ) {
   const kcal100 = per100["energy-kcal_100g"];
-  if (kcal100 === undefined || !Number.isFinite(grams) || grams <= 0 || grams > 3000)
+  if (
+    kcal100 === undefined ||
+    !Number.isFinite(grams) ||
+    grams <= 0 ||
+    grams > 3000
+  )
     return null;
   const f = grams / 100;
   const kcal = Math.round(kcal100 * f);
@@ -121,3 +128,13 @@ export function portionEntry(
     fat: Math.round((per100.fat_100g ?? 0) * f),
   };
 }
+
+/** Share of the daily calorie goal suggested for each meal. */
+export const mealShare: Record<Meal, number> = {
+  Breakfast: 0.25,
+  Lunch: 0.35,
+  Dinner: 0.3,
+  Snacks: 0.1,
+};
+export const mealGoal = (kcal: number, meal: Meal) =>
+  Math.round((kcal * mealShare[meal]) / 10) * 10;
