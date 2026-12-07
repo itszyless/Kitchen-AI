@@ -1,9 +1,10 @@
 import { useTranslate } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
-import { Image } from "expo-image";
 import { router } from "expo-router";
-import { ChevronDown, Package, ChevronRight } from "lucide-react-native";
+import { ChevronDown } from "lucide-react-native";
+import { ProductRow } from "@/components/ProductRow";
+import { SkeletonList } from "@/components/Skeleton";
 import { Back, Button, Screen, SearchBar, T } from "@/components/ui";
 import { CookSheet } from "@/components/CookSheet";
 import {
@@ -111,51 +112,15 @@ export default function Products() {
           />
         </View>
       ) : null}
+      {busy ? <SkeletonList rows={6} thumb={60} /> : null}
       {results.map((item) => (
-        <Pressable
+        <ProductRow
           key={item.code}
-          accessibilityRole="button"
+          item={item}
           onPress={() =>
             router.push({ pathname: "/barcode", params: { code: item.code } })
           }
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 14,
-            paddingVertical: 12,
-            borderBottomWidth: 1,
-            borderColor: c.border,
-          }}
-        >
-          <View
-            style={{
-              width: 64,
-              height: 72,
-              borderRadius: 12,
-              backgroundColor: "#FFFFFF",
-              alignItems: "center",
-              justifyContent: "center",
-              overflow: "hidden",
-            }}
-          >
-            {item.image_front_small_url?.startsWith("https://") ? (
-              <Image
-                source={item.image_front_small_url}
-                contentFit="contain"
-                style={{ width: 58, height: 66 }}
-              />
-            ) : (
-              <Package color="#747474" size={28} />
-            )}
-          </View>
-          <View style={{ flex: 1, gap: 4 }}>
-            <T bold>{item.product_name}</T>
-            <T muted size={13}>
-              {[item.brands, item.quantity].filter(Boolean).join(" · ")}
-            </T>
-          </View>
-          <ChevronRight size={20} color={c.muted} />
-        </Pressable>
+        />
       ))}
       <T muted size={12}>
         Product information by Open Food Facts · ODbL. Always check the package

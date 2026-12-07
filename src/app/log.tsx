@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { View, Pressable, ScrollView } from "react-native";
 import { Image } from "expo-image";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { Plus, Check, X } from "lucide-react-native";
 import {
@@ -16,6 +16,12 @@ import {
   SectionHeader,
 } from "@/components/ui";
 import { recipes } from "@/data/catalog";
+import { CookSheet } from "@/components/CookSheet";
+import { ProductRow } from "@/components/ProductRow";
+import { PortionPicker } from "@/components/PortionPicker";
+import { SkeletonList } from "@/components/Skeleton";
+import { useProductSearch } from "@/services/products/useProductSearch";
+import type { SearchProduct } from "@/services/products/search";
 import { dayKey } from "@/domain/activity";
 import {
   DiaryEntry,
@@ -41,7 +47,6 @@ export default function LogFood() {
     meals.includes(params.meal as Meal) ? (params.meal as Meal) : mealForTime(),
   );
   const diary = useCook((s) => s.diary);
-  const goals = useCook((s) => s.goals);
   const p = useCook((s) => s.preferences);
   const logFood = useCook((s) => s.logFood);
   const removeFood = useCook((s) => s.removeFood);
@@ -53,6 +58,8 @@ export default function LogFood() {
   const [fat, setFat] = useState("");
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [removed, setRemoved] = useState<DiaryEntry | null>(null);
+  const [manual, setManual] = useState(false);
+  const [portionOf, setPortionOf] = useState<SearchProduct | null>(null);
   useEffect(() => {
     if (!removed) return;
     const t = setTimeout(() => setRemoved(null), 6000);
@@ -68,6 +75,10 @@ export default function LogFood() {
   const [search, setSearch] = useState("");
   const deferred = useDeferredValue(search);
   const q = normalize(deferred);
+  const { products, searching, searchError } = useProductSearch(
+    search,
+    p.country,
+  );
   const options = useMemo(
     () =>
       recipes.filter(
@@ -198,7 +209,7 @@ export default function LogFood() {
       ) : null}
       <SearchBar
         accessibilityLabel="Search foods"
-        placeholder="Search recent foods and recipes"
+        placeholder="Search foods, brands and recipes"
         value={search}
         onChangeText={setSearch}
         returnKeyType="search"
@@ -322,141 +333,150 @@ export default function LogFood() {
           );
         })}
       </View>
-      <SectionHeader title="Quick add" />
-      <Field
-        accessibilityLabel="Food name"
-        placeholder="Food name, e.g. Greek yogurt"
-        value={name}
-        onChangeText={setName}
-        maxLength={60}
-      />
-      <Row style={{ gap: 10 }}>
-        <Field
-          accessibilityLabel="Calories"
-          placeholder="kcal"
-          keyboardType="numeric"
-          value={kcal}
-          onChangeText={setKcal}
-          style={{ flex: 1 }}
-        />
-        <Field
-          accessibilityLabel="Protein in grams"
-          placeholder="Protein (g)"
-          keyboardType="numeric"
-          value={protein}
-          onChangeText={setProtein}
-          style={{ flex: 1 }}
-        />
-      </Row>
-      <Row style={{ gap: 10 }}>
-        <Field
-          accessibilityLabel="Carbs in grams (optional)"
-          placeholder="Carbs (g)"
-          keyboardType="numeric"
-          value={carbs}
-          onChangeText={setCarbs}
-          style={{ flex: 1 }}
-        />
-        <Field
-          accessibilityLabel="Fat in grams (optional)"
-          placeholder="Fat (g)"
-          keyboardType="numeric"
-          value={fat}
-          onChangeText={setFat}
-          style={{ flex: 1 }}
-        />
-      </Row>
-      <Button
-        label={
-          justAdded && justAdded === name.trim() ? "Added" : "Add to " + meal
-        }
-        disabled={!entry}
-        onPress={() => {
-          if (!entry) return;
-          add(entry);
-          setName("");
-          setKcal("");
-          setProtein("");
-          setCarbs("");
-          setFat("");
-        }}
-      />
-      <SectionHeader
-        title="Daily goal"
-        action="Recalculate"
-        onPress={() =>
-          router.push({ pathname: "/setup", params: { edit: "1" } })
-        }
-      />
-      <GoalEditor key={`${goals.kcal}-${goals.protein}`} />
-      <T muted size={13}>
-        Goals come from your plan, or from general nutrition-label values (2,000
-        kcal, 50 g protein) if you skipped it. This is not medical or dietary
-        advice. Recipe values are estimates per serving.
-      </T>
-    </Screen>
-  );
-}
-
-function GoalEditor() {
-  const goals = useCook((s) => s.goals);
-  const setGoals = useCook((s) => s.setGoals);
-  const [goalKcal, setGoalKcal] = useState(String(goals.kcal));
-  const [goalProtein, setGoalProtein] = useState(String(goals.protein));
-  const goalK = Number(goalKcal);
-  const goalP = Number(goalProtein);
-  const valid =
-    Number.isFinite(goalK) &&
-    goalK >= 800 &&
-    goalK <= 6000 &&
-    Number.isFinite(goalP) &&
-    goalP >= 0 &&
-    goalP <= 400;
-  const changed = goalK !== goals.kcal || goalP !== goals.protein;
-  return (
-    <>
-      <Row style={{ gap: 10 }}>
-        <View style={{ flex: 1, gap: 6 }}>
-          <T muted size={13}>
-            Calories (kcal)
-          </T>
-          <Field
-            accessibilityLabel="Daily calorie goal"
-            placeholder="kcal"
-            keyboardType="numeric"
-            value={goalKcal}
-            onChangeText={setGoalKcal}
-          />
-        </View>
-        <View style={{ flex: 1, gap: 6 }}>
-          <T muted size={13}>
-            Protein (g)
-          </T>
-          <Field
-            accessibilityLabel="Daily protein goal in grams"
-            placeholder="Protein (g)"
-            keyboardType="numeric"
-            value={goalProtein}
-            onChangeText={setGoalProtein}
-          />
-        </View>
-      </Row>
-      {changed ? (
-        <Button
-          secondary
-          label="Save goal"
-          disabled={!valid}
-          onPress={() =>
-            setGoals({
-              kcal: Math.round(goalK),
-              protein: Math.round(goalP),
-              carbs: undefined,
-              fat: undefined,
-            })
-          }
-        />
+      {products.length || searching ? (
+        <SectionHeader title="Foods and products" />
       ) : null}
-    </>
+      {searching && !products.length ? <SkeletonList rows={4} thumb={60} /> : null}
+      <View>
+        {products.map((item) => (
+          <ProductRow
+            key={item.code}
+            item={item}
+            onPress={() => setPortionOf(item)}
+            right={
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  backgroundColor: justAdded === item.code ? c.success : c.primary,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {justAdded === item.code ? (
+                  <Check size={20} color="#FFFFFF" />
+                ) : (
+                  <Plus size={20} color={c.onPrimary} strokeWidth={2.4} />
+                )}
+              </View>
+            }
+          />
+        ))}
+      </View>
+      {searchError ? <T muted>{searchError}</T> : null}
+      {q.length >= 2 &&
+      !searching &&
+      !searchError &&
+      !products.length &&
+      !options.length &&
+      !recent.length ? (
+        <View style={{ gap: 6, paddingVertical: 12 }}>
+          <T bold size={18}>
+            Nothing found
+          </T>
+          <T muted>Try another spelling or a brand name.</T>
+        </View>
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setManual(true)}
+        style={{ minHeight: 44, justifyContent: "center", alignItems: "center" }}
+      >
+        <T muted size={14}>
+          Can’t find it? <T bold size={14}>Enter it yourself</T>
+        </T>
+      </Pressable>
+      {products.length ? (
+        <T muted size={12}>
+          Product data by Open Food Facts · ODbL. Values per 100 g from the
+          package.
+        </T>
+      ) : null}
+      <CookSheet
+        visible={Boolean(portionOf)}
+        onClose={() => setPortionOf(null)}
+        title={portionOf?.product_name ?? "Portion"}
+      >
+        {portionOf ? (
+          <PortionPicker
+            key={portionOf.code}
+            item={portionOf}
+            meal={meal}
+            onAdd={(e) => {
+              add({ ...e });
+              setJustAdded(portionOf.code);
+              setPortionOf(null);
+            }}
+          />
+        ) : null}
+      </CookSheet>
+      <CookSheet
+        visible={manual}
+        onClose={() => setManual(false)}
+        title="Enter food"
+      >
+        <View style={{ gap: 12 }}>
+          <Field
+            accessibilityLabel="Food name"
+            placeholder="Food name, e.g. Greek yogurt"
+            value={name}
+            onChangeText={setName}
+            maxLength={60}
+          />
+          <Row style={{ gap: 10 }}>
+            <Field
+              accessibilityLabel="Calories"
+              placeholder="kcal"
+              keyboardType="numeric"
+              value={kcal}
+              onChangeText={setKcal}
+              style={{ flex: 1 }}
+            />
+            <Field
+              accessibilityLabel="Protein in grams"
+              placeholder="Protein (g)"
+              keyboardType="numeric"
+              value={protein}
+              onChangeText={setProtein}
+              style={{ flex: 1 }}
+            />
+          </Row>
+          <Row style={{ gap: 10 }}>
+            <Field
+              accessibilityLabel="Carbs in grams (optional)"
+              placeholder="Carbs (g)"
+              keyboardType="numeric"
+              value={carbs}
+              onChangeText={setCarbs}
+              style={{ flex: 1 }}
+            />
+            <Field
+              accessibilityLabel="Fat in grams (optional)"
+              placeholder="Fat (g)"
+              keyboardType="numeric"
+              value={fat}
+              onChangeText={setFat}
+              style={{ flex: 1 }}
+            />
+          </Row>
+          <Button
+            label={"Add to " + meal}
+            disabled={!entry}
+            onPress={() => {
+              if (!entry) return;
+              add(entry);
+              setName("");
+              setKcal("");
+              setProtein("");
+              setCarbs("");
+              setFat("");
+              setManual(false);
+            }}
+          />
+        </View>
+      </CookSheet>
+    </Screen>
   );
 }
 

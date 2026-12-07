@@ -133,14 +133,25 @@ export default function Discover() {
         (r) =>
           libraryEligible(r, p) &&
           matchesFilters(r, categoryFilters, saved.includes(r.id)) &&
-          (!q || r.searchText.includes(q)),
+          (!q || q.split(" ").every((t) => r.searchText.includes(t))),
       ),
     // categoryFilters is derived from filters
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [p, filters, saved, q],
   );
-  const library = useMemo(() => {
-    if (!fromPantry) return libraryAll;
+  const library = (() => {
+    if (!fromPantry) {
+      if (!q) return libraryAll;
+      // Title matches first, then recipes that only mention it in ingredients.
+      const rank = (title: string) => {
+        const t = normalize(title);
+        return t.includes(q) ? 0 : q.split(" ").every((w) => t.includes(w)) ? 1 : 2;
+      };
+      return libraryAll
+        .map((r, i) => ({ r, i, k: rank(r.title) }))
+        .sort((a, b) => a.k - b.k || a.i - b.i)
+        .map(({ r }) => r);
+    }
     const ratio = (id: string) => {
       const c = coverage.get(id);
       return c && c.total ? c.have / c.total : 0;
@@ -148,7 +159,7 @@ export default function Discover() {
     return libraryAll
       .filter((r) => (coverage.get(r.id)?.have ?? 0) > 0)
       .sort((a, b) => ratio(b.id) - ratio(a.id));
-  }, [fromPantry, libraryAll, coverage]);
+  })();
   return (
     <Screen>
       <Row style={{ justifyContent: "space-between" }}>

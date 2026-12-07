@@ -8,11 +8,18 @@ describe("product search", () => {
     expect(await searchProducts("a", "AT")).toEqual([]);
     expect(fetcher).not.toHaveBeenCalled();
   });
-  it("uses a country-specific text search, validates rows, deduplicates and caches", async () => {
+  it("searches Open Food Facts, validates rows, deduplicates, ranks the country first and caches", async () => {
     const fetcher = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
-        products: [
+        hits: [
+          {
+            code: "40084107",
+            product_name: "Hazelnut spread",
+            brands: ["xx:Ferrero", "xx:ferrero"],
+            countries_tags: ["en:austria"],
+            nutriments: { "energy-kcal_100g": 539, proteins_100g: "6.3" },
+          },
           {
             code: "3017620422003",
             product_name: "Hazelnut spread",
@@ -30,21 +37,21 @@ describe("product search", () => {
     });
     vi.stubGlobal("fetch", fetcher);
     const result = await searchProducts("spread & cocoa", "AT");
-    expect(result).toHaveLength(1);
+    expect(result).toHaveLength(2);
+    expect(result[0].code).toBe("40084107");
+    expect(result[0].brands).toBe("Ferrero");
+    expect(result[0].nutriments?.proteins_100g).toBe(6.3);
     const url = new URL(fetcher.mock.calls[0][0]);
-    expect(url.hostname).toBe("at.openfoodfacts.org");
-    expect(url.searchParams.get("search_terms")).toBe("spread & cocoa");
+    expect(url.hostname).toBe("search.openfoodfacts.org");
+    expect(url.searchParams.get("q")).toBe("spread & cocoa");
     expect(await searchProducts("spread & cocoa", "AT")).toEqual(result);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
-  it("falls back to worldwide for an unsupported region and reports provider failure", async () => {
+  it("reports provider failure", async () => {
     const fetcher = vi.fn().mockResolvedValue({ ok: false });
     vi.stubGlobal("fetch", fetcher);
     await expect(
       searchProducts("unavailable product", "invalid"),
     ).rejects.toThrow("unavailable");
-    expect(new URL(fetcher.mock.calls[0][0]).hostname).toBe(
-      "world.openfoodfacts.org",
-    );
   });
 });

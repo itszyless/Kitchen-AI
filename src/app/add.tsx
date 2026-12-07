@@ -20,6 +20,8 @@ import { createId } from "@/domain/id";
 import { useTheme } from "@/theme/useTheme";
 import { useLanguage, useTranslate } from "@/i18n";
 import { searchProducts } from "@/services/products/search";
+import { ProductRow } from "@/components/ProductRow";
+import { SkeletonList } from "@/components/Skeleton";
 import { router } from "expo-router";
 export default function Add() {
   const [query, setQuery] = useState("");
@@ -155,22 +157,15 @@ export default function Add() {
             disabled={busy || query.trim().length < 2}
             onPress={() => void search()}
           />
+          {busy ? <SkeletonList rows={6} thumb={60} /> : null}
           {results.map((p) => (
-            <Pressable
-              accessibilityRole="button"
+            <ProductRow
               key={p.code}
+              item={p}
               onPress={() =>
                 router.push({ pathname: "/barcode", params: { code: p.code } })
               }
-              style={{
-                paddingVertical: 16,
-                borderBottomWidth: 1,
-                borderColor: c.border,
-              }}
-            >
-              <T bold>{p.product_name}</T>
-              <T muted>{p.brands}</T>
-            </Pressable>
+            />
           ))}
           {error ? <T accessibilityRole="alert">{error}</T> : null}
         </>

@@ -72,3 +72,17 @@ describe("projection", () => {
       expect(Math.abs(x.kg - 70)).toBeLessThan(0.5);
   });
 });
+
+import { portionEntry } from "../src/domain/diary";
+describe("portionEntry", () => {
+  it("scales per-100 g values to the eaten amount", () => {
+    expect(
+      portionEntry("Nutella", { "energy-kcal_100g": 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9 }, 15),
+    ).toEqual({ name: "Nutella (15 g)", kcal: 81, protein: 1, carbs: 9, fat: 5 });
+  });
+  it("rejects missing calories and impossible amounts", () => {
+    expect(portionEntry("X", {}, 100)).toBeNull();
+    expect(portionEntry("X", { "energy-kcal_100g": 100 }, 0)).toBeNull();
+    expect(portionEntry("X", { "energy-kcal_100g": 100 }, 5000)).toBeNull();
+  });
+});

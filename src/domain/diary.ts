@@ -95,3 +95,29 @@ export function pruneDiary(entries: DiaryEntry[], now = new Date()) {
   const key = cutoff.toISOString().slice(0, 10);
   return entries.filter((e) => e.day >= key);
 }
+
+/** Nutrition for a portion of a packaged food, from its values per 100 g. */
+export function portionEntry(
+  name: string,
+  per100: {
+    "energy-kcal_100g"?: number;
+    proteins_100g?: number;
+    carbohydrates_100g?: number;
+    fat_100g?: number;
+  },
+  grams: number,
+) {
+  const kcal100 = per100["energy-kcal_100g"];
+  if (kcal100 === undefined || !Number.isFinite(grams) || grams <= 0 || grams > 3000)
+    return null;
+  const f = grams / 100;
+  const kcal = Math.round(kcal100 * f);
+  if (kcal <= 0 || kcal > 5000) return null;
+  return {
+    name: `${name.trim().slice(0, 48)} (${Math.round(grams)} g)`,
+    kcal,
+    protein: Math.round((per100.proteins_100g ?? 0) * f),
+    carbs: Math.round((per100.carbohydrates_100g ?? 0) * f),
+    fat: Math.round((per100.fat_100g ?? 0) * f),
+  };
+}
