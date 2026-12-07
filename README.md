@@ -1,7 +1,7 @@
 <div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/images/icons/darkmode_text.png" />
-  <img src="assets/images/icons/lightmode_text.png" width="440" alt="Kitchen AI" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/images/brand/wordmark-dark.png" />
+  <img src="assets/images/brand/wordmark-light.png" width="440" alt="Kitchen AI" />
 </picture>
 
 # Kitchen AI

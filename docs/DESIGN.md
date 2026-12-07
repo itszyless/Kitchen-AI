@@ -18,7 +18,7 @@ The owner selected a mostly monochrome direction, using Cal AI's restrained mobi
 
 `src/theme/tokens.ts` owns the palette, typography, spacing, control dimensions, radii and motion constants. `src/components/ui.tsx` owns text, buttons, fields/search, chips, progress, section headings and screen/footers. Recipe cards have featured, rail and list variants. Expo Router retains native stack transitions; Reanimated provides button feedback, onboarding transitions and progress, respecting reduced motion.
 
-The supplied SF Pro Display regular, medium, bold and black files are loaded with Expo Font. The supplied Kitchen AI wordmark, app icons, mockup, social icons and household dots live under assets. Light mode is the default; dark mode remains available.
+The supplied SF Pro Display regular, medium, bold and black files are loaded with Expo Font. The "Plan Ring" logo (a progress ring around a fork and spoon, echoing the Home calorie ring) is drawn in code by `BrandMark`/`Brand` in `src/components/Brand.tsx`; generated app icons (iOS light, dark and tinted; Android adaptive foreground and monochrome), splash marks, favicon and README wordmarks live in `assets/images/brand/` with `mark.svg` as the vector source. The supplied mockup, social icons and household dots remain under assets. Light mode is the default; dark mode remains available.
 
 ## Tooling decisions and public references
 

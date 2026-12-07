@@ -4,27 +4,29 @@
     "slug": "kitchen-ai",
     "version": "0.3.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icons/full/lightmode.png",
+    "icon": "./assets/images/brand/icon-light.png",
     "scheme": ["kitchen-ai", "cook"],
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "icon": {
-        "light": "./assets/images/icons/full/lightmode.png",
-        "dark": "./assets/images/icons/full/darkmode.png"
+        "light": "./assets/images/brand/icon-light.png",
+        "dark": "./assets/images/brand/icon-dark.png",
+        "tinted": "./assets/images/brand/icon-tinted.png"
       }
     },
     "android": {
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icons/full/lightmode.png",
-        "backgroundColor": "#171719"
+        "foregroundImage": "./assets/images/brand/adaptive-foreground.png",
+        "monochromeImage": "./assets/images/brand/adaptive-monochrome.png",
+        "backgroundColor": "#FFFFFF"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/icons/full/lightmode.png"
+      "favicon": "./assets/images/brand/favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -32,8 +34,12 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFFFFF",
-          "image": "./assets/images/icons/lightmode_text.png",
-          "imageWidth": 240
+          "image": "./assets/images/brand/splash-light.png",
+          "imageWidth": 120,
+          "dark": {
+            "backgroundColor": "#111113",
+            "image": "./assets/images/brand/splash-dark.png"
+          }
         }
       ],
       [

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Image } from "expo-image";
 import { Link2, Heart, Check } from "lucide-react-native";
-import appIcon from "../../assets/images/app-icon.png";
+import appIcon from "../../assets/images/brand/icon-light.png";
 import { Screen, Back, T, Row, Button } from "@/components/ui";
 import { healthName, requestHealth } from "@/services/health";
 import { useCook } from "@/state/store";
@@ -35,7 +35,13 @@ export default function HealthConnect() {
         <Row style={{ justifyContent: "center", gap: 16 }}>
           <Image
             source={appIcon}
-            style={{ width: 96, height: 96, borderRadius: 24 }}
+            style={{
+              width: 96,
+              height: 96,
+              borderRadius: 24,
+              borderWidth: 1.5,
+              borderColor: c.border,
+            }}
           />
           <Link2 size={30} color={c.muted} />
           <View

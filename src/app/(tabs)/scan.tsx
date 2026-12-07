@@ -1,5 +1,5 @@
 import { AppIcon } from "@/components/app-icon";
-import appIcon from "../../../assets/images/app-icon.png";
+import appIcon from "../../../assets/images/brand/icon-light.png";
 import { router } from "expo-router";
 import { View, Pressable } from "react-native";
 import { Image } from "expo-image";
@@ -23,7 +23,13 @@ export default function Scan() {
       <View style={{ alignItems: "center", paddingVertical: 8 }}>
         <Image
           source={appIcon}
-          style={{ width: 136, height: 136, borderRadius: 32 }}
+          style={{
+            width: 136,
+            height: 136,
+            borderRadius: 32,
+            borderWidth: 1.5,
+            borderColor: c.border,
+          }}
         />
       </View>
       <View>
