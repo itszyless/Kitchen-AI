@@ -120,7 +120,10 @@ export default function Home() {
       (a, b) =>
         b.score - a.score ||
         Number(a.recipe.minutes > p.minutes) -
-          Number(b.recipe.minutes > p.minutes),
+          Number(b.recipe.minutes > p.minutes) ||
+        (p.skill === "Getting started"
+          ? effort(a.recipe) - effort(b.recipe)
+          : 0),
     );
   const hero = ranked[0];
   return (
@@ -206,4 +209,9 @@ export default function Home() {
       ) : null}
     </Screen>
   );
+}
+
+/** Rough effort for beginners: more steps and ingredients mean more work. */
+function effort(r: { steps: unknown[]; ingredients: unknown[] }) {
+  return r.steps.length * 2 + r.ingredients.length;
 }

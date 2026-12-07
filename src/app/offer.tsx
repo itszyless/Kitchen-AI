@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { View, Pressable } from "react-native";
 import { router } from "expo-router";
 import Svg, { Path, Circle } from "react-native-svg";
+import { Confetti } from "@/components/Confetti";
 import Animated, {
   Easing,
   FadeIn,
@@ -237,13 +238,23 @@ export default function Offer() {
             style={{
               width: 88,
               height: 88,
-              borderRadius: 44,
-              backgroundColor: c.accent,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Gift size={42} color="#111113" strokeWidth={1.9} />
+            <Confetti />
+            <View
+              style={{
+                width: 88,
+                height: 88,
+                borderRadius: 44,
+                backgroundColor: c.accent,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Gift size={42} color="#111113" strokeWidth={1.9} />
+            </View>
           </View>
           <T bold size={88} original style={{ letterSpacing: -4 }}>
             {`-${welcomeDiscount}%`}

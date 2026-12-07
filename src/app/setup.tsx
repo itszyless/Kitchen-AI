@@ -37,6 +37,7 @@ import {
   IconButton,
 } from "@/components/ui";
 import { Ruler } from "@/components/Ruler";
+import { GoalChart, goalColors } from "@/components/GoalChart";
 import { AnimatedRing, CountUp } from "@/components/metrics";
 import { macroColors } from "@/components/diary";
 import {
@@ -71,30 +72,35 @@ const goalChoices: {
   title: string;
   body: string;
   icon: typeof Salad;
+  tint: string;
 }[] = [
   {
     id: "lose",
     title: "Lose weight",
     body: "A gentle daily calorie deficit",
     icon: TrendingDown,
+    tint: "#3FA36B",
   },
   {
     id: "maintain",
     title: "Maintain weight",
     body: "Eat enough to stay where you are",
     icon: Equal,
+    tint: "#E5A23A",
   },
   {
     id: "gain",
     title: "Gain weight",
     body: "Build up with a small surplus",
     icon: TrendingUp,
+    tint: "#3E8BE0",
   },
   {
     id: "healthier",
     title: "Just eat better",
     body: "Balanced meals, no weight target",
     icon: Salad,
+    tint: "#E0565B",
   },
 ];
 const activityChoices: {
@@ -102,30 +108,35 @@ const activityChoices: {
   title: string;
   body: string;
   icon: typeof Salad;
+  tint: string;
 }[] = [
   {
     id: "low",
     title: "Mostly sitting",
     body: "Desk job, little exercise",
     icon: Armchair,
+    tint: "#8E8E93",
   },
   {
     id: "light",
     title: "Lightly active",
     body: "Walks or exercise 1 to 3 days a week",
     icon: Footprints,
+    tint: "#3FA36B",
   },
   {
     id: "moderate",
     title: "Active",
     body: "Exercise 3 to 5 days a week",
     icon: Bike,
+    tint: "#E5A23A",
   },
   {
     id: "high",
     title: "Very active",
     body: "Hard training or a physical job",
     icon: Dumbbell,
+    tint: "#E0565B",
   },
 ];
 
@@ -191,6 +202,12 @@ export default function Setup() {
         day: "numeric",
       })
     : null;
+  const journeyColor =
+    goal === "lose"
+      ? goalColors.lose
+      : goal === "gain"
+        ? goalColors.gain
+        : goalColors.maintain;
   const weightLabel = (kg: number) =>
     imperial ? `${Math.round(kgToLb(kg))} lb` : `${Math.round(kg)} kg`;
   const canContinue =
@@ -390,6 +407,7 @@ export default function Setup() {
                 title={g.title}
                 body={g.body}
                 icon={g.icon}
+                tint={g.tint}
                 selected={goal === g.id}
                 onPress={() => setGoal(g.id)}
               />
@@ -498,6 +516,7 @@ export default function Setup() {
                 title={a.title}
                 body={a.body}
                 icon={a.icon}
+                tint={a.tint}
                 selected={activity === a.id}
                 onPress={() => setActivity(a.id)}
               />
@@ -547,6 +566,30 @@ export default function Setup() {
                 );
               })}
             </Row>
+            {targetDate ? (
+              <View
+                style={{
+                  borderRadius: 24,
+                  backgroundColor: c.surface,
+                  padding: 16,
+                  gap: 10,
+                }}
+              >
+                <T bold size={16} original>
+                  {`${weightLabel(targetKg)} by ${targetDate}`}
+                </T>
+                <GoalChart
+                  fromKg={weightKg}
+                  toKg={targetKg}
+                  weeks={weeks}
+                  startedAt={startedAt}
+                  color={journeyColor}
+                  label={weightLabel}
+                  height={120}
+                  replayKey={pace}
+                />
+              </View>
+            ) : null}
             <T muted size={14} style={{ textAlign: "center" }}>
               {pace === 0.75
                 ? "A faster pace needs more discipline. Check with a professional if unsure."
@@ -559,17 +602,47 @@ export default function Setup() {
 
         {step === "plan" ? (
           <View style={{ gap: 22, paddingTop: 8, alignItems: "center" }}>
-            <AnimatedRing value={0.82} size={210} stroke={16}>
+            <AnimatedRing value={0.82} size={150} stroke={12}>
               <CountUp
                 value={plan.kcal}
                 bold
-                size={46}
+                size={36}
                 style={{ letterSpacing: -1.5 }}
               />
               <T muted size={15}>
                 kcal per day
               </T>
             </AnimatedRing>
+            <Animated.View
+              entering={reduced ? undefined : FadeIn.delay(350).duration(320)}
+              style={{
+                alignSelf: "stretch",
+                borderRadius: 24,
+                borderWidth: 1.5,
+                borderColor: c.border,
+                padding: 18,
+                gap: 14,
+              }}
+            >
+              <View style={{ gap: 2 }}>
+                <T muted size={13}>
+                  Your journey
+                </T>
+                <T bold size={18} original>
+                  {targetDate
+                    ? `${weightLabel(targetKg)} by ${targetDate}`
+                    : `Stay around ${weightLabel(weightKg)}`}
+                </T>
+              </View>
+              <GoalChart
+                fromKg={weightKg}
+                toKg={targetDate ? targetKg : null}
+                weeks={weeks}
+                startedAt={startedAt}
+                color={journeyColor}
+                label={weightLabel}
+              />
+            </Animated.View>
             <Row style={{ gap: 10, alignSelf: "stretch" }}>
               {(
                 [
@@ -583,7 +656,7 @@ export default function Setup() {
                   entering={
                     reduced
                       ? undefined
-                      : FadeIn.delay(500 + i * 120).duration(300)
+                      : FadeIn.delay(900 + i * 120).duration(300)
                   }
                   style={{
                     flex: 1,
@@ -616,22 +689,6 @@ export default function Setup() {
             <T muted size={14} original>
               {`Maintenance: ${plan.maintenance.toLocaleString("en-US")} kcal a day`}
             </T>
-            {targetDate ? (
-              <Animated.View
-                entering={reduced ? undefined : FadeIn.delay(800).duration(300)}
-                style={{
-                  alignSelf: "stretch",
-                  borderRadius: 20,
-                  borderWidth: 1.5,
-                  borderColor: c.border,
-                  padding: 16,
-                }}
-              >
-                <T size={16} original>
-                  {`At this pace you could reach ${weightLabel(targetKg)} around ${targetDate}.`}
-                </T>
-              </Animated.View>
-            ) : null}
             {plan.limited ? (
               <T muted size={14} style={{ textAlign: "center" }}>
                 We kept your goal at a minimum daily intake. A slower pace may

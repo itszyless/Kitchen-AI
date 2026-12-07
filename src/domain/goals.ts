@@ -24,7 +24,9 @@ export const activityFactors: Record<Activity, number> = {
 };
 export const paces = [0.25, 0.5, 0.75] as const;
 
-export function restingEnergy(b: Pick<Body, "sex" | "age" | "heightCm" | "weightKg">) {
+export function restingEnergy(
+  b: Pick<Body, "sex" | "age" | "heightCm" | "weightKg">,
+) {
   const base = 10 * b.weightKg + 6.25 * b.heightCm - 5 * b.age;
   const offset = b.sex === "Male" ? 5 : b.sex === "Female" ? -161 : -78;
   return base + offset;
@@ -56,7 +58,8 @@ export function dailyGoal(b: Body) {
 /** Weeks to reach a target weight at the chosen pace, or null. */
 export function weeksToTarget(b: Body, targetKg: number | null) {
   if (!targetKg || b.goal === "maintain" || b.goal === "healthier") return null;
-  const diff = b.goal === "lose" ? b.weightKg - targetKg : targetKg - b.weightKg;
+  const diff =
+    b.goal === "lose" ? b.weightKg - targetKg : targetKg - b.weightKg;
   if (diff <= 0) return null;
   return Math.ceil(diff / b.pace);
 }
@@ -64,3 +67,28 @@ export const lbToKg = (lb: number) => lb * 0.45359237;
 export const kgToLb = (kg: number) => kg / 0.45359237;
 export const inToCm = (inches: number) => inches * 2.54;
 export const cmToIn = (cm: number) => cm / 2.54;
+
+/**
+ * Points for the onboarding projection chart, from today (t = 0) to the
+ * target (t = 1). Progress is quicker at first and eases out near the goal,
+ * with a small natural wobble so the line does not look mechanical. For a
+ * maintenance goal the line stays within about half a kilogram.
+ */
+export function projection(fromKg: number, toKg: number | null, samples = 48) {
+  const points: { t: number; kg: number }[] = [];
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples;
+    if (toKg === null) {
+      points.push({
+        t,
+        kg: fromKg + 0.45 * Math.sin(t * Math.PI * 3) * (1 - t * 0.4),
+      });
+      continue;
+    }
+    const diff = toKg - fromKg;
+    const eased = 1 - Math.pow(1 - t, 1.7);
+    const wobble = Math.sin(t * Math.PI * 4) * (1 - t) * t * 0.06 * diff;
+    points.push({ t, kg: fromKg + diff * eased + wobble });
+  }
+  return points;
+}

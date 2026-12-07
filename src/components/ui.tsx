@@ -23,12 +23,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useEffect } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-  ArrowLeft,
-  Search,
-  LucideIcon,
-  Utensils,
-} from "lucide-react-native";
+import { ArrowLeft, Search, LucideIcon, Utensils } from "lucide-react-native";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/theme/useTheme";
@@ -76,7 +71,9 @@ export function T({
       style={[
         {
           fontSize: size,
-          lineHeight: Math.round(size * (size >= 28 ? 1.12 : size >= 20 ? 1.25 : 1.4)),
+          lineHeight: Math.round(
+            size * (size >= 28 ? 1.12 : size >= 20 ? 1.25 : 1.4),
+          ),
           color: muted ? c.muted : c.text,
           fontWeight: bold ? "700" : "400",
           letterSpacing: size >= 28 ? -0.8 : size >= 20 ? -0.4 : 0,
@@ -529,12 +526,15 @@ export function Choice({
   selected,
   onPress,
   icon: Icon = Utensils,
+  tint,
 }: {
   title: string;
   body?: string;
   selected: boolean;
   onPress: () => void;
   icon?: LucideIcon;
+  /** Accent color for the icon tile. */
+  tint?: string;
 }) {
   const c = useTheme();
   return (
@@ -564,14 +564,20 @@ export function Choice({
             width: 44,
             height: 44,
             borderRadius: 22,
-            backgroundColor: selected ? c.primary : c.surface,
+            backgroundColor: selected
+              ? (tint ?? c.primary)
+              : tint
+                ? tint + "1F"
+                : c.surface,
             alignItems: "center",
             justifyContent: "center",
           }}
         >
           <Icon
             size={22}
-            color={selected ? c.onPrimary : c.text}
+            color={
+              selected ? (tint ? "#FFFFFF" : c.onPrimary) : (tint ?? c.text)
+            }
             strokeWidth={1.8}
           />
         </View>

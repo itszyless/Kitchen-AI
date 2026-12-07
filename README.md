@@ -71,6 +71,14 @@ Save your meals to Health, and bring in your burned calories and weight so your 
 
 During setup, Kitchen AI asks for your goal (lose, keep or gain weight), height, weight, activity level and how fast you want to go. It then calculates a daily calorie target using the widely used Mifflin-St Jeor formula, and splits it into protein, carbs and fat.
 
+<p align="center">
+<img src="docs/screenshots/pace.png" width="230" alt="Choosing a pace, with a projection of your weight over the coming weeks" />
+&nbsp;
+<img src="docs/screenshots/cook.png" width="230" alt="Step-by-step cooking mode" />
+&nbsp;
+<img src="docs/screenshots/offer.png" width="230" alt="The welcome offer reveal" />
+</p>
+
 You can change your goal at any time. Kitchen AI never goes below a safe minimum, and it is a cooking and tracking tool, not medical or dietary advice. If you have a health condition, talk to a professional first.
 
 <br />

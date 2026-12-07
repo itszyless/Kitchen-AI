@@ -10,6 +10,7 @@ import asset6 from "../../assets/images/dots/1.png";
 import asset7 from "../../assets/images/dots/2.png";
 import asset8 from "../../assets/images/dots/3.png";
 import { Brand } from "@/components/Brand";
+import { SkillPath } from "@/components/SkillPath";
 import { DietaryChoices } from "@/components/DietaryChoices";
 import { BirthDatePicker } from "@/components/BirthDatePicker";
 import { ageFromBirthDate } from "@/domain/birth-date";
@@ -31,7 +32,6 @@ import {
   Check,
   Clock,
   Utensils,
-  ChefHat,
   Store,
   Play,
   Music2,
@@ -466,33 +466,15 @@ export default function Onboarding() {
                   paddingVertical: 24,
                 }}
               >
-                <View
-                  style={{
-                    alignSelf: "center",
-                    width: 104,
-                    height: 104,
-                    borderRadius: 32,
-                    backgroundColor: c.surface,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <ChefHat size={52} color={c.text} />
-                </View>
-                <T bold size={24} style={{ textAlign: "center" }}>
-                  A little less guessing. A lot more cooking.
-                </T>
-                <View
-                  style={{
-                    backgroundColor: c.surface,
-                    borderRadius: 24,
-                    padding: 24,
-                    gap: 20,
-                  }}
-                >
+                <SkillPath skill={p.skill} />
+                <Row style={{ gap: 8, flexWrap: "wrap" }}>
                   {[
-                    { Icon: Utensils, text: p.diet },
-                    { Icon: Clock, text: p.minutes + " minutes" },
+                    { Icon: Utensils, text: p.diet, color: "#3FA36B" },
+                    {
+                      Icon: Clock,
+                      text: p.minutes + " minutes",
+                      color: "#E5A23A",
+                    },
                     {
                       Icon: Users,
                       text:
@@ -501,15 +483,26 @@ export default function Onboarding() {
                           : p.household === 4
                             ? "3-4 people"
                             : "1-2 people",
+                      color: "#3E8BE0",
                     },
-                  ].map(({ Icon, text }) => (
-                    <Row key={text}>
-                      <Icon size={22} color={c.text} />
-                      <T>{text}</T>
-                      <Check size={18} color={c.muted} />
+                  ].map(({ Icon, text, color }) => (
+                    <Row
+                      key={text}
+                      style={{
+                        gap: 6,
+                        backgroundColor: color + "1F",
+                        borderRadius: 999,
+                        paddingHorizontal: 12,
+                        paddingVertical: 8,
+                      }}
+                    >
+                      <Icon size={16} color={color} strokeWidth={2.2} />
+                      <T bold size={14}>
+                        {text}
+                      </T>
                     </Row>
                   ))}
-                </View>
+                </Row>
                 <T muted style={{ textAlign: "center" }}>
                   Create your account next to save your preferences.
                 </T>
