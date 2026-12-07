@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { ChevronDown, Check } from "lucide-react-native";
-import { countries, countryFlag, countryName } from "@/domain/countries";
+import { countries, countryName } from "@/domain/countries";
+import { CountryFlag } from "./CountryFlag";
 import { useTheme } from "@/theme/useTheme";
 import { CookSheet } from "./CookSheet";
 import { Row, T, SearchBar } from "./ui";
@@ -29,11 +30,10 @@ export function CountryPicker({
           borderColor: c.border,
         }}
       >
-        <Row>
+        <Row style={{ gap: 12 }}>
+          {value ? <CountryFlag code={value} width={27} /> : null}
           <T style={{ flex: 1 }}>
-            {value
-              ? countryFlag(value) + "  " + countryName(value)
-              : "Choose your country"}
+            {value ? countryName(value) : "Choose your country"}
           </T>
           <ChevronDown size={19} color={c.text} />
         </Row>
@@ -69,10 +69,9 @@ export function CountryPicker({
                 }}
                 style={{ paddingVertical: 14 }}
               >
-                <Row>
-                  <T style={{ flex: 1 }}>
-                    {countryFlag(item.code)} {item.name}
-                  </T>
+                <Row style={{ gap: 12 }}>
+                  <CountryFlag code={item.code} width={27} />
+                  <T style={{ flex: 1 }}>{item.name}</T>
                   {value === item.code ? (
                     <Check color={c.text} size={18} />
                   ) : null}

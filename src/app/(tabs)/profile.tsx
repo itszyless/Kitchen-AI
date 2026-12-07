@@ -11,7 +11,8 @@ import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
 import { useAuth } from "@/services/supabase/AuthProvider";
 import { supabase } from "@/services/supabase/client";
-import { countryFlag, countryName } from "@/domain/countries";
+import { countryName } from "@/domain/countries";
+import { CountryFlag } from "@/components/CountryFlag";
 import {
   recipeLibrary,
   libraryEligible,
@@ -160,9 +161,10 @@ export default function Profile() {
             borderColor: c.border,
           }}
         >
-          <T size={14}>
-            {countryFlag(p.country)} {countryName(p.country)}
-          </T>
+          <Row style={{ gap: 10 }}>
+            <CountryFlag code={p.country} width={24} />
+            <T size={14}>{countryName(p.country)}</T>
+          </Row>
         </View>
       ) : null}
       <T muted size={13}>

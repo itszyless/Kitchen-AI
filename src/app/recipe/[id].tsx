@@ -46,7 +46,9 @@ export default function Detail() {
   const saved = useCook((s) => s.saved);
   const toggle = useCook((s) => s.toggleSaved);
   const addShopping = useCook((s) => s.addShopping);
-  const [servings, setServings] = useState(r?.servings || 2);
+  const [servings, setServings] = useState(
+    Math.min(p.household || r?.servings || 2, 8),
+  );
   const [selected, setSelected] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
   const c = useTheme();

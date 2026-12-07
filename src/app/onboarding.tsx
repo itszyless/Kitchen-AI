@@ -6,12 +6,14 @@ import asset2 from "../../assets/images/icons/apps/play_store.png";
 import asset3 from "../../assets/images/icons/apps/youtube.png";
 import asset4 from "../../assets/images/icons/apps/x.png";
 import asset5 from "../../assets/images/icons/apps/instagram.png";
-import asset6 from "../../assets/images/dots/1.png";
-import asset7 from "../../assets/images/dots/2.png";
-import asset8 from "../../assets/images/dots/3.png";
 import { Brand } from "@/components/Brand";
 import { SkillPath } from "@/components/SkillPath";
 import { DietaryChoices } from "@/components/DietaryChoices";
+import {
+  SkillSlider,
+  HouseholdSlider,
+  householdLabel,
+} from "@/components/OnboardingSliders";
 import { BirthDatePicker } from "@/components/BirthDatePicker";
 import { ageFromBirthDate } from "@/domain/birth-date";
 import { acquisitionSources, useAcquisition } from "@/services/acquisition";
@@ -94,6 +96,9 @@ export default function Onboarding() {
   const next = () => {
     void Haptics.selectionAsync().catch(() => {});
     if (step === 7) update({ age: age ?? 0 });
+    // Sliders start on a sensible value, so continuing accepts it.
+    if (step === 4) update({ skill: p.skill });
+    if (step === 5) update({ household: p.household });
     setSearch("");
     setBackward(false);
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -141,30 +146,19 @@ export default function Onboarding() {
       ? ["Anything", "Vegetarian", "Vegan"]
       : step === 3
         ? ["15 minutes", "30 minutes", "60 minutes"]
-        : step === 4
-          ? ["Getting started", "Comfortable", "Confident"]
-          : step === 5
-            ? ["1-2 people", "3-4 people", "5+ people"]
-            : [];
+        : [];
   const chosen = (n: number) =>
     answered.includes(step) &&
     (step === 2
       ? p.diet === options[n]
       : step === 3
         ? p.minutes === [15, 30, 60][n]
-        : step === 4
-          ? p.skill === options[n]
-          : p.household === [2, 4, 6][n]);
+        : false);
   const choose = (n: number) => {
     void Haptics.selectionAsync().catch(() => {});
     if (step === 2)
       update({ diet: (["Anything", "Vegetarian", "Vegan"] as const)[n] });
     if (step === 3) update({ minutes: [15, 30, 60][n] });
-    if (step === 4)
-      update({
-        skill: (["Getting started", "Comfortable", "Confident"] as const)[n],
-      });
-    if (step === 5) update({ household: [2, 4, 6][n] });
   };
   return (
     <Screen
@@ -195,7 +189,7 @@ export default function Onboarding() {
           <Button
             label="Continue"
             disabled={
-              !answered.includes(step) ||
+              (!answered.includes(step) && step !== 4 && step !== 5) ||
               (step === 8 && !acquisition.source) ||
               (step === 7 && (age === null || age < 13))
             }
@@ -485,12 +479,7 @@ export default function Onboarding() {
                     },
                     {
                       Icon: Users,
-                      text:
-                        p.household === 6
-                          ? "5+ people"
-                          : p.household === 4
-                            ? "3-4 people"
-                            : "1-2 people",
+                      text: householdLabel(p.household),
                       color: "#3E8BE0",
                     },
                   ].map(({ Icon, text, color }) => (
@@ -607,26 +596,13 @@ export default function Onboarding() {
                       style={({ pressed }) => ({
                         opacity: pressed ? 0.75 : 1,
                         transform: [{ scale: pressed && !reduced ? 0.985 : 1 }],
-                        minHeight: step === 5 ? 92 : 76,
+                        minHeight: 76,
                         backgroundColor: chosen(n) ? c.primary : c.surface,
                         borderRadius: 16,
                         padding: 20,
                         justifyContent: "center",
                       })}
                     >
-                      {step === 5 ? (
-                        <Image
-                          source={[asset6, asset7, asset8][n]}
-                          contentFit="contain"
-                          style={{
-                            position: "absolute",
-                            left: 20,
-                            width: 32,
-                            height: 32,
-                            tintColor: chosen(n) ? c.onPrimary : c.text,
-                          }}
-                        />
-                      ) : null}
                       <T
                         bold={chosen(n)}
                         size={17}
@@ -641,6 +617,18 @@ export default function Onboarding() {
                   ) : null,
                 )}
               </View>
+            ) : null}
+            {step === 4 ? (
+              <SkillSlider
+                value={p.skill}
+                onChange={(skill) => update({ skill })}
+              />
+            ) : null}
+            {step === 5 ? (
+              <HouseholdSlider
+                value={p.household}
+                onChange={(household) => update({ household })}
+              />
             ) : null}
             {step === 1 ? (
               <DietaryChoices
