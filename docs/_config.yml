@@ -1,0 +1,18 @@
+# GitHub Pages: publishes only the legal pages (docs/legal) at
+# https://itszyless.github.io/Kitchen-AI/legal/
+title: Kitchen AI
+theme: jekyll-theme-primer
+exclude:
+  - ARCHITECTURE.md
+  - DESIGN.md
+  - DEVELOPMENT.md
+  - ICON-INVENTORY.md
+  - MARKETING.md
+  - NEXT.md
+  - QA-2026-09-16.md
+  - RELEASE.md
+  - RESEARCH.md
+  - UI-REFRESH-QA.md
+  - UI-SUBSCRIPTION-RESEARCH.md
+  - store
+  - screenshots

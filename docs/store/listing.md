@@ -42,8 +42,8 @@ Kitchen AI is free to use. Plus is an optional subscription with more AI scans a
 
 Kitchen AI is a cooking and tracking tool, not medical advice. AI and allergen labels can be wrong; always check product labels if you have allergies.
 
-Terms of Use: [URL]
-Privacy Policy: [URL]
+Terms of Use: https://itszyless.github.io/Kitchen-AI/legal/terms
+Privacy Policy: https://itszyless.github.io/Kitchen-AI/legal/privacy-policy
 
 ## Deutsch
 
@@ -85,6 +85,9 @@ Kitchen AI ist kostenlos nutzbar. Plus ist ein optionales Abo mit mehr KI-Scans 
 
 Kitchen AI ist ein Koch- und Tracking-Werkzeug, keine medizinische Beratung. KI und Allergen-Hinweise können falsch sein; prüfe bei Allergien immer die Verpackung.
 
+Nutzungsbedingungen: https://itszyless.github.io/Kitchen-AI/legal/nutzungsbedingungen
+Datenschutzerklärung: https://itszyless.github.io/Kitchen-AI/legal/datenschutz
+
 ## Categories and ratings
 
 * App Store: primary Food & Drink, secondary Health & Fitness. Age rating: 4+ (no objectionable content). Answer "No" to medical/treatment information.
@@ -110,4 +113,11 @@ Tracking: No. Third-party advertising: No.
 * Data is encrypted in transit: Yes. Users can request deletion: Yes (in-app, Settings → Delete account).
 * Collected: Personal info (email, user ID), Health and fitness (health info, opt-in), Photos (processed ephemerally, not stored), App activity (in-app actions: AI request count), App info (none).
 * Shared with third parties: No (Supabase and Groq act as service providers, which Google does not count as sharing).
-* Account deletion URL (required by Google Play): [URL of a web page explaining deletion; see docs/legal/privacy-policy.md, "Your rights"].
+* Account deletion URL (required by Google Play): https://itszyless.github.io/Kitchen-AI/legal/delete-account
+
+## URLs for the store consoles
+
+* Privacy policy: https://itszyless.github.io/Kitchen-AI/legal/privacy-policy (German: https://itszyless.github.io/Kitchen-AI/legal/datenschutz)
+* Terms of use (App Store: add to the description or as custom EULA): https://itszyless.github.io/Kitchen-AI/legal/terms
+* Support / marketing URL: https://itszyless.github.io/Kitchen-AI/
+* Account deletion: https://itszyless.github.io/Kitchen-AI/legal/delete-account

@@ -6,7 +6,12 @@ This working version is for development. Complete this checklist before store su
 - [ ] Review Open Food Facts attribution and data licensing requirements.
 - [ ] Complete Google provider configuration and test authentication on real devices.
 - [x] Implement account deletion (Settings → Delete account, `delete-account` Edge Function).
-- [ ] Fill in owner details in `docs/legal/` and publish the privacy policy and terms at a stable URL (update `src/lib/legal.ts`). Have them reviewed.
+- [x] Privacy policy, terms, imprint and account deletion page in English and German (`docs/legal/`), linked in the app via `src/lib/legal.ts`.
+- [ ] Replace `[contact email]` / `[E-Mail-Adresse]` in `docs/legal/` with a public contact address.
+- [ ] Enable GitHub Pages: repository Settings → Pages → Deploy from a branch → `main` / `docs`. Check https://itszyless.github.io/Kitchen-AI/legal/.
+- [ ] Accept the Supabase DPA (Dashboard → Organization → Legal documents) and keep a copy of Groq's data processing addendum.
+- [ ] Before selling Plus: check whether a trade licence (Gewerbe) and tax registration are needed in Austria, and add the details to the imprint. Have the legal texts reviewed (for example by the WKO or a lawyer).
+- [x] iOS privacy manifest reasons in `app.json` (aggregated from installed packages; re-check after adding native libraries).
 - [ ] Complete account-scoped storage and cloud synchronization.
 - [ ] Test camera permissions, barcode capture and photo recognition on iPhone and Android.
 - [ ] Review allergy handling, dietary metadata and translation coverage.

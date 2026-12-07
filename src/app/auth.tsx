@@ -23,7 +23,7 @@ import { useCook } from "@/state/store";
 import { needsSocialUsername, validUsername } from "@/domain/account";
 import { useTheme } from "@/theme/useTheme";
 import { useAcquisition } from "@/services/acquisition";
-import { legalLinks } from "@/lib/legal";
+import { openLegal } from "@/lib/legal";
 
 WebBrowser.maybeCompleteAuthSession();
 export default function Auth() {
@@ -277,10 +277,10 @@ export default function Auth() {
         By continuing you accept the Terms of Use and the Privacy Policy.
       </T>
       <Row style={{ justifyContent: "center", gap: 20 }}>
-        <T size={13} bold accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(legalLinks.terms)}>
+        <T size={13} bold accessibilityRole="link" onPress={() => openLegal("terms")}>
           Terms of Use
         </T>
-        <T size={13} bold accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(legalLinks.privacy)}>
+        <T size={13} bold accessibilityRole="link" onPress={() => openLegal("privacy")}>
           Privacy Policy
         </T>
       </Row>

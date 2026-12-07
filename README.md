@@ -98,9 +98,11 @@ Kitchen AI is free to use. **Plus** is an optional subscription for people who c
 ## Privacy, in plain words
 
 * Your pantry, diary and goals are stored on your phone.
-* An account is optional. You only need one for AI features like scanning and smart swaps.
+* An account is optional. You only need one for AI features like scanning and smart swaps, and you can delete it in Settings at any time.
 * Photos you scan are sent to our server only to recognize the food, and are not used for advertising.
 * AI can make mistakes. **Always check ingredients yourself if you have allergies.**
+
+Read the full [Privacy Policy](https://itszyless.github.io/Kitchen-AI/legal/privacy-policy) ([Deutsch](https://itszyless.github.io/Kitchen-AI/legal/datenschutz)), [Terms of Use](https://itszyless.github.io/Kitchen-AI/legal/terms) and [Imprint](https://itszyless.github.io/Kitchen-AI/legal/imprint).
 
 <br />
 

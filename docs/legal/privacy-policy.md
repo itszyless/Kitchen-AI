@@ -1,65 +1,82 @@
+---
+title: Privacy Policy
+---
+
 # Kitchen AI Privacy Policy
 
-Last updated: 7 December 2026 · Draft for review before release
+Last updated: 7 December 2026 · [Deutsche Version](datenschutz)
 
-This policy explains what Kitchen AI ("the app", "we") does with your data. Text in [brackets] must be filled in by the owner before publication.
+This policy explains how the Kitchen AI app ("Kitchen AI", "we") processes personal data under the EU General Data Protection Regulation (GDPR) and the Austrian Data Protection Act (DSG).
 
-## Who is responsible
+## 1. Controller
 
-[Full name or company name]
-[Postal address]
-[Contact email]
+Oliver Weiner
+Wasserturmsiedlung 1/A/4
+2320 Rauchenwarth
+Austria
+Email: [contact email]
 
-## The short version
+## 2. Summary
 
 * Your pantry, food diary, goals and settings are stored **on your phone**. You can use the app without an account.
-* If you create an account, we store your account details and the answers you gave during setup on our server, so they are not lost.
-* Photos you scan and texts you ask the AI about are sent to an AI service to get a result. They are not stored by us and not used for advertising.
-* We do not sell your data and we do not show ads. There is no tracking or analytics in the app.
-* You can delete your account at any time in **Settings → Delete account**. This deletes your server data immediately.
+* If you create an account, we store your account details. Your setup answers (which can include allergies and body data) are stored with your account **only if you switch this on**.
+* Photos you scan and texts you send to AI features are processed to give you a result and are not stored by us or used for advertising.
+* No ads, no tracking, no analytics, no sale of data.
+* You can delete your account at any time in **Settings → Delete account**. Your server data is deleted immediately.
 
-## What we process and why
+## 3. What we process, why, and on which legal basis
 
-| Data | When | Purpose | Legal basis (GDPR) |
+| Data | When | Purpose | Legal basis |
 | --- | --- | --- | --- |
-| Email address, username, password (stored hashed by Supabase Auth), or your Google account ID and email if you sign in with Google | When you create an account | Sign-in and account security | Contract, Art. 6(1)(b) |
-| Setup answers: goal, height, weight, target weight, activity, birth date, optional gender, diet, allergies and dislikes | When you sign in after setup | Keep your personal plan and food settings with your account | Your explicit consent, Art. 9(2)(a) and 6(1)(a). Allergies and body data can be health data. |
-| How you heard about the app (one answer) | When you sign in after setup | Understand which channels bring new users, only as totals | Legitimate interest, Art. 6(1)(f) |
-| Photos you choose to scan | Only when you start a scan | Recognize food items | Contract, Art. 6(1)(b) |
-| Recipe text, ingredient names and pantry items for swaps or translations | Only when you request them | Suggest substitutes or translate a recipe | Contract, Art. 6(1)(b) |
-| Number of AI requests per day | When you use AI features | Fair-use limit for free AI features | Legitimate interest, Art. 6(1)(f) |
-| Barcodes you scan | When you scan a barcode | Look up the product in Open Food Facts | Contract, Art. 6(1)(b) |
+| Email address, username, password (stored only as a hash), technical account IDs; with Google sign-in: your Google account ID, name and email from Google | Account creation and sign-in | Provide your account and keep it secure | Art. 6(1)(b) GDPR (contract) |
+| Setup answers: goal, height, weight, target weight, activity, birth date, optional gender, diet, allergies, dislikes | At sign-in, only if you switched on "Save my setup answers" | Keep your plan and food settings with your account | Art. 9(2)(a) and 6(1)(a) GDPR (explicit consent) |
+| Where you heard about the app (one answer) | At sign-in after setup | Count which channels bring new users, only as totals | Art. 6(1)(f) GDPR (legitimate interest in understanding reach) |
+| Photos you choose to scan | Only when you start a scan | Recognize food items | Art. 6(1)(b) GDPR |
+| Recipe text, ingredient and pantry names | Only when you request a swap or translation | Suggest substitutes or translate a recipe | Art. 6(1)(b) GDPR |
+| Number of AI requests per day | When you use AI features | Fair-use limit for free AI features and abuse prevention | Art. 6(1)(f) GDPR |
+| Barcode numbers | When you scan a barcode | Look up the product | Art. 6(1)(b) GDPR |
+| IP address and technical request data | Every connection to a server | Deliver the request, security | Art. 6(1)(f) GDPR |
 
-Data that stays on your phone (pantry, diary, recipes you save, shopping list, timers, appearance settings) is not sent to us.
+Data that stays on your phone (pantry, diary, saved recipes, shopping list, timers, appearance) is not transmitted to us. You do not have to provide any data; without an account, AI features are unavailable.
 
-## Who receives data
+## 4. Recipients and processors
 
-* **Supabase** (Supabase Inc., servers in the EU, Ireland): hosts accounts, the database and our server functions. Processor under a data processing agreement.
-* **Groq** (Groq, Inc., USA): runs the AI model that reads scan photos and writes swap suggestions and translations. Only the photo or text of that request is sent, together with no name or email. Transfer to the USA is based on [the EU-U.S. Data Privacy Framework or Standard Contractual Clauses: owner to confirm].
-* **Google** (only if you choose "Sign in with Google"): handles that sign-in.
-* **Open Food Facts** (Open Food Facts association, France): receives the barcode number you scan, nothing else.
-* **Recipe images** are loaded from TheMealDB's servers, which see your IP address like any website.
-* **Apple App Store / Google Play** handle any purchase. We never see your payment details. [If RevenueCat is added for subscriptions: list RevenueCat, Inc., USA, as processor for purchase status.]
+* **Supabase** (Supabase Pte. Ltd., Singapore): hosting of accounts, database and server functions. The database is located in the EU (Ireland). Processor under a data processing agreement (Art. 28 GDPR). Supabase may access data from outside the EU; such transfers are covered by the EU Standard Contractual Clauses.
+* **Groq** (Groq, Inc., USA): runs the AI model that analyses scan photos and writes swap suggestions and translations. Only the content of the request is sent, without your name or email. Processor under Groq's data processing addendum; the transfer to the USA is based on the EU Standard Contractual Clauses (Art. 46(2)(c) GDPR).
+* **Google** (Google Ireland Limited, Ireland), only if you choose "Continue with Google": performs that sign-in under Google's own privacy policy.
+* **Open Food Facts** (Open Food Facts association, France): receives the barcode number you scan.
+* **TheMealDB** (United Kingdom): recipe images are loaded from its servers, which receive your IP address as with any website. The UK has an EU adequacy decision.
+* **Apple and Google** handle any in-app purchase as the store operator. We never receive your payment details.
 
-## How long we keep data
+## 5. Storage period
 
-* Account data and setup answers: until you delete your account.
-* Scan photos and AI texts: not stored by us; processed only for the request.
-* AI usage counters: 7 days, then deleted automatically.
-* Server logs kept by Supabase: up to [7 days, owner to confirm with plan].
+* Account data and saved setup answers: until you delete your account.
+* Scan photos and AI texts: not stored by us; processed only for the duration of the request.
+* AI usage counters: 7 days.
+* Server logs at Supabase: according to Supabase's retention (a few days).
 
-## Your rights
+## 6. Your rights
 
-You can ask for access, correction, deletion, restriction, data portability, and object to processing based on legitimate interest. You can withdraw consent at any time; this does not affect processing before the withdrawal. Deleting your account in the app is the fastest way to remove your data. For anything else, write to [contact email]. You may also complain to a data protection authority, for example the one where you live.
+You have the right to access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction (Art. 18), data portability (Art. 20) and to object to processing based on legitimate interests (Art. 21). You can withdraw consent at any time with effect for the future (Art. 7(3)), for example by deleting your account. Contact: [contact email].
 
-## Children
+You also have the right to lodge a complaint with a supervisory authority. In Austria this is the **Österreichische Datenschutzbehörde**, Barichgasse 40–42, 1030 Vienna, dsb@dsb.gv.at, www.dsb.gv.at.
 
-Kitchen AI is not meant for children under 16. Do not create an account if you are under 16.
+## 7. Deleting your account
 
-## Health and allergy information
+In the app: **Profile → Settings → Delete account**. This immediately deletes your account and all data stored with it on our server. If you cannot access the app, email [contact email] from the address of your account. See also [Delete your account](delete-account).
 
-Kitchen AI is a cooking and tracking tool, not medical advice. Allergy and diet labels in the app are estimates from ingredient names and AI results and can be wrong. Always check product labels yourself.
+## 8. Children
 
-## Changes
+Kitchen AI is not intended for children under 16. Please do not create an account if you are under 16.
 
-If this policy changes, we update the date above and tell you in the app when the change matters.
+## 9. Security
+
+Connections are encrypted (HTTPS). Database access is limited by row-level security so that each user can only read their own records. AI keys and server credentials are never included in the app.
+
+## 10. No automated decisions
+
+We do not use automated decision-making or profiling with legal or similarly significant effects (Art. 22 GDPR). Calorie targets are calculated by a fixed formula you can change at any time.
+
+## 11. Changes
+
+We update this policy when the app changes. The current version is always available at this address.
