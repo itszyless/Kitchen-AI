@@ -31,13 +31,13 @@ E-Mail: oliver.weiner03@gmail.com
 | E-Mail-Adresse, Benutzername, Passwort (nur als Hash gespeichert), technische Konto-IDs; bei Google-Anmeldung: Google-Konto-ID, Name und E-Mail von Google | Registrierung und Anmeldung | Konto bereitstellen und schützen | Art. 6 Abs. 1 lit. b DSGVO (Vertrag) |
 | Antworten aus der Einrichtung: Ziel, Größe, Gewicht, Zielgewicht, Aktivität, Geburtsdatum, optional Geschlecht, Ernährungsform, Allergien, Abneigungen | Bei der Anmeldung, nur wenn „Antworten speichern“ eingeschaltet ist | Plan und Ernährungseinstellungen mit dem Konto sichern | Art. 9 Abs. 2 lit. a und Art. 6 Abs. 1 lit. a DSGVO (ausdrückliche Einwilligung) |
 | Wie du von der App erfahren hast (eine Antwort) | Bei der Anmeldung nach der Einrichtung | Nur als Summe auswerten, welche Kanäle neue Nutzer bringen | Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an Reichweite) |
-| Fotos, die du scannst | Nur beim Scannen | Lebensmittel erkennen | Art. 6 Abs. 1 lit. b DSGVO |
+| Fotos, die du scannst | Nur beim Scannen | Lebensmittel erkennen oder Kalorien und Nährwerte einer Mahlzeit schätzen | Art. 6 Abs. 1 lit. b DSGVO |
 | Rezepttext, Zutaten- und Vorratsnamen | Nur bei Anfrage nach Ersatz oder Übersetzung | Ersatz vorschlagen oder Rezept übersetzen | Art. 6 Abs. 1 lit. b DSGVO |
 | Anzahl der KI-Anfragen pro Tag | Bei Nutzung von KI-Funktionen | Faire Nutzungsgrenze und Missbrauchsschutz | Art. 6 Abs. 1 lit. f DSGVO |
 | Barcode-Nummern | Beim Scannen eines Barcodes | Produkt nachschlagen | Art. 6 Abs. 1 lit. b DSGVO |
 | IP-Adresse und technische Verbindungsdaten | Bei jeder Verbindung zu einem Server | Anfrage ausliefern, Sicherheit | Art. 6 Abs. 1 lit. f DSGVO |
 
-Daten, die nur auf deinem Handy liegen (Vorrat, Tagebuch, gespeicherte Rezepte, Einkaufsliste, Timer, Darstellung), werden nicht an uns übertragen. Die Angabe von Daten ist freiwillig; ohne Konto sind KI-Funktionen nicht verfügbar.
+Daten, die nur auf deinem Handy liegen (Vorrat, Tagebuch, gespeicherte Rezepte, Einkaufsliste, Timer, Darstellung, dein Profilfoto, Diamanten und Serie), werden nicht an uns übertragen. Die Angabe von Daten ist freiwillig; ohne Konto sind KI-Funktionen nicht verfügbar.
 
 ## 4. Empfänger und Auftragsverarbeiter
 

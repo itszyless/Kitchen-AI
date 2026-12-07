@@ -31,13 +31,13 @@ Email: oliver.weiner03@gmail.com
 | Email address, username, password (stored only as a hash), technical account IDs; with Google sign-in: your Google account ID, name and email from Google | Account creation and sign-in | Provide your account and keep it secure | Art. 6(1)(b) GDPR (contract) |
 | Setup answers: goal, height, weight, target weight, activity, birth date, optional gender, diet, allergies, dislikes | At sign-in, only if you switched on "Save my setup answers" | Keep your plan and food settings with your account | Art. 9(2)(a) and 6(1)(a) GDPR (explicit consent) |
 | Where you heard about the app (one answer) | At sign-in after setup | Count which channels bring new users, only as totals | Art. 6(1)(f) GDPR (legitimate interest in understanding reach) |
-| Photos you choose to scan | Only when you start a scan | Recognize food items | Art. 6(1)(b) GDPR |
+| Photos you choose to scan | Only when you start a scan | Recognize food items or estimate the calories and nutrients of a meal | Art. 6(1)(b) GDPR |
 | Recipe text, ingredient and pantry names | Only when you request a swap or translation | Suggest substitutes or translate a recipe | Art. 6(1)(b) GDPR |
 | Number of AI requests per day | When you use AI features | Fair-use limit for free AI features and abuse prevention | Art. 6(1)(f) GDPR |
 | Barcode numbers | When you scan a barcode | Look up the product | Art. 6(1)(b) GDPR |
 | IP address and technical request data | Every connection to a server | Deliver the request, security | Art. 6(1)(f) GDPR |
 
-Data that stays on your phone (pantry, diary, saved recipes, shopping list, timers, appearance) is not transmitted to us. You do not have to provide any data; without an account, AI features are unavailable.
+Data that stays on your phone (pantry, diary, saved recipes, shopping list, timers, appearance, your profile photo, diamonds and streak) is not transmitted to us. You do not have to provide any data; without an account, AI features are unavailable.
 
 ## 4. Recipients and processors
 

@@ -41,11 +41,17 @@ Snap a photo of your fridge, and it suggests meals you can make tonight. Pick on
 
 ## What you can do
 
-### 🔥 See your day at a glance
-A clean home screen shows how many calories you have left, with rings for protein, carbs and fat that fill up as you eat. Tap any day of the week to look back.
+### 🍳 Recipes first
+Home leads with tonight's pick, quick ideas and what you can cook from your pantry. Calorie tracking lives in its own Diary tab.
 
-### 📸 Scan your fridge
-Point the camera at your fridge, a shelf or a grocery bag. Kitchen AI recognizes the food and adds it to your pantry. You can always check and edit what it found.
+### 🔥 See your day at a glance
+The Diary shows what you have eaten, what remains and what you burned on one gauge, with carbs, protein and fat bars and a calorie target per meal. Tap any day of the week to look back.
+
+### 💎 Daily diamonds
+Open daily, morning, evening and weekend chests for showing up, tracking and cooking, and spend diamonds on streak shields that cover a missed day. Diamonds have no cash value and cannot be bought.
+
+### 📸 Scan food, barcodes and your fridge
+The scan button opens the camera straight away. Photograph a meal for an AI estimate of its calories and macros, scan a barcode to track a product, or point it at your fridge and Kitchen AI adds what it recognizes to your pantry. You check and edit every result before it is saved.
 
 ### 🍝 Recipes that fit what you have
 Browse almost 800 recipes with photos. Kitchen AI shows how many of the ingredients you already own, so "what can I make right now?" has a real answer.
