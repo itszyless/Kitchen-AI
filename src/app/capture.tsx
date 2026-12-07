@@ -6,7 +6,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
-import { X, ImagePlus, ScanLine, Zap } from "lucide-react-native";
+import { X, ImagePlus, ScanLine, Search, Zap } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Screen, T, Button } from "@/components/ui";
 import { kitchenAI } from "@/services/ai/client";
@@ -14,23 +14,29 @@ import { recognitionCandidates } from "@/services/ai/results";
 import { barcodeSchema } from "@/services/products/provider";
 import { useScan } from "@/state/scan";
 import { useAuth } from "@/services/supabase/AuthProvider";
-type Mode = "Fridge" | "Ingredients" | "Barcode";
+import { mealEstimateSchema, useMealScan } from "@/services/ai/meal";
+type Mode = "Food" | "Barcode" | "Fridge";
+const modeLabels: Record<Mode, string> = {
+  Food: "Scan food",
+  Barcode: "Barcode",
+  Fridge: "Fridge",
+};
 export default function Capture() {
   const { session } = useAuth();
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; to?: string }>();
   const [mode, setMode] = useState<Mode>(
     params.mode === "barcode"
       ? "Barcode"
-      : params.mode === "ingredients"
-        ? "Ingredients"
-        : "Fridge",
+      : params.mode === "ingredients" || params.mode === "fridge"
+        ? "Fridge"
+        : "Food",
   );
+  const saveMeal = useMealScan((s) => s.set);
+  const locked = !session && mode !== "Barcode";
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const permissionAsked = useRef(false);
   useEffect(() => {
     if (
-      Platform.OS === "web" ||
-      (!session && mode !== "Barcode") ||
       !permission ||
       permission.granted ||
       !permission.canAskAgain ||
@@ -39,7 +45,7 @@ export default function Capture() {
       return;
     permissionAsked.current = true;
     void requestPermission().catch(() => {});
-  }, [permission, requestPermission, session, mode]);
+  }, [permission, requestPermission]);
 
   const [active, setActive] = useState(AppState.currentState === "active");
   const [focused, setFocused] = useState(true);
@@ -85,6 +91,18 @@ export default function Capture() {
       });
       if (!compressed.base64 || compressed.base64.length > 3000000)
         throw new Error("Please choose a smaller photo.");
+      if (mode === "Food") {
+        const meal = mealEstimateSchema.parse(
+          await kitchenAI({ action: "meal", image: compressed.base64 }),
+        );
+        if (!meal.items.length)
+          throw new Error("No food found. Try a closer, brighter photo.");
+        if (alive.current) {
+          saveMeal(meal, uri);
+          router.replace("/meal");
+        }
+        return;
+      }
       const data = await kitchenAI({
         action: "scan",
         image: compressed.base64,
@@ -99,7 +117,7 @@ export default function Capture() {
         router.replace("/review");
       }
     },
-    [save],
+    [save, saveMeal, mode],
   );
   const shoot = useCallback(async () => {
     if (inFlight.current || !camera.current || !ready || !active || !focused)
@@ -142,42 +160,7 @@ export default function Capture() {
       setBusy(false);
     }
   };
-  if (!session && mode !== "Barcode")
-    return (
-      <Screen>
-        <Button
-          secondary
-          label="Back"
-          onPress={() =>
-            router.canGoBack() ? router.back() : router.replace("/")
-          }
-        />
-        <T bold size={30}>
-          Unlock AI scanning
-        </T>
-        <T>
-          Create an account to recognize ingredients from photos. You can keep
-          adding ingredients manually or scan barcodes as a guest.
-        </T>
-        <Button
-          label="Create account"
-          onPress={() =>
-            router.push({ pathname: "/auth", params: { mode: "register" } })
-          }
-        />
-        <Button
-          secondary
-          label="Sign in"
-          onPress={() => router.push("/auth")}
-        />
-        <Button
-          secondary
-          label="Scan a barcode"
-          onPress={() => setMode("Barcode")}
-        />
-      </Screen>
-    );
-  if (Platform.OS === "web" || !permission?.granted)
+  if (!permission?.granted)
     return (
       <Screen>
         <Button
@@ -193,7 +176,7 @@ export default function Capture() {
         <T muted>
           Point your camera at ingredients, your fridge, or a barcode.
         </T>
-        {Platform.OS !== "web" ? (
+        {permission?.canAskAgain !== false || Platform.OS !== "web" ? (
           <Button
             label={
               permission?.canAskAgain === false
@@ -260,7 +243,10 @@ export default function Capture() {
                 inFlight.current = true;
                 router.replace({
                   pathname: "/barcode",
-                  params: { code: event.data },
+                  params: {
+                    code: event.data,
+                    to: params.to === "pantry" ? "pantry" : "diary",
+                  },
                 });
               }
             : undefined
@@ -315,39 +301,75 @@ export default function Capture() {
             <Zap size={24} color={torch ? "#F4C44E" : "white"} />
           </Pressable>
         </View>
-        <View style={{ pointerEvents: "none", alignItems: "center", gap: 16 }}>
-          {mode === "Barcode" ? (
-            <View
-              style={{
-                width: "90%",
-                maxWidth: 320,
-                height: 110,
-                borderWidth: 2,
-                borderColor: "white",
-                borderRadius: 16,
-              }}
-            />
-          ) : (
-            <ScanLine size={170} strokeWidth={0.6} color="white" />
-          )}
-          <T
-            bold
-            size={18}
+        {locked ? (
+          <View
             style={{
-              color: "white",
-              textAlign: "center",
-              backgroundColor: "#00000066",
-              padding: 10,
-              borderRadius: 10,
+              backgroundColor: "#FFFFFF",
+              borderRadius: 24,
+              padding: 20,
+              gap: 12,
             }}
           >
-            {busy
-              ? "Finding your ingredients…"
-              : mode === "Barcode"
-                ? "Hold the barcode inside the frame"
-                : "Keep your ingredients in the frame"}
-          </T>
-        </View>
+            <T bold size={20} style={{ color: "#171719" }}>
+              Sign in to scan with AI
+            </T>
+            <T size={14} style={{ color: "#5B5D63" }}>
+              Create a free account to estimate meals and recognize your fridge
+              from a photo. Barcodes work without an account.
+            </T>
+            <Button
+              label="Create account"
+              onPress={() =>
+                router.push({ pathname: "/auth", params: { mode: "register" } })
+              }
+            />
+            <Button
+              secondary
+              label="Sign in"
+              onPress={() => router.push("/auth")}
+            />
+          </View>
+        ) : (
+          <View
+            style={{ pointerEvents: "none", alignItems: "center", gap: 16 }}
+          >
+            {mode === "Barcode" ? (
+              <View
+                style={{
+                  width: "90%",
+                  maxWidth: 320,
+                  height: 110,
+                  borderWidth: 2,
+                  borderColor: "white",
+                  borderRadius: 16,
+                }}
+              />
+            ) : (
+              <ScanLine size={170} strokeWidth={0.6} color="white" />
+            )}
+            <T
+              bold
+              size={18}
+              style={{
+                color: "white",
+                textAlign: "center",
+                backgroundColor: "#00000066",
+                padding: 10,
+                borderRadius: 10,
+              }}
+            >
+              {busy
+                ? mode === "Food"
+                  ? "Estimating your meal…"
+                  : "Finding your ingredients…"
+                : mode === "Barcode"
+                  ? "Hold the barcode inside the frame"
+                  : mode === "Food"
+                    ? "Fit your whole meal in the frame"
+                    : "Keep your ingredients in the frame"}
+            </T>
+          </View>
+        )}
         <View style={{ gap: 18 }}>
           {error ? (
             <T
@@ -370,7 +392,7 @@ export default function Capture() {
               padding: 5,
             }}
           >
-            {(["Barcode", "Fridge", "Ingredients"] as const).map((m) => (
+            {(["Food", "Barcode", "Fridge"] as const).map((m) => (
               <Pressable
                 key={m}
                 accessibilityRole="tab"
@@ -396,21 +418,11 @@ export default function Capture() {
                     color: mode === m ? "white" : "#171719",
                   }}
                 >
-                  {m === "Ingredients" ? "Item" : m}
+                  {modeLabels[m]}
                 </T>
               </Pressable>
             ))}
           </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/add")}
-            disabled={busy}
-            style={{ minHeight: 44, justifyContent: "center" }}
-          >
-            <T bold style={{ color: "white", textAlign: "center" }}>
-              Search ingredients or products
-            </T>
-          </Pressable>
           <View
             style={{
               flexDirection: "row",
@@ -421,7 +433,7 @@ export default function Capture() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Choose photo"
-              disabled={busy}
+              disabled={busy || locked || mode === "Barcode"}
               onPress={() => void pick()}
               style={{ padding: 14 }}
             >
@@ -430,7 +442,7 @@ export default function Capture() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Take photo"
-              disabled={busy || mode === "Barcode"}
+              disabled={busy || mode === "Barcode" || locked}
               onPress={() => void shoot()}
               style={{
                 width: 76,
@@ -439,12 +451,23 @@ export default function Capture() {
                 borderWidth: 4,
                 borderColor: "white",
                 padding: 5,
-                opacity: busy ? 0.5 : 1,
+                opacity: busy || locked || mode === "Barcode" ? 0.5 : 1,
               }}
             >
               <View
                 style={{ flex: 1, borderRadius: 32, backgroundColor: "white" }}
               />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                mode === "Fridge" ? "Search ingredients" : "Search food"
+              }
+              disabled={busy}
+              onPress={() => router.push(mode === "Fridge" ? "/add" : "/log")}
+              style={{ padding: 14 }}
+            >
+              <Search size={26} color="white" />
             </Pressable>
           </View>
           <T size={11} style={{ color: "#FFFFFF", textAlign: "center" }}>

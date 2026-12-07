@@ -74,7 +74,11 @@ export default function Home() {
       )}
       <Pressable
         accessibilityRole="button"
-        onPress={() => router.push(pantry.length ? "/pantry" : "/capture")}
+        onPress={() =>
+          pantry.length
+            ? router.push("/pantry")
+            : router.push({ pathname: "/capture", params: { mode: "fridge" } })
+        }
         style={({ pressed }) => ({
           padding: 16,
           borderRadius: 22,

@@ -163,7 +163,10 @@ export default function Add() {
               key={p.code}
               item={p}
               onPress={() =>
-                router.push({ pathname: "/barcode", params: { code: p.code } })
+                router.push({
+                  pathname: "/barcode",
+                  params: { code: p.code, to: "pantry" },
+                })
               }
             />
           ))}

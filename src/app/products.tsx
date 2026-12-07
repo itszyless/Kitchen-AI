@@ -102,13 +102,18 @@ export default function Products() {
             secondary
             label="Scan a barcode"
             onPress={() =>
-              router.push({ pathname: "/capture", params: { mode: "barcode" } })
+              router.push({
+                pathname: "/capture",
+                params: { mode: "barcode", to: "pantry" },
+              })
             }
           />
           <Button
             secondary
             label="Add food manually"
-            onPress={() => router.push("/barcode")}
+            onPress={() =>
+              router.push({ pathname: "/barcode", params: { to: "pantry" } })
+            }
           />
         </View>
       ) : null}
@@ -118,7 +123,10 @@ export default function Products() {
           key={item.code}
           item={item}
           onPress={() =>
-            router.push({ pathname: "/barcode", params: { code: item.code } })
+            router.push({
+              pathname: "/barcode",
+              params: { code: item.code, to: "pantry" },
+            })
           }
         />
       ))}
