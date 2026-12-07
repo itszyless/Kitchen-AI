@@ -20,10 +20,9 @@ export function PlusCard({ member }: { member: boolean }) {
         }}
       >
         <Svg
-          pointerEvents="none"
           width="100%"
           height="100%"
-          style={{ position: "absolute", inset: 0 }}
+          style={{ pointerEvents: "none", position: "absolute", inset: 0 }}
         >
           <Defs>
             <LinearGradient id="plusGradient" x1="0" y1="0" x2="1" y2="1">

@@ -100,8 +100,8 @@ export function Confetti({ count = 70 }: { count?: number }) {
   if (reduced) return null;
   return (
     <View
-      pointerEvents="none"
       style={{
+        pointerEvents: "none",
         position: "absolute",
         top: 0,
         left: 0,

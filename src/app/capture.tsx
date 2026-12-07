@@ -142,14 +142,41 @@ export default function Capture() {
       setBusy(false);
     }
   };
-  if (!session && mode !== "Barcode") return <Screen>
-    <Button secondary label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace("/")} />
-    <T bold size={30}>Unlock AI scanning</T>
-    <T>Create an account to recognize ingredients from photos. You can keep adding ingredients manually or scan barcodes as a guest.</T>
-    <Button label="Create account" onPress={() => router.push({ pathname: "/auth", params: { mode: "register" } })} />
-    <Button secondary label="Sign in" onPress={() => router.push("/auth")} />
-    <Button secondary label="Scan a barcode" onPress={() => setMode("Barcode")} />
-  </Screen>;
+  if (!session && mode !== "Barcode")
+    return (
+      <Screen>
+        <Button
+          secondary
+          label="Back"
+          onPress={() =>
+            router.canGoBack() ? router.back() : router.replace("/")
+          }
+        />
+        <T bold size={30}>
+          Unlock AI scanning
+        </T>
+        <T>
+          Create an account to recognize ingredients from photos. You can keep
+          adding ingredients manually or scan barcodes as a guest.
+        </T>
+        <Button
+          label="Create account"
+          onPress={() =>
+            router.push({ pathname: "/auth", params: { mode: "register" } })
+          }
+        />
+        <Button
+          secondary
+          label="Sign in"
+          onPress={() => router.push("/auth")}
+        />
+        <Button
+          secondary
+          label="Scan a barcode"
+          onPress={() => setMode("Barcode")}
+        />
+      </Screen>
+    );
   if (Platform.OS === "web" || !permission?.granted)
     return (
       <Screen>
@@ -240,8 +267,8 @@ export default function Capture() {
         }
       />
       <View
-        pointerEvents="box-none"
         style={{
+          pointerEvents: "box-none",
           position: "absolute",
           inset: 0,
           justifyContent: "space-between",
@@ -265,7 +292,16 @@ export default function Capture() {
           >
             <X size={24} color="white" />
           </Pressable>
-          <View style={{ justifyContent: "center", paddingHorizontal: 12, borderRadius: 24, backgroundColor: "#00000088" }}><Brand light width={150} /></View>
+          <View
+            style={{
+              justifyContent: "center",
+              paddingHorizontal: 12,
+              borderRadius: 24,
+              backgroundColor: "#00000088",
+            }}
+          >
+            <Brand light width={150} />
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Toggle flash"
@@ -279,7 +315,7 @@ export default function Capture() {
             <Zap size={24} color={torch ? "#F4C44E" : "white"} />
           </Pressable>
         </View>
-        <View pointerEvents="none" style={{ alignItems: "center", gap: 16 }}>
+        <View style={{ pointerEvents: "none", alignItems: "center", gap: 16 }}>
           {mode === "Barcode" ? (
             <View
               style={{

@@ -179,8 +179,8 @@ function Wheel({
           })}
         </Animated.View>
         <View
-          pointerEvents="none"
           style={{
+            pointerEvents: "none",
             position: "absolute",
             top: -26,
             left: R - 22,
@@ -191,8 +191,8 @@ function Wheel({
           <MapPin size={44} color="#FFFFFF" fill="#E0565B" strokeWidth={1.6} />
         </View>
         <View
-          pointerEvents="none"
           style={{
+            pointerEvents: "none",
             position: "absolute",
             left: R - 18,
             top: R - 18,
@@ -206,8 +206,10 @@ function Wheel({
         </View>
       </View>
       <View
-        style={{ opacity: landed ? 0 : 1 }}
-        pointerEvents={landed ? "none" : "auto"}
+        style={{
+          opacity: landed ? 0 : 1,
+          pointerEvents: landed ? "none" : "auto",
+        }}
       >
         <Button
           label={spinning ? "Spinning…" : "Spin the wheel"}
@@ -424,20 +426,23 @@ function Reveal({ onClaim }: { onClaim: () => void }) {
       >
         <Animated.View
           entering={reduced ? undefined : ZoomIn.delay(250).springify()}
-          style={{
-            width: 84,
-            height: 84,
-            borderRadius: 26,
-            backgroundColor: "#F4C44E",
-            alignItems: "center",
-            justifyContent: "center",
-            transform: [{ rotate: "-8deg" }],
-            marginTop: -70,
-            borderWidth: 5,
-            borderColor: c.bg,
-          }}
+          style={{ marginTop: -70 }}
         >
-          <Gift size={40} color="#111113" strokeWidth={2} />
+          <View
+            style={{
+              width: 84,
+              height: 84,
+              borderRadius: 26,
+              backgroundColor: "#F4C44E",
+              alignItems: "center",
+              justifyContent: "center",
+              transform: [{ rotate: "-8deg" }],
+              borderWidth: 5,
+              borderColor: c.bg,
+            }}
+          >
+            <Gift size={40} color="#111113" strokeWidth={2} />
+          </View>
         </Animated.View>
         <T
           bold

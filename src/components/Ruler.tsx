@@ -122,8 +122,8 @@ export function Ruler({
         </ScrollView>
       ) : null}
       <View
-        pointerEvents="none"
         style={{
+          pointerEvents: "none",
           position: "absolute",
           left: width / 2 - 1.5,
           top: -6,

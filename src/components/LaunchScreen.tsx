@@ -46,8 +46,8 @@ export function LaunchScreen({
         <Animated.View
           accessibilityLabel="Kitchen AI"
           accessibilityState={{ busy: !ready }}
-          pointerEvents={leaving ? "none" : "auto"}
           style={[
+            { pointerEvents: leaving ? "none" : "auto" },
             {
               position: "absolute",
               inset: 0,

@@ -6,13 +6,14 @@ import asset3 from "../../assets/fonts/SF-Pro-Display-Black.otf";
 import { useFonts } from "expo-font";
 import { LaunchScreen } from "@/components/LaunchScreen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
+import { useEffect } from "react";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useTheme } from "@/theme/useTheme";
 import { useCook } from "@/state/store";
 import { T } from "@/components/ui";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { AuthProvider, useAuth } from "@/services/supabase/AuthProvider";
 export { ErrorBoundary } from "expo-router";
 export default function Root() {
@@ -49,6 +50,14 @@ function Routes() {
   const { session, ready } = useAuth();
   const onboarded = useCook((s) => s.onboarded);
   const hydrated = useCook((s) => s.hydrated);
+  const pathname = usePathname();
+  // On web the previous screen gets aria-hidden while the pressed button
+  // still has focus, which browsers block with a warning. Drop that focus.
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const active = globalThis.document?.activeElement as HTMLElement | null;
+    active?.blur?.();
+  }, [pathname]);
   return (
     <LaunchScreen
       ready={ready && hydrated && (fontsLoaded || Boolean(fontError))}

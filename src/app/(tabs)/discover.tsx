@@ -145,7 +145,11 @@ export default function Discover() {
       // Title matches first, then recipes that only mention it in ingredients.
       const rank = (title: string) => {
         const t = normalize(title);
-        return t.includes(q) ? 0 : q.split(" ").every((w) => t.includes(w)) ? 1 : 2;
+        return t.includes(q)
+          ? 0
+          : q.split(" ").every((w) => t.includes(w))
+            ? 1
+            : 2;
       };
       return libraryAll
         .map((r, i) => ({ r, i, k: rank(r.title) }))
@@ -178,8 +182,8 @@ export default function Discover() {
           />
           {categoryFilters.length ? (
             <View
-              pointerEvents="none"
               style={{
+                pointerEvents: "none",
                 position: "absolute",
                 top: -2,
                 right: -2,
