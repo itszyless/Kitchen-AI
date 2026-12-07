@@ -60,6 +60,22 @@ const substituteResult = z.object({
     )
     .max(5),
 });
+// The GROQ_API_KEY function secret wins. Without it, the key is read once per
+// instance from Supabase Vault through a function only the service role may call.
+let cachedKey: string | null = null;
+async function providerKey() {
+  const fromEnv = Deno.env.get("GROQ_API_KEY");
+  if (fromEnv) return fromEnv;
+  if (cachedKey) return cachedKey;
+  const admin = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const { data } = await admin.rpc("ai_provider_key");
+  cachedKey = typeof data === "string" && data ? data : null;
+  return cachedKey;
+}
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { headers });
   if (request.method !== "POST")
@@ -83,7 +99,7 @@ Deno.serve(async (request: Request) => {
     const { data: user, error: userError } = await client.auth.getUser();
     if (userError || !user.user)
       return answer({ error: "Please sign in before using AI." }, 401);
-    const key = Deno.env.get("GROQ_API_KEY");
+    const key = await providerKey();
     if (!key)
       return answer(
         {
@@ -124,7 +140,7 @@ Deno.serve(async (request: Request) => {
               ? Deno.env.get("GROQ_VISION_MODEL")
               : Deno.env.get("GROQ_TEXT_MODEL")) ||
             Deno.env.get("GROQ_MODEL") ||
-            "qwen/qwen3.6-27b",
+            "qwen/qwen3.8-27b",
           messages: [{ role: "user", content }],
           response_format: { type: "json_object" },
           reasoning_effort: "none",
