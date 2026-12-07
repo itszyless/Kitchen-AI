@@ -16,6 +16,6 @@ Use clear, professional language suitable for developers and general readers. De
 
 Before onboarding, visual-system or subscription changes, consult `docs/UI-SUBSCRIPTION-RESEARCH.md`. Preserve the owner's light-default SF Pro direction. Distinguish research-backed constraints from proposed experiments; demonstrate actual cooking value, use truthful subscription terms and avoid unsupported conversion or outcome claims. Research proposals are not implemented features.
 
-## Pending owner reminder
+## Deferred features
 
-Remind the owner during future app work to replace the social media icon assets until they confirm it is done. The post-registration subscription screen is deferred; do not add it without a new request.
+The post-registration subscription screen is deferred; do not add it without a new request.

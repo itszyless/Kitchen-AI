@@ -17,7 +17,6 @@ The owner's transparent PNGs are bundled in `assets/images/icons/ui/`. Navigatio
 - Shopping basket, bookmarks/saves and share.
 - Add, subtract, delete, checkmarks, completion and lock.
 - Clock/timer, cooking utensils, chef hat and food/diet/allergen symbols.
-- Onboarding attribution: App Store, Google Play, YouTube, Instagram, X and remaining generic attribution symbols.
 - Google sign-in branding, the existing wordmark, app icons, household dots and welcome mockup.
 
-The owner plans to replace the social media attribution icons separately. The subscription Plus badge is distinct from the ordinary add (+) action.
+Onboarding attribution icons (App Store, Google Play, YouTube, X, Instagram) were normalized on 7 December 2026 to one rounded-square shape (23.5% corner radius), equal size and 192 px PNGs. TV and Others use matching dark tiles. The subscription Plus badge is distinct from the ordinary add (+) action.

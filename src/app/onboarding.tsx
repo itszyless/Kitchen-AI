@@ -336,13 +336,21 @@ export default function Onboarding() {
                           <Image
                             source={assets[source]}
                             contentFit="contain"
-                            style={{ width: 28, height: 28 }}
+                            style={{ width: 32, height: 32 }}
                           />
                         ) : (
-                          <Icon
-                            size={23}
-                            color={selected ? c.onPrimary : c.text}
-                          />
+                          <View
+                            style={{
+                              width: 32,
+                              height: 32,
+                              borderRadius: 7.5,
+                              alignItems: "center",
+                              justifyContent: "center",
+                              backgroundColor: c.text,
+                            }}
+                          >
+                            <Icon size={18} color={c.bg} strokeWidth={2.4} />
+                          </View>
                         )}
                         <T
                           style={{
