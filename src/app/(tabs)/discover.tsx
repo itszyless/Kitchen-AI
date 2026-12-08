@@ -14,6 +14,7 @@ import { SlidersHorizontal } from "lucide-react-native";
 import { CookSheet } from "@/components/CookSheet";
 import { useDeferredValue, useMemo, useState } from "react";
 import { foodMatches, pantryCoverage } from "@/domain/foods";
+import { libraryKcal } from "@/components/recipe/LibraryCard";
 import { View, ScrollView, Pressable } from "react-native";
 import {
   Screen,
@@ -299,6 +300,7 @@ export default function Discover() {
                     .filter((k) => k !== "Main course" && k !== "Miscellaneous")
                     .slice(0, 2),
                   r.minutes ? r.minutes + " min" : "",
+                  libraryKcal(r) ? libraryKcal(r) + " kcal" : "",
                 ]
                   .filter(Boolean)
                   .join(" · ")}

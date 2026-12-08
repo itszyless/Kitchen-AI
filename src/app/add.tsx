@@ -105,7 +105,7 @@ export default function Add() {
                 </T>
                 <T muted size={12}>
                   {new Date(item.addedAt).toLocaleDateString(
-                    language === "de" ? "de-DE" : "en-GB",
+                    language === "en" ? "en-GB" : language,
                   )}
                 </T>
               </Pressable>

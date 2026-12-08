@@ -17,3 +17,27 @@ it("covers core controls and allergy categories in German", () => {
     expect(translate(label, "en")).toBe(label);
   }
 });
+it("fills numbered templates in every shipped language", async () => {
+  const { dictionaries } = await import("../src/i18n/dictionaries");
+  for (const [code, dictionary] of Object.entries(dictionaries)) {
+    const template = dictionary!["{0} servings"];
+    if (!template) continue;
+    expect(translate("4 servings", code as never), code).toBe(template.replace("{0}", "4"));
+  }
+  expect(translate("4 servings", "de")).toBe("4 Portionen");
+  expect(translate("Step 3", "de")).toBe("Schritt 3");
+});
+it("ships the core controls in every language it lists", async () => {
+  const { dictionaries } = await import("../src/i18n/dictionaries");
+  const codes = Object.keys(dictionaries) as never[];
+  expect(codes.length).toBeGreaterThan(10);
+  for (const code of codes) {
+    for (const label of ["Continue", "Start cooking", "Ingredients"])
+      expect(translate(label, code), `${code}: ${label}`).not.toBe(label);
+  }
+});
+it("never half-translates a sentence through a short template", () => {
+  expect(translate("Gather your ingredients", "xx" as never)).toBe("Gather your ingredients");
+  expect(translate("12 ingredients", "de")).toBe("12 Zutaten");
+  expect(translate("Something ingredients", "de")).not.toMatch(/Zutaten$/);
+});

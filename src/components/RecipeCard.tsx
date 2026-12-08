@@ -91,7 +91,7 @@ export function RecipeCard({
           accessibilityRole="button"
           accessibilityLabel={"Open " + recipe.title}
           onPress={open}
-          style={({ pressed }) => ({ gap: 10, opacity: pressed ? 0.85 : 1 })}
+          style={({ pressed }) => ({ gap: 10, transform: [{ scale: pressed ? 0.97 : 1 }] })}
         >
           <SkeletonImage
             source={recipe.image}
@@ -127,7 +127,7 @@ export function RecipeCard({
         accessibilityRole="button"
         accessibilityLabel={"Open " + recipe.title}
         onPress={open}
-        style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
+        style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.985 : 1 }] })}
       >
         <SkeletonImage
           source={recipe.image}

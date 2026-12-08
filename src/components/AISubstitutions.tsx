@@ -1,6 +1,5 @@
 import { SkeletonList } from "@/components/Skeleton";
-import { translateRecipe } from "@/services/ai/translation";
-import { useLanguage } from "@/i18n";
+import { languageName, useLanguage } from "@/i18n";
 import { substitutionLimit } from "@/services/entitlements";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { z } from "zod";
@@ -131,7 +130,7 @@ export function AISubstitutions({
             ingredient,
             recipe: JSON.stringify({
               recipe,
-              responseLanguage: language === "de" ? "German" : "English",
+              responseLanguage: languageName(language),
               dietaryPreferences: {
                 diet: preferences.diet,
                 allergies: preferences.allergies,
@@ -160,27 +159,6 @@ export function AISubstitutions({
         setNames(Object.fromEntries(allowed.map((p) => [p.id, p.name])));
         const limited = valid.slice(0, limit);
         setSuggestions(limited);
-        if (language === "de" && limited.length) {
-          try {
-            const translated = await translateRecipe(
-              "substitutions",
-              limited.flatMap((item) => [item.reason, item.instruction]),
-            );
-            if (version !== requestVersion.current) return;
-            setSuggestions(
-              limited.map((item, index) => ({
-                ...item,
-                reason: translated[index * 2],
-                instruction: translated[index * 2 + 1],
-              })),
-            );
-          } catch {
-            if (version !== requestVersion.current) return;
-            setMessage(
-              "Translation is unavailable. Showing the original suggestions.",
-            );
-          }
-        }
         if (!valid.length)
           setMessage(
             outside

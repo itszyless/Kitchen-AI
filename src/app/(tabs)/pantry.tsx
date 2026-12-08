@@ -8,8 +8,7 @@ import {
   Carrot,
   Milk,
   Package,
-  ChevronDown,
-} from "lucide-react-native";
+  ChevronDown, Sparkles } from "lucide-react-native";
 import {
   Screen,
   T,
@@ -81,6 +80,13 @@ export default function Pantry() {
           />
         ))}
       </ScrollView>
+      {pantry.length ? (
+        <Button
+          icon={Sparkles}
+          label="Cook something with these"
+          onPress={() => router.push("/create")}
+        />
+      ) : null}
       <T muted size={14}>
         {result.length === 1 ? "1 ingredient" : `${result.length} ingredients`}{" "}
         · Soonest expiry first

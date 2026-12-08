@@ -54,13 +54,19 @@ Open daily, morning, evening and weekend chests for showing up, tracking and coo
 The scan button opens the camera straight away. Photograph a meal for an AI estimate of its calories and macros, scan a barcode to track a product, or point it at your fridge and Kitchen AI adds what it recognizes to your pantry. You check and edit every result before it is saved.
 
 ### 🍝 Recipes that fit what you have
-Browse almost 800 recipes with photos. Kitchen AI shows how many of the ingredients you already own, so "what can I make right now?" has a real answer.
+Browse almost 800 recipes with photos. Kitchen AI shows how many of the ingredients you already own, so "what can I make right now?" has a real answer. Every recipe shows calories, carbs, protein and fat per serving (community recipes are estimated from their ingredient list and marked as an estimate), and **Add to my meals** logs a chosen portion to your diary in two taps. Recipe pages show short step titles; the full instructions wait for cooking mode.
+
+### ✨ AI chef
+Ask for a new recipe built from your pantry and a wish such as "quick dinner" or "high protein". It is written for your diet, allergies, time and skill, in your language, and saved on your phone. Kitchen AI checks every AI recipe again with its own allergen and diet rules and recalculates nutrition from its food table when it recognises the ingredients. On any recipe, and on every step while cooking, you can ask the chef a question.
 
 ### 🔄 Smart swaps
 Missing an ingredient? Ask for a substitute that works for that specific recipe, ideally something you already have.
 
 ### 👩‍🍳 Cook step by step
-Big, readable steps and timers that ping you when something is ready, so you can keep your hands on the food and off the screen.
+Cooking mode starts with a checklist to gather your ingredients, scaled to your servings. Each step shows the ingredients it uses, big readable text, the chef's tip and a timer. Swipe or tap between steps; several timers can run at once and keep going while you move on. When you finish, log the meal to your diary.
+
+### 🌍 Your language
+The app is available in English and many more languages, picked from your phone's language on first launch and changeable in Settings. Interface translations were generated with AI and are reviewed over time; community recipes can be translated on demand.
 
 ### ⚡ Log food in seconds
 Search, tap your recent foods, or add something quickly by hand. Undo is always one tap away.
@@ -106,6 +112,7 @@ Kitchen AI is free to use. **Plus** is an optional subscription for people who c
 * Your pantry, diary and goals are stored on your phone.
 * An account is optional. You only need one for AI features like scanning and smart swaps, and you can delete it in Settings at any time.
 * Photos you scan are sent to our server only to recognize the food, and are not used for advertising.
+* The AI chef receives your pantry, wish and diet and allergy settings only when you ask it for a recipe.
 * AI can make mistakes. **Always check ingredients yourself if you have allergies.**
 
 Read the full [Privacy Policy](https://itszyless.github.io/Kitchen-AI/legal/privacy-policy) ([Deutsch](https://itszyless.github.io/Kitchen-AI/legal/datenschutz)), [Terms of Use](https://itszyless.github.io/Kitchen-AI/legal/terms) and [Imprint](https://itszyless.github.io/Kitchen-AI/legal/imprint).

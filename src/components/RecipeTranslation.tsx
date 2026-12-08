@@ -23,7 +23,7 @@ export function useRecipeTranslation(id: string, texts: string[]) {
   useEffect(() => {
     if (!session || language === "en" || !id || original) return;
     let active = true;
-    void translateRecipe(id, JSON.parse(source))
+    void translateRecipe(id, JSON.parse(source), language)
       .then((translated) => {
         if (active) setResult({ source, texts: translated });
       })
@@ -41,9 +41,9 @@ export function useRecipeTranslation(id: string, texts: string[]) {
   const translated = result?.source === source ? result.texts : null;
   const error = failure?.source === source ? failure.message : "";
   return {
-    texts: language === "de" && !original && translated ? translated : texts,
+    texts: language !== "en" && !original && translated ? translated : texts,
     control:
-      language === "de" && !session ? (
+      language !== "en" && !session ? (
         <Button
           secondary
           label="Create an account to translate recipes"
@@ -51,7 +51,7 @@ export function useRecipeTranslation(id: string, texts: string[]) {
             router.push({ pathname: "/auth", params: { mode: "register" } })
           }
         />
-      ) : language === "de" ? (
+      ) : language !== "en" ? (
         <View style={{ gap: 8 }}>
           <Button
             secondary

@@ -96,6 +96,8 @@ function Routes() {
             options={{ gestureEnabled: false, fullScreenGestureEnabled: false }}
           />
           <Stack.Screen name="library/[id]" />
+          <Stack.Screen name="ai/[id]" />
+          <Stack.Screen name="create" />
           <Stack.Screen name="products" />
           <Stack.Screen name="recipe/[id]" />
           <Stack.Screen name="review" options={{ gestureEnabled: false }} />

@@ -114,3 +114,13 @@ Version 0.2.0 added 60-day food history with quick repeat, quantity sheets, read
 Substitution requests include the full ingredient list and method. German explanations use the translation service. Free and Plus result limits are two and five; all current accounts retain free Plus access. This is an application-level limit, not a production billing entitlement.
 
 Physical-device camera and gesture verification is still needed. AI quality depends on source data and provider availability; suggestions are not guaranteed to be suitable or allergy-safe.
+
+## Languages and AI (December 2026)
+
+Interface copy is English in the source. `scripts/extract-copy.mjs` collects every user-facing string (literals, JSX text, template literals and `+` concatenations become `{0}`-style keys). Each language has a dictionary in `src/i18n/<code>.json`, registered in `src/i18n/dictionaries.ts`; `src/i18n/languages.ts` lists names, flags and the order shown in the picker. The picker only offers languages that ship a dictionary. `translate()` matches exact keys first, then templates such as `{0} servings`; a template with a single literal word only accepts numeric slots, so sentences are never half translated. Missing keys fall back to English. The first launch picks the phone's language when it is supported.
+
+The dictionaries were machine translated with an LLM in batches and should be reviewed by native speakers before launch. German keeps a few hand-written overrides.
+
+The `kitchen-ai` edge function now accepts `translate` for every app language, `chef` (questions about a recipe or the current cooking step) and `create` (a recipe from pantry names and preferences). Text actions default to `openai/gpt-oss-120b` and vision actions to `qwen/qwen3.8-27b`; set `GROQ_TEXT_MODEL` or `GROQ_VISION_MODEL` to override. The client re-checks AI recipes with `foodFlags` on the English ingredient names the model returns, rejects results that conflict with allergies, dislikes or diet, and recalculates nutrition with `estimateRecipe` when at least 75% of the ingredients are recognised. AI recipes are stored only on the device (`cook-ai-recipes-v1`, at most 30).
+
+Community recipes get servings and nutrition from `src/domain/nutrition-estimate.ts`, an offline food table, and step titles and timers from `src/data/recipeLibrary.ts`. All recipe sources share the `CookRecipe` shape in `src/domain/cook-recipe.ts`, which cooking mode (`/cook/[id]?src=catalog|library|ai`) consumes.

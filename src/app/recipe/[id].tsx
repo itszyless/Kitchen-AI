@@ -1,27 +1,8 @@
-import { SkeletonImage } from "@/components/Skeleton";
-import { useLanguage } from "@/i18n";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState } from "react";
-import { View, Pressable, Share } from "react-native";
+import { View, Pressable } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import {
-  Bookmark,
-  Share2,
-  Check,
-  Plus,
-  Minus,
-  ArrowLeft,
-  Flame,
-  Beef,
-  Clock,
-  Users,
-  Wheat,
-  Droplet,
-  LucideIcon,
-} from "lucide-react-native";
-import { StatCard } from "@/components/metrics";
-import { macroColors } from "@/components/diary";
-import { goBack } from "@/lib/nav";
+import { Check, Plus, Minus, Clock, Users, ChefHat, ShoppingBasket } from "lucide-react-native";
+import { useLanguage } from "@/i18n";
 import {
   Back,
   Screen,
@@ -33,18 +14,25 @@ import {
   Empty,
   Progress,
 } from "@/components/ui";
+import { RecipeHero, RecipeSheet } from "@/components/recipe/RecipeHero";
+import { NutritionPanel } from "@/components/recipe/NutritionPanel";
+import { useAddToMeals } from "@/components/recipe/AddToMeals";
+import { StepsPeek } from "@/components/recipe/StepsPeek";
+import { AskChef } from "@/components/recipe/AskChef";
 import { recipes, ingredientById } from "@/data/catalog";
 import { eligible, match, available, substitutes } from "@/domain/matching";
+import { formatAmount, fromCatalog } from "@/domain/cook-recipe";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
 import { AISubstitutions } from "@/components/AISubstitutions";
+const names = Object.fromEntries(
+  Object.values(ingredientById).map((i) => [i.id, i.name]),
+);
 export default function Detail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const r = recipes.find((r) => r.id === id);
   const p = useCook((s) => s.preferences);
   const pantry = useCook((s) => s.pantry);
-  const saved = useCook((s) => s.saved);
-  const toggle = useCook((s) => s.toggleSaved);
   const addShopping = useCook((s) => s.addShopping);
   const [servings, setServings] = useState(
     Math.min(p.household || r?.servings || 2, 8),
@@ -54,7 +42,10 @@ export default function Detail() {
   const c = useTheme();
   const language = useLanguage((s) => s.language);
   const [original, setOriginal] = useState(false);
-  const insets = useSafeAreaInsets();
+  const cook = r ? fromCatalog(r, names) : null;
+  const meals = useAddToMeals(
+    cook ?? { id: "", source: "catalog", title: "", minutes: null, servings: 1, ingredients: [], steps: [], nutrition: null },
+  );
   if (!r)
     return (
       <Screen>
@@ -84,55 +75,10 @@ export default function Detail() {
   return (
     <Screen
       style={{ paddingTop: 0, gap: 18 }}
-      footer={<Button label="Start cooking" onPress={start} />}
+      footer={<Button icon={ChefHat} label="Start cooking" onPress={start} />}
     >
-      <View style={{ marginHorizontal: -20 }}>
-        <SkeletonImage
-          source={r.image}
-          contentFit="cover"
-          style={{ width: "100%", height: 340 }}
-        />
-        <Row
-          style={{
-            position: "absolute",
-            top: Math.max(insets.top, 16),
-            left: 16,
-            right: 16,
-            justifyContent: "space-between",
-          }}
-        >
-          <PhotoButton icon={ArrowLeft} label="Go back" onPress={goBack} />
-          <Row style={{ gap: 10 }}>
-            <PhotoButton
-              icon={Share2}
-              label="Share recipe"
-              onPress={() =>
-                void Share.share({
-                  message: r.title + ": " + r.subtitle + " From Kitchen AI.",
-                }).catch(() => {})
-              }
-            />
-            <PhotoButton
-              icon={Bookmark}
-              active={saved.includes(r.id)}
-              label={saved.includes(r.id) ? "Unsave recipe" : "Save recipe"}
-              onPress={() => toggle(r.id)}
-            />
-          </Row>
-        </Row>
-      </View>
-      <View
-        style={{
-          marginHorizontal: -20,
-          marginTop: -50,
-          paddingHorizontal: 20,
-          paddingTop: 24,
-          borderTopLeftRadius: 32,
-          borderTopRightRadius: 32,
-          backgroundColor: c.bg,
-          gap: 16,
-        }}
-      >
+      <RecipeHero id={r.id} image={r.image} title={r.title} />
+      <RecipeSheet>
         <Row style={{ justifyContent: "space-between" }}>
           <View
             style={{
@@ -158,89 +104,34 @@ export default function Detail() {
             {r.subtitle}
           </T>
         </View>
-        {language === "de" ? (
+        {language !== "en" ? (
           <Button
             secondary
             label={original ? "Show translation" : "Show original"}
             onPress={() => setOriginal(!original)}
           />
         ) : null}
-        <Row
-          style={{
-            borderRadius: 24,
-            borderWidth: 1.5,
-            borderColor: c.border,
-            padding: 18,
-            gap: 14,
-          }}
-        >
-          {r.calories > 0 ? (
-            <>
-              <View
-                style={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: 26,
-                  backgroundColor: c.surface,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Flame size={24} color={c.text} strokeWidth={2} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <T muted size={14}>
-                  Calories per serving
-                </T>
-                <T bold size={30} original style={{ letterSpacing: -0.8 }}>
-                  {String(r.calories)}
-                </T>
-              </View>
-            </>
-          ) : (
-            <View style={{ flex: 1 }} />
-          )}
-          <View style={{ gap: 8 }}>
+        <Row style={{ gap: 16 }}>
+          {r.minutes ? (
             <Row style={{ gap: 6 }}>
               <Clock size={16} color={c.muted} />
               <T muted size={14} original>
-                {r.minutes ? r.minutes + " min" : "–"}
+                {r.minutes + " min"}
               </T>
             </Row>
-            <Row style={{ gap: 6 }}>
-              <Users size={16} color={c.muted} />
-              <T muted size={14}>
-                {r.servings === 1 ? "1 serving" : r.servings + " servings"}
-              </T>
-            </Row>
-          </View>
-        </Row>
-        {r.calories > 0 ? (
-          <Row style={{ gap: 10 }}>
-            <StatCard
-              value={r.protein + " g"}
-              label="Protein"
-              icon={Beef}
-              tint={macroColors.protein}
-            />
-            {r.carbs !== undefined ? (
-              <StatCard
-                value={r.carbs + " g"}
-                label="Carbs"
-                icon={Wheat}
-                tint={macroColors.carbs}
-              />
-            ) : null}
-            {r.fat !== undefined ? (
-              <StatCard
-                value={r.fat + " g"}
-                label="Fat"
-                icon={Droplet}
-                tint={macroColors.fat}
-              />
-            ) : null}
+          ) : null}
+          <Row style={{ gap: 6 }}>
+            <Users size={16} color={c.muted} />
+            <T muted size={14}>
+              {r.servings === 1 ? "1 serving" : r.servings + " servings"}
+            </T>
           </Row>
-        ) : null}
+          <T muted size={14}>
+            {r.steps.length + " steps"}
+          </T>
+        </Row>
+        {cook?.nutrition ? <NutritionPanel nutrition={cook.nutrition} /> : null}
+        {meals.button}
         <View
           style={{
             backgroundColor: c.surface,
@@ -259,7 +150,7 @@ export default function Detail() {
           </Row>
           <Progress value={m.score} />
         </View>
-      </View>
+      </RecipeSheet>
       <Row style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <T bold size={22}>
           Ingredients
@@ -327,8 +218,8 @@ export default function Detail() {
                       : ""}
                   </T>
                 </View>
-                <T>
-                  {amount} {i.unit}
+                <T original>
+                  {formatAmount(amount) + " " + (i.unit === "piece" ? "" : i.unit)}
                 </T>
               </Row>
             </Pressable>
@@ -357,6 +248,7 @@ export default function Detail() {
       })}
       <Button
         secondary
+        icon={added ? Check : ShoppingBasket}
         disabled={!m.missing.length || added}
         label={
           added
@@ -371,69 +263,14 @@ export default function Detail() {
         }}
       />
       <T bold size={22}>
-        A peek at the steps
+        The steps
       </T>
-      {r.steps.map((s, n) => (
-        <Row key={s.title} style={{ gap: 14 }}>
-          <View
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 16,
-              backgroundColor: c.surface,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <T bold size={14} original>
-              {String(n + 1)}
-            </T>
-          </View>
-          <T original={original} style={{ flex: 1 }}>
-            {s.title}
-          </T>
-        </Row>
-      ))}
+      <StepsPeek steps={cook!.steps} original={original} />
+      {cook ? <AskChef recipe={cook} /> : null}
       <T size={12} muted>
         Always check ingredient labels and allergy cross-contact risks.
       </T>
+      {meals.sheet}
     </Screen>
-  );
-}
-
-function PhotoButton({
-  icon: Icon,
-  label,
-  onPress,
-  active = false,
-}: {
-  icon: LucideIcon;
-  label: string;
-  onPress: () => void;
-  active?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={6}
-      style={({ pressed }) => ({
-        width: 44,
-        height: 44,
-        borderRadius: 22,
-        backgroundColor: "rgba(0,0,0,0.42)",
-        alignItems: "center",
-        justifyContent: "center",
-        opacity: pressed ? 0.7 : 1,
-      })}
-    >
-      <Icon
-        size={21}
-        color="#FFFFFF"
-        fill={active ? "#FFFFFF" : "none"}
-        strokeWidth={2}
-      />
-    </Pressable>
   );
 }

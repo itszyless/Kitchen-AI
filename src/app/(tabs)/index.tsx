@@ -4,7 +4,11 @@ import { DiamondCount } from "@/components/Diamonds";
 import { AppIcon } from "@/components/app-icon";
 import { router } from "expo-router";
 import { View, ScrollView, Pressable } from "react-native";
-import { ChevronRight } from "lucide-react-native";
+import { ChevronRight, Sparkles } from "lucide-react-native";
+import { useMemo } from "react";
+import { recipeLibrary, libraryEligible } from "@/data/recipeLibrary";
+import { foodMatches } from "@/domain/foods";
+import { LibraryRailCard } from "@/components/recipe/LibraryCard";
 import { Screen, T, Row, Empty, SectionHeader } from "@/components/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import { recipes } from "@/data/catalog";
@@ -43,6 +47,22 @@ export default function Home() {
     .slice(1)
     .filter((r) => r.recipe.minutes <= Math.max(p.minutes, 20));
   const more = ranked.slice(1).filter((r) => !quick.includes(r));
+  const today = dayKey();
+  const community = useMemo(() => {
+    const names = pantry.map((i) => i.name);
+    // Pantry matches first, then a selection that changes every day.
+    const seed = [...today].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7);
+    return recipeLibrary
+      .filter((r) => libraryEligible(r, p))
+      .map((r, n) => ({
+        r,
+        have: names.length ? r.foods.filter((f) => names.some((x) => foodMatches(x, f))).length / Math.max(1, r.foods.length) : 0,
+        shuffle: ((n + 1) * 2654435761 + seed) % 1000,
+      }))
+      .sort((a, b) => b.have - a.have || a.shuffle - b.shuffle)
+      .slice(0, 12)
+      .map((x) => x.r);
+  }, [pantry, p, today]);
   return (
     <Screen style={{ gap: 22 }}>
       <Row style={{ justifyContent: "space-between" }}>
@@ -112,6 +132,41 @@ export default function Home() {
           <ChevronRight size={20} color={c.muted} />
         </Row>
       </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push("/create")}
+        style={({ pressed }) => ({
+          padding: 18,
+          borderRadius: 24,
+          backgroundColor: c.primary,
+          gap: 12,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
+        })}
+      >
+        <Row style={{ gap: 12 }}>
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              backgroundColor: "rgba(255,255,255,0.16)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Sparkles size={22} color={c.onPrimary} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T bold size={17} style={{ color: c.onPrimary }}>
+              Ask the AI chef
+            </T>
+            <T size={14} style={{ color: c.onPrimary, opacity: 0.75 }}>
+              A new recipe from your pantry, made for you
+            </T>
+          </View>
+          <ChevronRight size={20} color={c.onPrimary} />
+        </Row>
+      </Pressable>
       {quick.length ? (
         <>
           <SectionHeader
@@ -161,6 +216,25 @@ export default function Home() {
           color={eaten > goals.kcal ? c.danger : c.primary}
         />
       </Pressable>
+      {community.length ? (
+        <>
+          <SectionHeader
+            title={pantry.length ? "Community picks for you" : "From the community"}
+            action="See all"
+            onPress={() => router.push("/discover")}
+          />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ marginHorizontal: -20 }}
+            contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}
+          >
+            {community.map((r) => (
+              <LibraryRailCard key={r.id} recipe={r} />
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
       {more.length ? (
         <>
           <SectionHeader
