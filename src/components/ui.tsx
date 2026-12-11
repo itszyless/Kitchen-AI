@@ -24,7 +24,7 @@ import { useEffect } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Search, LucideIcon, Utensils } from "lucide-react-native";
 import { router } from "expo-router";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import { useTheme } from "@/theme/useTheme";
 import { useTranslate } from "@/i18n";
 import { tokens } from "@/theme/tokens";

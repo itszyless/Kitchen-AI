@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 import Animated, { FadeIn, FadeInDown, FadeOut } from "react-native-reanimated";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import { ChevronRight, Sparkles, Trash2 } from "lucide-react-native";
 import { Back, Button, Field, Row, Screen, T } from "@/components/ui";
 import { Skeleton } from "@/components/Skeleton";

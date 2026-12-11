@@ -126,7 +126,10 @@ export default function Capture() {
     setBusy(true);
     setError("");
     try {
-      const picture = await camera.current.takePictureAsync({ quality: 0.7 });
+      const picture = await camera.current.takePictureAsync({
+        quality: 0.7,
+        shutterSound: false,
+      });
       if (!picture) throw new Error("Could not take the photo. Try again.");
       await process(picture.uri);
     } catch (e) {

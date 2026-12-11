@@ -9,6 +9,9 @@ import { useMemo } from "react";
 import { recipeLibrary, libraryEligible } from "@/data/recipeLibrary";
 import { foodMatches } from "@/domain/foods";
 import { LibraryRailCard } from "@/components/recipe/LibraryCard";
+import { AIRecipeCard } from "@/components/recipe/AIRecipeCard";
+import { useAIRecipes } from "@/state/ai-recipes";
+import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { Screen, T, Row, Empty, SectionHeader } from "@/components/ui";
 import { RecipeCard } from "@/components/RecipeCard";
 import { recipes } from "@/data/catalog";
@@ -25,6 +28,9 @@ export default function Home() {
   const p = useCook((s) => s.preferences);
   const pantry = useCook((s) => s.pantry);
   const diary = useCook((s) => s.diary);
+  const aiRecipes = useAIRecipes((s) => s.recipes);
+  const reduce = useReducedMotion();
+  const enter = (n: number) => (reduce ? undefined : FadeInDown.delay(60 * n).springify().damping(20));
   const goals = macroGoals(useCook((s) => s.goals));
   const eaten = dayTotals(diary, dayKey()).kcal;
   const hour = new Date().getHours();
@@ -82,10 +88,12 @@ export default function Home() {
       </View>
       <SectionHeader title="Tonight’s pick" />
       {hero ? (
-        <RecipeCard
-          recipe={hero.recipe}
-          score={pantry.length ? hero.score : undefined}
-        />
+        <Animated.View entering={enter(1)}>
+          <RecipeCard
+            recipe={hero.recipe}
+            score={pantry.length ? hero.score : undefined}
+          />
+        </Animated.View>
       ) : (
         <Empty
           title="Let’s find another idea"
@@ -167,6 +175,21 @@ export default function Home() {
           <ChevronRight size={20} color={c.onPrimary} />
         </Row>
       </Pressable>
+      {aiRecipes.length ? (
+        <Animated.View entering={enter(3)} style={{ gap: 14 }}>
+          <SectionHeader title="Your AI recipes" action="New" onPress={() => router.push("/create")} />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ marginHorizontal: -20 }}
+            contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}
+          >
+            {aiRecipes.slice(0, 10).map((r, n) => (
+              <AIRecipeCard key={r.id} recipe={r} index={n} />
+            ))}
+          </ScrollView>
+        </Animated.View>
+      ) : null}
       {quick.length ? (
         <>
           <SectionHeader

@@ -53,6 +53,17 @@ export default function Settings() {
         />
       )}
       <NotificationSwitch />
+      <Row>
+        <T bold size={15} style={{ flex: 1 }}>
+          Vibration feedback
+        </T>
+        <Switch
+          accessibilityLabel="Vibration feedback"
+          value={p.hapticsEnabled !== false}
+          onValueChange={(hapticsEnabled) => update({ hapticsEnabled })}
+          trackColor={{ true: c.primary }}
+        />
+      </Row>
       <Button
         secondary
         label="Notification options"

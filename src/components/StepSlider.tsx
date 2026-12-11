@@ -8,7 +8,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import { useTheme } from "@/theme/useTheme";
 
 const THUMB = 34;

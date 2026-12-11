@@ -4,7 +4,7 @@ import { ShoppingSwipe } from "@/components/ShoppingSwipe";
 import { View } from "react-native";
 import { Pressable } from "react-native-gesture-handler";
 import { Check } from "lucide-react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import { Screen, Back, T, Row, Empty, Progress, Button } from "@/components/ui";
 import { useCook } from "@/state/store";
 import { ingredientById } from "@/data/catalog";

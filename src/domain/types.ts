@@ -63,6 +63,8 @@ export type Preferences = {
   /** Profile photo as a small data URI, stored only on this device. */
   avatar?: string;
   notificationsEnabled?: boolean;
+  /** Vibration feedback on taps and sliders. Off silences every haptic. */
+  hapticsEnabled?: boolean;
   cookingGoal?: string;
   cookingChallenge?: string;
   age?: number;

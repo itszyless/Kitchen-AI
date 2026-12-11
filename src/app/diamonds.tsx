@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 import Animated, { ZoomIn, useReducedMotion } from "react-native-reanimated";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import {
   Check,
   Gem,

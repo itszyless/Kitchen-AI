@@ -9,7 +9,7 @@ import Animated, {
   FadeInRight,
   useReducedMotion,
 } from "react-native-reanimated";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import {
   ArrowLeft,
   TrendingDown,

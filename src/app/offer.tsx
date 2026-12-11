@@ -14,7 +14,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Apple,

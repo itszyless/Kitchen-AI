@@ -8,7 +8,7 @@ import {
 } from "expo-router/ui";
 import { Pressable, View, StyleSheet } from "react-native";
 import { NotebookText, ScanLine } from "lucide-react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";

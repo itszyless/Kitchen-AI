@@ -12,7 +12,7 @@ import Svg, { Path } from "react-native-svg";
 import { activeEnergyToday, healthName } from "@/services/health";
 import { dayKey } from "@/domain/activity";
 import { router } from "expo-router";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import {
   Coffee,
   Sandwich,

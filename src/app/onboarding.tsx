@@ -52,7 +52,7 @@ import Animated, {
   FadeInLeft,
   useReducedMotion,
 } from "react-native-reanimated";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import { Screen, T, Button, Row, IconButton, Progress } from "@/components/ui";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";

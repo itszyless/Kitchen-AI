@@ -15,10 +15,16 @@ import { useCook } from "@/state/store";
 import { T } from "@/components/ui";
 import { Platform, View } from "react-native";
 import { AuthProvider, useAuth } from "@/services/supabase/AuthProvider";
+import { disableKitchenNotifications } from "@/services/timer-notifications";
 export { ErrorBoundary } from "expo-router";
 export default function Root() {
   const c = useTheme();
   const error = useCook((s) => s.storageError);
+  // Timer alerts belong to a cooking session that no longer exists after a
+  // restart, so clear any that are still queued instead of letting them ring.
+  useEffect(() => {
+    void disableKitchenNotifications().catch(() => {});
+  }, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

@@ -2,7 +2,7 @@ import { SkeletonImage } from "@/components/Skeleton";
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { Bookmark, Clock, Flame, Beef, LucideIcon } from "lucide-react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import { Recipe } from "@/domain/types";
 import { useTheme } from "@/theme/useTheme";
 import { useCook } from "@/state/store";
@@ -52,7 +52,9 @@ export function RecipeCard({
             {recipe.title}
           </T>
           <T muted size={12}>
-            {recipe.minutes} min · {recipe.tags[0]}
+            {[recipe.minutes + " min", recipe.calories > 0 ? recipe.calories + " kcal" : "", recipe.tags[0]]
+              .filter(Boolean)
+              .join(" · ")}
           </T>
           {score !== undefined ? (
             <T size={12} style={{ color: c.muted }}>

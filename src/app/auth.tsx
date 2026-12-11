@@ -86,19 +86,38 @@ export default function Auth() {
         data.url,
         redirectTo,
       );
-      if (result.type === "success") {
-        const callback = new URL(result.url);
-        const code = callback.searchParams.get("code");
-        if (!code)
+      if (result.type !== "success") {
+        // On Android the browser stays open when Supabase does not accept
+        // the app's return address, and closing it looks like a cancel.
+        if (Platform.OS === "android")
           throw new Error(
-            callback.searchParams.get("error_description") ||
-              "Sign-in was not completed.",
+            "Google sign-in was closed before it finished. Please try again.",
           );
+        return;
+      }
+      const callback = new URL(result.url);
+      const hash = new URLSearchParams(callback.hash.replace(/^#/, ""));
+      const read = (name: string) =>
+        callback.searchParams.get(name) ?? hash.get(name);
+      const code = read("code");
+      if (code) {
         const { error: exchangeError } =
           await supabase.auth.exchangeCodeForSession(code);
         if (exchangeError) throw exchangeError;
-        enter();
+      } else {
+        const access = read("access_token");
+        const refresh = read("refresh_token");
+        if (!access || !refresh)
+          throw new Error(
+            read("error_description") || "Sign-in was not completed.",
+          );
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: access,
+          refresh_token: refresh,
+        });
+        if (sessionError) throw sessionError;
       }
+      enter();
     });
   const submit = () =>
     run(async () => {

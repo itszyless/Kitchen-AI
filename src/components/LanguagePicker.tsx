@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { Check, ChevronDown } from "lucide-react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import { CookSheet } from "./CookSheet";
 import { CountryFlag } from "./CountryFlag";
 import { T } from "./ui";

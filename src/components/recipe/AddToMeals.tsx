@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "@/services/haptics";
 import { Check, Minus, Plus, PlusCircle } from "lucide-react-native";
 import { CookSheet } from "@/components/CookSheet";
 import { Button, Chip, IconButton, Row, T } from "@/components/ui";
