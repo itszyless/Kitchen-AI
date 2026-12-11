@@ -12,7 +12,15 @@ import da from "./da.json";
 import nb from "./nb.json";
 import fi from "./fi.json";
 import cs from "./cs.json";
+import hu from "./hu.json";
+import ro from "./ro.json";
+import el from "./el.json";
+import uk from "./uk.json";
+import ru from "./ru.json";
 import ja from "./ja.json";
+import ko from "./ko.json";
+import zh from "./zh.json";
+import id from "./id.json";
 import type { Language } from "./languages";
 
 export const dictionaries: Partial<Record<Language, Record<string, string>>> = {
@@ -29,5 +37,13 @@ export const dictionaries: Partial<Record<Language, Record<string, string>>> = {
   nb,
   fi,
   cs,
+  hu,
+  ro,
+  el,
+  uk,
+  ru,
   ja,
+  ko,
+  zh,
+  id,
 };
