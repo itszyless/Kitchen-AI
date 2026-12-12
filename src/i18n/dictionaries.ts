@@ -16,6 +16,7 @@ import sk from "./sk.json";
 import hu from "./hu.json";
 import ro from "./ro.json";
 import hr from "./hr.json";
+import sl from "./sl.json";
 import bg from "./bg.json";
 import el from "./el.json";
 import uk from "./uk.json";
@@ -47,6 +48,7 @@ export const dictionaries: Partial<Record<Language, Record<string, string>>> = {
   hu,
   ro,
   hr,
+  sl,
   bg,
   el,
   uk,
