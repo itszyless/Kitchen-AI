@@ -2,7 +2,8 @@ import { useState } from "react";
 import { router } from "expo-router";
 import { View, Pressable } from "react-native";
 import { ChevronRight, Gem, Target } from "lucide-react-native";
-import { Screen, T, Row, SectionHeader } from "@/components/ui";
+import { Screen, T, Row, SectionHeader, Card, IconTile } from "@/components/ui";
+import { useLanguage } from "@/i18n";
 import { Streak } from "@/components/streak";
 import { DiamondCount, DIAMOND } from "@/components/Diamonds";
 import { DiarySummary, MealList } from "@/components/diary";
@@ -28,71 +29,62 @@ export default function Diary() {
   const ready = chests.filter(
     (chest) => chestState(chest.id, claims, diary, cooked, now) === "claimable",
   );
+  const language = useLanguage((s) => s.language);
+  const dateLabel = new Date(day + "T12:00:00").toLocaleDateString(language, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
   return (
-    <Screen style={{ gap: 20 }}>
-      <Row style={{ justifyContent: "space-between" }}>
-        <T bold size={27}>
-          {day === today ? "Today" : "Diary"}
-        </T>
-        <Row style={{ gap: 6 }}>
+    <Screen
+      tab
+      title={day === today ? "Today" : "Diary"}
+      subtitle={dateLabel}
+      right={
+        <>
           <DiamondCount />
           <Streak />
-        </Row>
-      </Row>
+        </>
+      }
+    >
       <WeekStrip now={now} selected={day} onSelect={setSelected} />
       <DiarySummary day={day} />
       {ready.length ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push("/diamonds")}
-          style={({ pressed }) => ({
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 12,
-            padding: 14,
-            borderRadius: 20,
-            backgroundColor: DIAMOND + "1F",
-            opacity: pressed ? 0.8 : 1,
-          })}
-        >
-          <Gem size={24} color={DIAMOND} strokeWidth={2.2} />
-          <View style={{ flex: 1 }}>
-            <T bold size={15}>
-              {ready.length === 1
-                ? ready[0].title + " is ready"
-                : ready.length + " chests are ready"}
-            </T>
-            <T muted size={13}>
-              Claim your diamonds
-            </T>
-          </View>
-          <ChevronRight size={20} color={c.muted} />
-        </Pressable>
+        <Card onPress={() => router.push("/diamonds")} padding={14}>
+          <Row style={{ gap: 12 }}>
+            <IconTile icon={Gem} tint={DIAMOND} />
+            <View style={{ flex: 1 }}>
+              <T size={15} style={{ fontWeight: "700" }}>
+                {ready.length === 1
+                  ? ready[0].title + " is ready"
+                  : ready.length + " chests are ready"}
+              </T>
+              <T muted size={13}>
+                Claim your diamonds
+              </T>
+            </View>
+            <ChevronRight size={20} color={c.muted} />
+          </Row>
+        </Card>
       ) : null}
-      <SectionHeader
-        title="Nutrition"
-        action="Log food"
-        onPress={() => router.push({ pathname: "/log", params: { day } })}
-      />
-      <MealList day={day} />
-      <View
-        style={{
-          borderRadius: 22,
-          borderWidth: 1.5,
-          borderColor: c.border,
-          padding: 16,
-          gap: 12,
-        }}
-      >
+      <View style={{ gap: 12 }}>
+        <SectionHeader
+          title="Meals"
+          action="Log food"
+          onPress={() => router.push({ pathname: "/log", params: { day } })}
+        />
+        <MealList day={day} />
+      </View>
+      <Card padding={16}>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: editGoal }}
           onPress={() => setEditGoal((v) => !v)}
         >
           <Row style={{ gap: 12 }}>
-            <Target size={22} color={c.text} strokeWidth={2} />
+            <IconTile icon={Target} />
             <View style={{ flex: 1 }}>
-              <T bold size={16}>
+              <T size={16} style={{ fontWeight: "700" }}>
                 Daily goal
               </T>
               <T muted size={13} original>
@@ -100,13 +92,22 @@ export default function Diary() {
                 protein
               </T>
             </View>
-            <T bold size={14} style={{ color: c.primary }}>
-              {editGoal ? "Done" : "Edit"}
-            </T>
+            <View
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 8,
+                borderRadius: 999,
+                backgroundColor: c.fill,
+              }}
+            >
+              <T size={14} style={{ fontWeight: "700" }}>
+                {editGoal ? "Done" : "Edit"}
+              </T>
+            </View>
           </Row>
         </Pressable>
         {editGoal ? <GoalEditor /> : null}
-      </View>
+      </Card>
     </Screen>
   );
 }

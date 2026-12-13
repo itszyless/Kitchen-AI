@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { View, Pressable, AppState } from "react-native";
 import { Row, T } from "@/components/ui";
-import { metricTints } from "@/components/metrics";
 import { cookingWeek, dayKey } from "@/domain/activity";
 import { activeDays } from "@/domain/rewards";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
+const STREAK_TINT = "#FF6A2B";
 export function useToday() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -50,9 +50,9 @@ export function WeekStrip({
               alignItems: "center",
               gap: 6,
               flex: 1,
-              paddingVertical: 8,
+              paddingVertical: 2,
               borderRadius: 16,
-              backgroundColor: isSelected ? c.surface : "transparent",
+              backgroundColor: "transparent",
             }}
           >
             <T
@@ -71,8 +71,12 @@ export function WeekStrip({
                 borderRadius: 17,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: isSelected ? c.primary : "transparent",
-                borderWidth: isSelected ? 0 : 1.5,
+                backgroundColor: isSelected
+                  ? c.primary
+                  : day.done
+                    ? STREAK_TINT + "22"
+                    : "transparent",
+                borderWidth: isSelected || day.done ? 0 : 1.5,
                 borderColor: isToday ? c.text : c.border,
                 borderStyle: isToday ? "solid" : "dashed",
               }}
@@ -91,7 +95,7 @@ export function WeekStrip({
                 width: 5,
                 height: 5,
                 borderRadius: 3,
-                backgroundColor: day.done ? metricTints.time : "transparent",
+                backgroundColor: day.done ? STREAK_TINT : "transparent",
               }}
             />
           </Pressable>

@@ -4,7 +4,7 @@ import {
   matchesFilters,
   recipeCategories,
 } from "@/domain/recipe-categories";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import {
   recipeLibrary,
   libraryEligible,
@@ -25,7 +25,9 @@ import {
   Empty,
   IconButton,
   Button,
+  Card,
 } from "@/components/ui";
+import { useTheme } from "@/theme/useTheme";
 import { RecipeCard } from "@/components/RecipeCard";
 import { recipes, ingredientById } from "@/data/catalog";
 import { eligible, normalize, match } from "@/domain/matching";
@@ -59,10 +61,20 @@ const quickFilters = [
 ];
 
 export default function Discover() {
+  const c = useTheme();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(20);
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<string[]>([]);
+  const params = useLocalSearchParams<{ filter?: string }>();
+  const [filters, setFilters] = useState<string[]>(() =>
+    params.filter === "pantry" ? ["From my pantry"] : [],
+  );
+  // Home can open this tab with the pantry filter while it is already mounted.
+  const [lastParam, setLastParam] = useState(params.filter);
+  if (params.filter !== lastParam) {
+    setLastParam(params.filter);
+    if (params.filter === "pantry") setFilters(["From my pantry"]);
+  }
   const selectFilter = (filter: string) => {
     setVisibleCount(20);
     setFilters((current) =>
@@ -166,11 +178,14 @@ export default function Discover() {
       .sort((a, b) => ratio(b.id) - ratio(a.id));
   })();
   return (
-    <Screen>
-      <Row style={{ justifyContent: "space-between" }}>
-        <T size={34} bold>
-          Recipes
-        </T>
+    <Screen
+      tab
+      style={{ gap: 18 }}
+      title="Recipes"
+      subtitle={
+        fromPantry ? "Cook with what you have" : "What are you hungry for?"
+      }
+      right={
         <View>
           <IconButton
             icon={SlidersHorizontal}
@@ -203,7 +218,8 @@ export default function Discover() {
             </View>
           ) : null}
         </View>
-      </Row>
+      }
+    >
       <SearchBar
         accessibilityLabel="Search recipes"
         placeholder="Recipes, ingredients, cuisines…"
@@ -262,7 +278,7 @@ export default function Discover() {
           </T>
         )}
       </Row>
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: 10 }}>
         {shown.map(({ recipe: r, score }) => (
           <RecipeCard
             key={r.id}
@@ -271,49 +287,55 @@ export default function Discover() {
             compact
           />
         ))}
-      </View>
-      {library.slice(0, visibleCount).map((r) => (
-        <Pressable
-          key={r.id}
-          accessibilityRole="button"
-          accessibilityLabel={r.title}
-          onPress={() =>
-            router.push({ pathname: "/library/[id]", params: { id: r.id } })
-          }
-        >
-          <Row>
-            <SkeletonImage
-              source={libraryThumb(r.image)}
-              recyclingKey={r.id}
-              cachePolicy="memory-disk"
-              style={{ width: 96, height: 96, borderRadius: 20 }}
-              contentFit="cover"
-            />
-            <View style={{ flex: 1, gap: 6 }}>
-              <T bold size={17}>
-                {r.title}
-              </T>
-              <T muted size={13}>
-                {[
-                  r.cuisine,
-                  ...r.categories
-                    .filter((k) => k !== "Main course" && k !== "Miscellaneous")
-                    .slice(0, 2),
-                  r.minutes ? r.minutes + " min" : "",
-                  libraryKcal(r) ? libraryKcal(r) + " kcal" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </T>
-              {coverage.get(r.id) ? (
-                <T size={13} style={{ fontWeight: "600" }} original>
-                  {`${coverage.get(r.id)!.have} of ${coverage.get(r.id)!.total} ingredients in your pantry`}
+        {library.slice(0, visibleCount).map((r) => (
+          <Card
+            key={r.id}
+            label={r.title}
+            padding={10}
+            onPress={() =>
+              router.push({ pathname: "/library/[id]", params: { id: r.id } })
+            }
+          >
+            <Row style={{ gap: 14 }}>
+              <SkeletonImage
+                source={libraryThumb(r.image)}
+                recyclingKey={r.id}
+                cachePolicy="memory-disk"
+                style={{ width: 92, height: 92, borderRadius: 16 }}
+                contentFit="cover"
+              />
+              <View style={{ flex: 1, gap: 5 }}>
+                <T size={16} style={{ fontWeight: "700" }} numberOfLines={2}>
+                  {r.title}
                 </T>
-              ) : null}
-            </View>
-          </Row>
-        </Pressable>
-      ))}
+                <T muted size={13}>
+                  {[
+                    r.cuisine,
+                    ...r.categories
+                      .filter(
+                        (k) => k !== "Main course" && k !== "Miscellaneous",
+                      )
+                      .slice(0, 2),
+                    r.minutes ? r.minutes + " min" : "",
+                    libraryKcal(r) ? libraryKcal(r) + " kcal" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </T>
+                {coverage.get(r.id)?.have ? (
+                  <T
+                    size={12}
+                    style={{ fontWeight: "700", color: c.success }}
+                    original
+                  >
+                    {`${coverage.get(r.id)!.have} of ${coverage.get(r.id)!.total} in your pantry`}
+                  </T>
+                ) : null}
+              </View>
+            </Row>
+          </Card>
+        ))}
+      </View>
       {library.length ? (
         <T muted size={12}>
           {p.allergies.length || p.customAllergies?.length

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { AppState, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { tokens } from "@/theme/tokens";
 import { router, useLocalSearchParams } from "expo-router";
 import { useKeepAwake } from "expo-keep-awake";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -188,7 +189,15 @@ function Prep({
           Tick things off as you set them out. Cooking goes calmer when everything is in reach.
         </T>
       </View>
-      <View>
+      <View
+        style={{
+          backgroundColor: c.surface,
+          borderRadius: tokens.radius.lg,
+          paddingHorizontal: 16,
+          ...(c.dark ? { borderWidth: 1, borderColor: c.border } : null),
+          ...tokens.shadow.card,
+        }}
+      >
         {ingredients.map((i, n) => {
           const on = ready.has(n);
           return (
@@ -202,7 +211,7 @@ function Prep({
                 alignItems: "center",
                 gap: 14,
                 paddingVertical: 13,
-                borderBottomWidth: 1,
+                borderTopWidth: n ? StyleSheet.hairlineWidth : 0,
                 borderColor: c.border,
                 opacity: pressed ? 0.7 : 1,
               })}
@@ -244,7 +253,7 @@ function Prep({
         })}
       </View>
       <T muted size={13}>
-        {ready.size + " of " + ingredients.length}
+        {ready.size + " of " + ingredients.length + " ready"}
       </T>
     </Screen>
   );
@@ -605,7 +614,8 @@ function SmallAction({
         gap: 8,
         minHeight: 48,
         borderRadius: 24,
-        borderWidth: 1.5,
+        backgroundColor: c.surface,
+        borderWidth: 1,
         borderColor: c.border,
         transform: [{ scale: pressed ? 0.97 : 1 }],
       })}

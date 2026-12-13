@@ -8,7 +8,13 @@ import {
   Carrot,
   Milk,
   Package,
-  ChevronDown, Sparkles } from "lucide-react-native";
+  ChevronDown,
+  ChevronRight,
+  ShoppingCart,
+  Sparkles,
+} from "lucide-react-native";
+import { StyleSheet } from "react-native";
+import { tokens } from "@/theme/tokens";
 import {
   Screen,
   T,
@@ -18,6 +24,7 @@ import {
   Chip,
   IconButton,
   Empty,
+  Card,
 } from "@/components/ui";
 import { useCook } from "@/state/store";
 import { ingredientById } from "@/data/catalog";
@@ -48,17 +55,31 @@ export default function Pantry() {
     )
     .sort((a, b) => (a.expires || "9999").localeCompare(b.expires || "9999"));
   return (
-    <Screen style={{ gap: 18 }}>
-      <Row style={{ justifyContent: "space-between" }}>
-        <T bold size={34}>
-          Pantry
-        </T>
-        <IconButton
-          icon={Plus}
-          label="Add ingredients"
-          onPress={() => router.push("/add")}
-        />
-      </Row>
+    <Screen
+      tab
+      style={{ gap: 18 }}
+      title="Pantry"
+      subtitle={
+        pantry.length === 1
+          ? "1 ingredient at home"
+          : `${pantry.length} ingredients at home`
+      }
+      right={
+        <>
+          <IconButton
+            icon={ShoppingCart}
+            label="Shopping list"
+            onPress={() => router.push("/shopping")}
+          />
+          <IconButton
+            icon={Plus}
+            label="Add ingredients"
+            active
+            onPress={() => router.push("/add")}
+          />
+        </>
+      }
+    >
       <SearchBar
         accessibilityLabel="Search pantry"
         placeholder="Search your kitchen"
@@ -81,115 +102,164 @@ export default function Pantry() {
         ))}
       </ScrollView>
       {pantry.length ? (
-        <Button
-          icon={Sparkles}
-          label="Cook something with these"
+        <Card
           onPress={() => router.push("/create")}
-        />
-      ) : null}
-      <T muted size={14}>
-        {result.length === 1 ? "1 ingredient" : `${result.length} ingredients`}{" "}
-        · Soonest expiry first
-      </T>
-      <View style={{ gap: 10 }}>
-        {result.map((item) => {
-          const cat = ingredientById[item.ingredientId]?.category;
-          const Icon =
-            cat === "Produce" ? Carrot : cat === "Fridge" ? Milk : Package;
-          return (
+          label="Cook something with these"
+          style={{ backgroundColor: c.ink }}
+        >
+          <Row style={{ gap: 14 }}>
             <View
-              key={item.id}
               style={{
-                borderRadius: 20,
-                backgroundColor: c.surface,
-                paddingHorizontal: 14,
+                width: 46,
+                height: 46,
+                borderRadius: 23,
+                backgroundColor: "rgba(255,255,255,0.14)",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={"Edit " + item.name}
-                accessibilityState={{ expanded: expanded === item.id }}
-                onPress={() =>
-                  setExpanded(expanded === item.id ? null : item.id)
-                }
-                style={{ paddingVertical: 14 }}
+              <Sparkles size={22} color="#FFFFFF" strokeWidth={2} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T size={17} style={{ fontWeight: "700", color: "#FFFFFF" }}>
+                Cook something with these
+              </T>
+              <T size={13} style={{ color: "rgba(255,255,255,0.7)" }}>
+                The AI chef builds a recipe from your pantry
+              </T>
+            </View>
+            <ChevronRight size={20} color="rgba(255,255,255,0.7)" />
+          </Row>
+        </Card>
+      ) : null}
+      {result.length ? (
+        <View
+          style={{
+            backgroundColor: c.surface,
+            borderRadius: tokens.radius.lg,
+            paddingHorizontal: 14,
+            ...(c.dark ? { borderWidth: 1, borderColor: c.border } : null),
+            ...tokens.shadow.card,
+          }}
+        >
+          {result.map((item, index) => {
+            const cat = ingredientById[item.ingredientId]?.category;
+            const Icon =
+              cat === "Produce" ? Carrot : cat === "Fridge" ? Milk : Package;
+            return (
+              <View
+                key={item.id}
+                style={{
+                  borderTopWidth: index ? StyleSheet.hairlineWidth : 0,
+                  borderColor: c.border,
+                }}
               >
-                <Row>
-                  <View
-                    style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 22,
-                      backgroundColor: c.bg,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Icon color={c.text} size={22} strokeWidth={1.8} />
-                  </View>
-                  <View style={{ flex: 1, gap: 4 }}>
-                    <T bold size={16}>
-                      {item.name}
-                    </T>
-                    <T muted size={13}>
-                      {item.expires
-                        ? "Use by " + item.expires
-                        : cat || "Added by you"}
-                    </T>
-                  </View>
-                  <T bold size={15}>
-                    {item.quantity} {item.unit}
-                  </T>
-                  <ChevronDown size={16} color={c.muted} />
-                </Row>
-              </Pressable>
-              {expanded === item.id ? (
-                <Row
-                  style={{ paddingBottom: 14, justifyContent: "space-between" }}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={"Edit " + item.name}
+                  accessibilityState={{ expanded: expanded === item.id }}
+                  onPress={() =>
+                    setExpanded(expanded === item.id ? null : item.id)
+                  }
+                  style={{ paddingVertical: 12 }}
                 >
                   <Row>
-                    <IconButton
-                      icon={Minus}
-                      label={"Decrease " + item.name}
-                      onPress={() => {
-                        const next =
-                          item.quantity - (item.unit === "piece" ? 1 : 25);
-                        if (next <= 0) {
-                          remove(item.id);
-                          setRemoved(item);
-                          setExpanded(null);
-                        } else update(item.id, { quantity: next });
+                    <View
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 22,
+                        backgroundColor: c.fill,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Icon color={c.text} size={22} strokeWidth={1.8} />
+                    </View>
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <T size={16} style={{ fontWeight: "600" }}>
+                        {item.name}
+                      </T>
+                      <T muted size={13}>
+                        {item.expires
+                          ? "Use by " + item.expires
+                          : cat || "Added by you"}
+                      </T>
+                    </View>
+                    <View
+                      style={{
+                        backgroundColor: c.fill,
+                        borderRadius: 999,
+                        paddingHorizontal: 10,
+                        paddingVertical: 5,
+                      }}
+                    >
+                      <T size={13} style={{ fontWeight: "700" }} original>
+                        {`${item.quantity} ${item.unit}`}
+                      </T>
+                    </View>
+                    <ChevronDown
+                      size={16}
+                      color={c.muted}
+                      style={{
+                        transform: [
+                          { rotate: expanded === item.id ? "180deg" : "0deg" },
+                        ],
                       }}
                     />
-                    <T size={14} muted>
-                      Adjust amount
-                    </T>
+                  </Row>
+                </Pressable>
+                {expanded === item.id ? (
+                  <Row
+                    style={{
+                      paddingBottom: 14,
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <Row>
+                      <IconButton
+                        icon={Minus}
+                        label={"Decrease " + item.name}
+                        onPress={() => {
+                          const next =
+                            item.quantity - (item.unit === "piece" ? 1 : 25);
+                          if (next <= 0) {
+                            remove(item.id);
+                            setRemoved(item);
+                            setExpanded(null);
+                          } else update(item.id, { quantity: next });
+                        }}
+                      />
+                      <T size={14} muted>
+                        Adjust amount
+                      </T>
+                      <IconButton
+                        icon={Plus}
+                        label={"Increase " + item.name}
+                        onPress={() =>
+                          update(item.id, {
+                            quantity:
+                              item.quantity + (item.unit === "piece" ? 1 : 25),
+                          })
+                        }
+                      />
+                    </Row>
                     <IconButton
-                      icon={Plus}
-                      label={"Increase " + item.name}
-                      onPress={() =>
-                        update(item.id, {
-                          quantity:
-                            item.quantity + (item.unit === "piece" ? 1 : 25),
-                        })
-                      }
+                      icon={Trash2}
+                      label={"Remove " + item.name}
+                      onPress={() => {
+                        remove(item.id);
+                        setRemoved(item);
+                        setExpanded(null);
+                      }}
                     />
                   </Row>
-                  <IconButton
-                    icon={Trash2}
-                    label={"Remove " + item.name}
-                    onPress={() => {
-                      remove(item.id);
-                      setRemoved(item);
-                      setExpanded(null);
-                    }}
-                  />
-                </Row>
-              ) : null}
-            </View>
-          );
-        })}
-      </View>
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
       {removed ? (
         <Row
           style={{

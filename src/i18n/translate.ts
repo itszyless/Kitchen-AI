@@ -48,7 +48,9 @@ function lookup(key: string, language: Language): string | undefined {
     let out = t.value;
     t.slots.forEach((slot, i) => {
       const part = match[i + 1];
-      out = out.replace(`{${slot}}`, dictionary[part] ?? part);
+      // "Fits your dinner" puts a lowercase meal into the slot; try its capitalized key too.
+      const capital = part.charAt(0).toUpperCase() + part.slice(1);
+      out = out.replace(`{${slot}}`, dictionary[part] ?? dictionary[capital] ?? part);
     });
     return out;
   }

@@ -1,3 +1,4 @@
+import { tokens } from "@/theme/tokens";
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
 import Animated, {
   Easing,
@@ -90,10 +91,10 @@ export function StatCard({
       style={{
         flex: 1,
         minWidth: 0,
-        backgroundColor: c.bg,
         borderRadius: 20,
-        borderWidth: 1.5,
-        borderColor: c.border,
+        backgroundColor: c.surface,
+        ...(c.dark ? { borderWidth: 1, borderColor: c.border } : null),
+        ...tokens.shadow.card,
         padding: 14,
         gap: 10,
       }}

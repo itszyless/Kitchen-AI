@@ -40,7 +40,7 @@ function Tab({
         alignItems: "center",
         justifyContent: "center",
         gap: 3,
-        minHeight: 54,
+        minHeight: 52,
         opacity: pressed ? 0.6 : 1,
       })}
     >
@@ -92,13 +92,12 @@ function TabsShell({
           style={{
             flexDirection: "row",
             alignItems: "center",
-            backgroundColor: c.bg,
+            backgroundColor: c.surface,
             borderTopWidth: StyleSheet.hairlineWidth,
             borderColor: c.border,
             paddingBottom: Math.max(bottom, 8),
             paddingTop: 6,
-            paddingHorizontal: 12,
-            gap: 4,
+            paddingHorizontal: 8,
           }}
         >
           <TabTrigger name="home" href="/" asChild>
@@ -107,40 +106,41 @@ function TabsShell({
           <TabTrigger name="discover" href="/discover" asChild>
             <Tab name="recipes" label="Recipes" />
           </TabTrigger>
+          <View style={{ flex: 1, alignItems: "center" }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Scan food"
+              onPress={() => {
+                void Haptics.impactAsync(
+                  Haptics.ImpactFeedbackStyle.Light,
+                ).catch(() => {});
+                router.push("/capture");
+              }}
+              style={({ pressed }) => ({
+                width: 60,
+                height: 60,
+                borderRadius: 30,
+                backgroundColor: c.primary,
+                alignItems: "center",
+                justifyContent: "center",
+                marginTop: -22,
+                borderWidth: 4,
+                borderColor: c.surface,
+                transform: [{ scale: pressed ? 0.93 : 1 }],
+                boxShadow: "0px 8px 20px rgba(0,0,0,0.20)",
+              })}
+            >
+              <ScanLine size={25} color={c.onPrimary} strokeWidth={2.3} />
+            </Pressable>
+          </View>
           <TabTrigger name="diary" href="/diary" asChild>
             <Tab name="diary" label="Diary" />
           </TabTrigger>
           <TabTrigger name="pantry" href="/pantry" asChild>
             <Tab name="pantry" label="Pantry" />
           </TabTrigger>
-          <TabTrigger name="profile" href="/profile" asChild>
-            <Tab name="profile" label="Profile" />
-          </TabTrigger>
+          <TabTrigger name="profile" href="/profile" style={{ display: "none" }} />
           <TabTrigger name="scan" href="/scan" style={{ display: "none" }} />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Scan food"
-            onPress={() => {
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
-                () => {},
-              );
-              router.push("/capture");
-            }}
-            style={({ pressed }) => ({
-              width: 58,
-              height: 58,
-              borderRadius: 29,
-              marginLeft: 6,
-              backgroundColor: c.primary,
-              alignItems: "center",
-              justifyContent: "center",
-              marginTop: -14,
-              transform: [{ scale: pressed ? 0.94 : 1 }],
-              boxShadow: "0px 6px 16px rgba(0,0,0,0.18)",
-            })}
-          >
-            <ScanLine size={26} color={c.onPrimary} strokeWidth={2.2} />
-          </Pressable>
         </View>
       </TabList>
     </Tabs>

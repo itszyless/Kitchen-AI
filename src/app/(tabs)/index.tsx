@@ -1,10 +1,8 @@
-import { Brand } from "@/components/Brand";
 import { Streak } from "@/components/streak";
 import { DiamondCount } from "@/components/Diamonds";
 import { AppIcon } from "@/components/app-icon";
 import { router } from "expo-router";
 import { View, ScrollView, Pressable } from "react-native";
-import { ChevronRight, Sparkles } from "lucide-react-native";
 import { useMemo } from "react";
 import { recipeLibrary, libraryEligible } from "@/data/recipeLibrary";
 import { foodMatches } from "@/domain/foods";
@@ -20,18 +18,24 @@ import { dayKey } from "@/domain/activity";
 import { dayTotals, macroGoals } from "@/domain/diary";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
-import { Bar } from "@/components/diary";
+import { Image } from "expo-image";
+import { useAuth } from "@/services/supabase/AuthProvider";
+import { useTranslate, useLanguage } from "@/i18n";
+import { mealForTime, mealGoal, meals } from "@/domain/diary";
+import { TodayCard, NextMeal, StreakCard, DailyGoals, CookTiles } from "@/components/home";
 
 /** Home starts with cooking. Tracking lives in the Diary tab; a slim card links there. */
 export default function Home() {
-  const c = useTheme();
   const p = useCook((s) => s.preferences);
   const pantry = useCook((s) => s.pantry);
   const diary = useCook((s) => s.diary);
   const aiRecipes = useAIRecipes((s) => s.recipes);
   const reduce = useReducedMotion();
   const enter = (n: number) => (reduce ? undefined : FadeInDown.delay(60 * n).springify().damping(20));
-  const goals = macroGoals(useCook((s) => s.goals));
+  const goalsRaw = useCook((s) => s.goals);
+  const goals = macroGoals(goalsRaw);
+  const t = useTranslate();
+  const language = useLanguage((s) => s.language);
   const eaten = dayTotals(diary, dayKey()).kcal;
   const hour = new Date().getHours();
   const greeting =
@@ -69,215 +73,157 @@ export default function Home() {
       .slice(0, 12)
       .map((x) => x.r);
   }, [pantry, p, today]);
+  // The meal that comes next: the current one, or the next one not logged yet.
+  const now = mealForTime();
+  const order = meals.slice(meals.indexOf(now));
+  const meal =
+    order.find((m) => !diary.some((e) => e.day === today && e.meal === m)) ?? now;
+  const target = mealGoal(goalsRaw.kcal, meal);
+  const left = Math.max(0, goals.kcal - eaten);
+  const budget = Math.max(250, Math.min(target * 1.15, left || target));
+  const fits = ranked
+    .filter((r) => r.recipe.calories > 0 && r.recipe.calories <= budget)
+    .slice(0, 10);
+  const date = new Date().toLocaleDateString(language || undefined, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  const rail = (children: React.ReactNode) => (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={{ marginHorizontal: -20 }}
+      contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}
+    >
+      {children}
+    </ScrollView>
+  );
   return (
-    <Screen style={{ gap: 22 }}>
-      <Row style={{ justifyContent: "space-between" }}>
-        <Brand width={132} />
-        <Row style={{ gap: 6 }}>
+    <Screen tab>
+      <View style={{ gap: 14 }}>
+        <Row style={{ gap: 8 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Profile"
+            onPress={() => router.push("/profile")}
+            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1, marginRight: "auto" })}
+          >
+            <HeaderAvatar />
+          </Pressable>
           <DiamondCount />
           <Streak />
         </Row>
-      </Row>
-      <View style={{ gap: 2 }}>
-        <T muted size={15}>
-          {greeting}
-        </T>
-        <T bold size={28} style={{ letterSpacing: -0.6 }}>
-          What are we cooking?
-        </T>
+        <View>
+          <T muted size={14} style={{ fontWeight: "600" }} original>
+            {date}
+          </T>
+          <T size={32} style={{ fontWeight: "800", letterSpacing: -1 }}>
+            {greeting}
+          </T>
+        </View>
       </View>
+      <Animated.View entering={enter(0)}>
+        <TodayCard />
+      </Animated.View>
+      <Animated.View entering={enter(1)}>
+        <NextMeal meal={meal} />
+      </Animated.View>
+      {fits.length ? (
+        <Animated.View entering={enter(2)} style={{ gap: 14 }}>
+          <SectionHeader
+            title={`Fits your ${meal.toLowerCase()}`}
+            action="See all"
+            onPress={() => router.push("/discover")}
+          />
+          <T muted size={14} style={{ marginTop: -6 }} original>
+            {t(`Under ${Math.round(budget / 10) * 10} kcal`) + " · " + t("matched to your pantry")}
+          </T>
+          {rail(
+            fits.map((r) => (
+              <RecipeCard key={r.recipe.id} recipe={r.recipe} variant="rail" />
+            )),
+          )}
+        </Animated.View>
+      ) : null}
+      <Animated.View entering={enter(3)}>
+        <StreakCard />
+      </Animated.View>
+      <Animated.View entering={enter(4)}>
+        <DailyGoals />
+      </Animated.View>
       <SectionHeader title="Tonight’s pick" />
       {hero ? (
-        <Animated.View entering={enter(1)}>
-          <RecipeCard
-            recipe={hero.recipe}
-            score={pantry.length ? hero.score : undefined}
-          />
-        </Animated.View>
+        <RecipeCard
+          recipe={hero.recipe}
+          score={pantry.length ? hero.score : undefined}
+        />
       ) : (
         <Empty
           title="Let’s find another idea"
           body="No recipes fit your preferences. Allergy exclusions stay in place."
         />
       )}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() =>
-          pantry.length
-            ? router.push("/pantry")
-            : router.push({ pathname: "/capture", params: { mode: "fridge" } })
-        }
-        style={({ pressed }) => ({
-          padding: 16,
-          borderRadius: 22,
-          backgroundColor: c.surface,
-          opacity: pressed ? 0.8 : 1,
-        })}
-      >
-        <Row style={{ gap: 14 }}>
-          <View
-            style={{
-              width: 48,
-              height: 48,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: c.bg,
-              borderRadius: 24,
-            }}
-          >
-            <AppIcon name="pantry" size={24} color={c.primary} />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T bold size={17}>
-              Cook with what you have
-            </T>
-            <T muted size={14}>
-              {pantry.length
-                ? pantry.length + " ingredients ready for a good meal"
-                : "Scan your fridge and get ideas"}
-            </T>
-          </View>
-          <ChevronRight size={20} color={c.muted} />
-        </Row>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push("/create")}
-        style={({ pressed }) => ({
-          padding: 18,
-          borderRadius: 24,
-          backgroundColor: c.primary,
-          gap: 12,
-          transform: [{ scale: pressed ? 0.98 : 1 }],
-        })}
-      >
-        <Row style={{ gap: 12 }}>
-          <View
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              backgroundColor: "rgba(255,255,255,0.16)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Sparkles size={22} color={c.onPrimary} />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T bold size={17} style={{ color: c.onPrimary }}>
-              Ask the AI chef
-            </T>
-            <T size={14} style={{ color: c.onPrimary, opacity: 0.75 }}>
-              A new recipe from your pantry, made for you
-            </T>
-          </View>
-          <ChevronRight size={20} color={c.onPrimary} />
-        </Row>
-      </Pressable>
+      <CookTiles />
       {aiRecipes.length ? (
-        <Animated.View entering={enter(3)} style={{ gap: 14 }}>
+        <View style={{ gap: 14 }}>
           <SectionHeader title="Your AI recipes" action="New" onPress={() => router.push("/create")} />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ marginHorizontal: -20 }}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}
-          >
-            {aiRecipes.slice(0, 10).map((r, n) => (
-              <AIRecipeCard key={r.id} recipe={r} index={n} />
-            ))}
-          </ScrollView>
-        </Animated.View>
+          {rail(aiRecipes.slice(0, 10).map((r, n) => <AIRecipeCard key={r.id} recipe={r} index={n} />))}
+        </View>
       ) : null}
       {quick.length ? (
-        <>
-          <SectionHeader
-            title="Quick tonight"
-            action="See all"
-            onPress={() => router.push("/discover")}
-          />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ marginHorizontal: -20 }}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}
-          >
-            {quick.map((r) => (
-              <RecipeCard key={r.recipe.id} recipe={r.recipe} variant="rail" />
-            ))}
-          </ScrollView>
-        </>
+        <View style={{ gap: 14 }}>
+          <SectionHeader title="Quick tonight" action="See all" onPress={() => router.push("/discover")} />
+          {rail(quick.map((r) => <RecipeCard key={r.recipe.id} recipe={r.recipe} variant="rail" />))}
+        </View>
       ) : null}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Diary: ${Math.round(eaten)} of ${goals.kcal} kcal today`}
-        onPress={() => router.push("/diary")}
-        style={({ pressed }) => ({
-          padding: 16,
-          borderRadius: 22,
-          borderWidth: 1.5,
-          borderColor: c.border,
-          gap: 10,
-          opacity: pressed ? 0.8 : 1,
-        })}
-      >
-        <Row style={{ justifyContent: "space-between" }}>
-          <T bold size={17}>
-            Today’s food
-          </T>
-          <Row style={{ gap: 4 }}>
-            <T muted size={14} original>
-              {Math.round(eaten).toLocaleString("en-US")} /{" "}
-              {goals.kcal.toLocaleString("en-US")} kcal
-            </T>
-            <ChevronRight size={18} color={c.muted} />
-          </Row>
-        </Row>
-        <Bar
-          value={eaten / Math.max(1, goals.kcal)}
-          color={eaten > goals.kcal ? c.danger : c.primary}
-        />
-      </Pressable>
       {community.length ? (
-        <>
+        <View style={{ gap: 14 }}>
           <SectionHeader
             title={pantry.length ? "Community picks for you" : "From the community"}
             action="See all"
             onPress={() => router.push("/discover")}
           />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ marginHorizontal: -20 }}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}
-          >
-            {community.map((r) => (
-              <LibraryRailCard key={r.id} recipe={r} />
-            ))}
-          </ScrollView>
-        </>
+          {rail(community.map((r) => <LibraryRailCard key={r.id} recipe={r} />))}
+        </View>
       ) : null}
       {more.length ? (
-        <>
-          <SectionHeader
-            title="More for you"
-            action="See all"
-            onPress={() => router.push("/discover")}
-          />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ marginHorizontal: -20 }}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 14 }}
-          >
-            {more.slice(0, 12).map((r) => (
-              <RecipeCard key={r.recipe.id} recipe={r.recipe} variant="rail" />
-            ))}
-          </ScrollView>
-        </>
+        <View style={{ gap: 14 }}>
+          <SectionHeader title="More for you" action="See all" onPress={() => router.push("/discover")} />
+          {rail(more.slice(0, 12).map((r) => <RecipeCard key={r.recipe.id} recipe={r.recipe} variant="rail" />))}
+        </View>
       ) : null}
     </Screen>
+  );
+}
+
+/** Small profile photo for the Home header; a person icon without one. */
+function HeaderAvatar() {
+  const c = useTheme();
+  const local = useCook((s) => s.preferences.avatar);
+  const { session } = useAuth();
+  const remote = session?.user.user_metadata?.avatar_url;
+  const uri = local || (typeof remote === "string" && remote.startsWith("https://") ? remote : undefined);
+  return (
+    <View
+      style={{
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        overflow: "hidden",
+        backgroundColor: c.surface,
+        borderWidth: 1,
+        borderColor: c.border,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      {uri ? (
+        <Image source={uri} style={{ width: 44, height: 44 }} contentFit="cover" />
+      ) : (
+        <AppIcon name="profile" size={22} color={c.text} />
+      )}
+    </View>
   );
 }
 

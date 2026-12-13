@@ -56,6 +56,7 @@ export function Streak() {
             gap: 4,
             borderWidth: 1,
             borderColor: c.border,
+            backgroundColor: c.surface,
             paddingHorizontal: 11,
             paddingVertical: 4,
             borderRadius: 24,
@@ -97,7 +98,7 @@ export function Streak() {
               maxWidth: 410,
               alignSelf: "center",
               borderRadius: 28,
-              backgroundColor: c.bg,
+              backgroundColor: c.surface,
             }}
             contentContainerStyle={{ padding: 24, gap: 22 }}
           >

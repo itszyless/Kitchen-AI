@@ -1,3 +1,4 @@
+import { tokens } from "@/theme/tokens";
 import { View } from "react-native";
 import { Flame } from "lucide-react-native";
 import { Bar, macroColors } from "@/components/diary";
@@ -48,8 +49,9 @@ export function NutritionPanel({
     <View
       style={{
         borderRadius: 24,
-        borderWidth: 1.5,
-        borderColor: c.border,
+        backgroundColor: c.surface,
+        ...(c.dark ? { borderWidth: 1, borderColor: c.border } : null),
+        ...tokens.shadow.card,
         padding: 18,
         gap: 16,
       }}

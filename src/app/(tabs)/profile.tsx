@@ -4,10 +4,29 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useCallback, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import { View, Pressable, ScrollView } from "react-native";
-import { ShoppingBasket, ChevronRight } from "lucide-react-native";
-import { Screen, T, Row, Button, SectionHeader } from "@/components/ui";
+import {
+  ShoppingBasket,
+  Settings,
+  Gem,
+  Target,
+  ChefHat,
+} from "lucide-react-native";
+import {
+  Screen,
+  T,
+  Row,
+  Button,
+  SectionHeader,
+  Card,
+  List,
+  ListRow,
+  IconButton,
+} from "@/components/ui";
+import { DIAMOND } from "@/components/Diamonds";
+import { STREAK } from "@/components/home";
+import { activeDays } from "@/domain/rewards";
+import { cookingStreak } from "@/domain/activity";
 import { AppIcon } from "@/components/app-icon";
-import { GlassSurface } from "@/components/glass-surface";
 import { PlusCard } from "@/components/plus-card";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
@@ -26,6 +45,14 @@ export default function Profile() {
   const p = useCook((s) => s.preferences);
   const completed = useCook((s) => s.completed);
   const c = useTheme();
+  const diamonds = useCook((s) => s.diamonds);
+  const cooked = useCook((s) => s.cookedDays);
+  const diary = useCook((s) => s.diary);
+  const shieldDays = useCook((s) => s.shieldDays);
+  const streak = cookingStreak(
+    activeDays(cooked, diary, shieldDays),
+    new Date(),
+  );
   const [own, setOwn] = useState<OwnRecipe[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -68,36 +95,37 @@ export default function Profile() {
   const community = recipeLibrary
     .filter((r) => libraryEligible(r, p))
     .slice(0, 6);
+  const name = session?.user.user_metadata?.username || "Home cook";
+  const stats = [
+    {
+      value: completed,
+      label: completed === 1 ? "Meal cooked" : "Meals cooked",
+    },
+    { value: streak.count, label: "Day streak", tint: STREAK },
+    { value: diamonds, label: "Diamonds", tint: DIAMOND },
+  ];
   return (
-    <Screen style={{ gap: 24 }}>
-      <Row style={{ justifyContent: "space-between" }}>
-        <T bold size={27}>
-          Profile
-        </T>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Settings"
+    <Screen
+      tab
+      title="Profile"
+      right={
+        <IconButton
+          icon={Settings}
+          label="Settings"
           onPress={() => router.push("/settings")}
-        >
-          <GlassSurface
-            style={{
-              width: 46,
-              height: 46,
-              borderRadius: 23,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <AppIcon name="settings" size={22} />
-          </GlassSurface>
-        </Pressable>
-      </Row>
-      <Row style={{ gap: 17 }}>
+        />
+      }
+    >
+      <Card padding={20} style={{ alignItems: "center", gap: 14 }}>
         <ProfileAvatar />
-        <View style={{ flex: 1, gap: 10 }}>
-          <Row style={{ gap: 6, flexWrap: "wrap" }}>
-            <T bold size={22}>
-              {session?.user.user_metadata?.username || "Home cook"}
+        <View style={{ alignItems: "center", gap: 4 }}>
+          <Row style={{ gap: 6 }}>
+            <T
+              size={22}
+              style={{ fontWeight: "800" }}
+              original={Boolean(session?.user.user_metadata?.username)}
+            >
+              {name}
             </T>
             {session?.user.email_confirmed_at ? (
               <View accessible accessibilityLabel="Email verified">
@@ -110,134 +138,148 @@ export default function Profile() {
               </View>
             ) : null}
           </Row>
-          {session ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push("/edit-profile")}
-              style={{
-                alignSelf: "flex-start",
-                backgroundColor: c.primary,
-                borderRadius: 30,
-                paddingHorizontal: 16,
-                minHeight: 44,
-                justifyContent: "center",
-              }}
-            >
-              <Row style={{ gap: 7 }}>
-                <AppIcon name="edit" size={16} color={c.onPrimary} />
-                <T size={13} bold style={{ color: c.onPrimary }}>
-                  Edit profile
-                </T>
-              </Row>
-            </Pressable>
-          ) : (
+          {p.showCountry === true ? (
+            <Row style={{ gap: 6 }}>
+              <CountryFlag code={p.country} width={18} />
+              <T muted size={13}>
+                {countryName(p.country)}
+              </T>
+            </Row>
+          ) : !session ? (
             <T muted size={13}>
               Your kitchen, on this device.
             </T>
-          )}
+          ) : null}
         </View>
-      </Row>
-      {p.showCountry === true ? (
-        <View
-          style={{
-            padding: 16,
-            borderRadius: 17,
-            borderWidth: 1,
-            borderColor: c.border,
-          }}
-        >
-          <Row style={{ gap: 10 }}>
-            <CountryFlag code={p.country} width={24} />
-            <T size={14}>{countryName(p.country)}</T>
-          </Row>
-        </View>
-      ) : null}
-      <T muted size={13}>
-        {completed} {completed === 1 ? "meal cooked" : "meals cooked"}
-      </T>
-      {!session ? (
-        <Row>
-          <View style={{ flex: 1 }}>
+        <Row style={{ alignSelf: "stretch", gap: 8 }}>
+          {stats.map((st) => (
+            <View
+              key={st.label}
+              style={{
+                flex: 1,
+                alignItems: "center",
+                paddingVertical: 12,
+                borderRadius: 16,
+                backgroundColor: c.fill,
+                gap: 2,
+              }}
+            >
+              <T
+                size={20}
+                style={{ fontWeight: "800", color: st.tint ?? c.text }}
+                original
+              >
+                {String(st.value)}
+              </T>
+              <T muted size={12} numberOfLines={1}>
+                {st.label}
+              </T>
+            </View>
+          ))}
+        </Row>
+        {session ? (
+          <View style={{ alignSelf: "stretch" }}>
+            <Button
+              secondary
+              label="Edit profile"
+              onPress={() => router.push("/edit-profile")}
+            />
+          </View>
+        ) : (
+          <View style={{ alignSelf: "stretch", gap: 8 }}>
             <Button
               label="Create account"
               onPress={() =>
-                router.push({ pathname: "/auth", params: { mode: "register" } })
+                router.push({
+                  pathname: "/auth",
+                  params: { mode: "register" },
+                })
               }
             />
-          </View>
-          <View style={{ flex: 1 }}>
             <Button
               secondary
               label="Sign in"
               onPress={() => router.push("/auth")}
             />
           </View>
-        </Row>
-      ) : null}
-      <View style={{ gap: 12 }}>
-        <SectionHeader title="Your recipes" />
-        <T muted size={13}>
-          {!session
-            ? "Sign in to see recipes connected to your account."
-            : loading
-              ? "Loading your recipes…"
-              : error ||
-                (own.length
-                  ? "Your drafts and published recipes."
-                  : "No recipes created yet.")}
-        </T>
-        {session && loading ? <SkeletonList rows={2} thumb={0} /> : null}
-        {own.map((r) => (
-          <View
-            key={r.id}
-            style={{
-              padding: 16,
-              borderRadius: 16,
-              backgroundColor: c.surface,
-            }}
-          >
-            <T bold size={15}>
-              {r.title}
-            </T>
-            <T muted size={12}>
-              {r.minutes} min · {r.status}
-            </T>
-          </View>
-        ))}
-      </View>
+        )}
+      </Card>
+      <List>
+        <ListRow
+          icon={ShoppingBasket}
+          title="Shopping list"
+          onPress={() => router.push("/shopping")}
+        />
+        <ListRow
+          icon={Gem}
+          tint={DIAMOND}
+          title="Diamonds and chests"
+          onPress={() => router.push("/diamonds")}
+        />
+        <ListRow
+          icon={Target}
+          title="Goals and diary"
+          onPress={() => router.push("/diary")}
+        />
+        <ListRow
+          icon={Settings}
+          title="Settings"
+          onPress={() => router.push("/settings")}
+        />
+      </List>
       {p.showDiet === true || p.showAllergies === true ? (
-        <View
-          style={{
-            gap: 12,
-            borderRadius: 20,
-            backgroundColor: c.surface,
-            padding: 18,
-          }}
-        >
+        <Card>
           {p.showDiet === true ? (
-            <>
-              <T bold size={15}>
+            <View style={{ gap: 2 }}>
+              <T size={15} style={{ fontWeight: "700" }}>
                 Food preferences
               </T>
               <T muted size={13}>
                 {[p.diet, ...(p.foodPreferences ?? [])].join(" · ")}
               </T>
-            </>
+            </View>
           ) : null}
           {p.showAllergies === true ? (
-            <>
-              <T bold size={15}>
+            <View style={{ gap: 2 }}>
+              <T size={15} style={{ fontWeight: "700" }}>
                 Allergies
               </T>
               <T muted size={13}>
                 {[...p.allergies, ...(p.customAllergies ?? [])].join(" · ") ||
                   "No food allergies"}
               </T>
-            </>
+            </View>
           ) : null}
-        </View>
+        </Card>
       ) : null}
-      <View style={{ gap: 14 }}>
+      <View style={{ gap: 12 }}>
+        <SectionHeader title="Your recipes" />
+        {session && loading ? (
+          <SkeletonList rows={2} thumb={0} />
+        ) : own.length ? (
+          <List>
+            {own.map((r) => (
+              <ListRow
+                key={r.id}
+                icon={ChefHat}
+                title={r.title}
+                subtitle={`${r.minutes} min · ${r.status}`}
+                original
+              />
+            ))}
+          </List>
+        ) : (
+          <Card padding={16}>
+            <T muted size={14}>
+              {!session
+                ? "Sign in to see recipes connected to your account."
+                : error || "No recipes created yet."}
+            </T>
+          </Card>
+        )}
+      </View>
+      <PlusCard member={Boolean(session)} />
+      <View style={{ gap: 12 }}>
         <SectionHeader
           title="Community recipes"
           action="See all"
@@ -246,7 +288,8 @@ export default function Profile() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 12 }}
+          style={{ marginHorizontal: -20 }}
+          contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }}
         >
           {community.map((r) => (
             <Pressable
@@ -260,10 +303,10 @@ export default function Profile() {
             >
               <SkeletonImage
                 source={{ uri: libraryThumb(r.image) }}
-                style={{ width: 156, height: 114, borderRadius: 17 }}
+                style={{ width: 156, height: 114, borderRadius: 18 }}
                 contentFit="cover"
               />
-              <T bold size={13} numberOfLines={2}>
+              <T size={14} style={{ fontWeight: "700" }} numberOfLines={2}>
                 {r.title}
               </T>
             </Pressable>
@@ -275,20 +318,6 @@ export default function Profile() {
             : "Community recipes do not have verified allergen data, so none are shown for these preferences."}
         </T>
       </View>
-      <PlusCard member={Boolean(session)} />
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push("/shopping")}
-        style={{ paddingVertical: 10 }}
-      >
-        <Row>
-          <ShoppingBasket color={c.text} size={21} />
-          <T style={{ flex: 1 }} size={14}>
-            Shopping list
-          </T>
-          <ChevronRight color={c.muted} size={18} />
-        </Row>
-      </Pressable>
     </Screen>
   );
 }

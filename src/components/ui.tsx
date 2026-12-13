@@ -22,7 +22,13 @@ import Animated, {
 } from "react-native-reanimated";
 import { useEffect } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Search, LucideIcon, Utensils } from "lucide-react-native";
+import {
+  ArrowLeft,
+  ChevronRight,
+  Search,
+  LucideIcon,
+  Utensils,
+} from "lucide-react-native";
 import { router } from "expo-router";
 import * as Haptics from "@/services/haptics";
 import { useTheme } from "@/theme/useTheme";
@@ -90,10 +96,20 @@ export function Screen({
   style,
   footer,
   scrollRef,
+  title,
+  subtitle,
+  right,
+  tab = false,
 }: PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
   footer?: ReactNode;
   scrollRef?: Ref<ScrollView>;
+  /** Large page title, shown with an optional subtitle and right-hand actions. */
+  title?: string;
+  subtitle?: string;
+  right?: ReactNode;
+  /** A tab screen: leaves room for the tab bar. */
+  tab?: boolean;
 }>) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
@@ -108,10 +124,10 @@ export function Screen({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           {
-            paddingTop: Math.max(insets.top, 20),
-            paddingHorizontal: 20,
-            paddingBottom: 40,
-            gap: 20,
+            paddingTop: Math.max(insets.top, 20) + 6,
+            paddingHorizontal: tokens.space.page,
+            paddingBottom: tab ? 36 : 40,
+            gap: 24,
             width: "100%",
             maxWidth: 600,
             alignSelf: "center",
@@ -121,6 +137,9 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
+        {title ? (
+          <Header title={title} subtitle={subtitle} right={right} />
+        ) : null}
         {children}
       </ScrollView>
       {footer ? (
@@ -131,7 +150,7 @@ export function Screen({
             paddingBottom: Math.max(insets.bottom, 16),
             borderTopWidth: StyleSheet.hairlineWidth,
             borderColor: c.border,
-            backgroundColor: c.bg,
+            backgroundColor: c.surface,
             width: "100%",
             maxWidth: 600,
             alignSelf: "center",
@@ -219,6 +238,8 @@ export function Button({
               : secondary
                 ? c.surface
                 : c.primary,
+          borderWidth: secondary && !danger && !disabled ? 1 : 0,
+          borderColor: c.border,
           borderRadius: 999,
           minHeight: 56,
           paddingHorizontal: 22,
@@ -274,6 +295,8 @@ export function IconButton({
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: c.surface,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: c.border,
         }}
       >
         <Icon
@@ -303,12 +326,12 @@ export function Chip({
       aria-selected={selected}
       onPress={onPress}
       style={({ pressed }) => ({
-        paddingHorizontal: 18,
-        minHeight: 42,
+        paddingHorizontal: 16,
+        minHeight: 40,
         justifyContent: "center",
         borderRadius: 999,
-        backgroundColor: selected ? c.primary : c.bg,
-        borderWidth: 1.5,
+        backgroundColor: selected ? c.primary : c.surface,
+        borderWidth: 1,
         borderColor: selected ? c.primary : c.border,
         opacity: pressed ? 0.8 : 1,
       })}
@@ -356,14 +379,14 @@ export function Field(props: TextInputProps) {
         }
         style={[
           {
-            borderWidth: 1.5,
+            borderWidth: 1,
             borderColor: c.border,
             borderRadius: 16,
-            minHeight: 56,
+            minHeight: 54,
             paddingHorizontal: 16,
             paddingVertical: 14,
             color: c.text,
-            backgroundColor: c.bg,
+            backgroundColor: c.surface,
             fontSize: 16,
             fontFamily: "SFRegular",
           },
@@ -402,11 +425,11 @@ export function SearchBar(props: TextInputProps) {
     <Row
       style={{
         backgroundColor: c.surface,
-        borderRadius: 999,
+        borderRadius: 16,
         paddingLeft: 16,
         gap: 4,
-        borderWidth: 1.5,
-        borderColor: focused ? c.text : "transparent",
+        borderWidth: 1,
+        borderColor: focused ? c.text : c.border,
       }}
     >
       <Search color={c.muted} size={20} />
@@ -448,8 +471,9 @@ export function Panel({ children }: PropsWithChildren) {
       style={{
         padding: 20,
         gap: 10,
-        borderRadius: 24,
+        borderRadius: tokens.radius.lg,
         backgroundColor: c.surface,
+        ...tokens.shadow.card,
       }}
     >
       {children}
@@ -466,6 +490,7 @@ export function Empty({ title, body }: { title: string; body: string }) {
           height: 76,
           borderRadius: 38,
           backgroundColor: c.surface,
+          ...tokens.shadow.card,
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -518,19 +543,27 @@ export function SectionHeader({
 }) {
   const c = useTheme();
   return (
-    <Row style={{ justifyContent: "space-between" }}>
-      <T bold size={20} style={{ flex: 1 }}>
+    <Row style={{ justifyContent: "space-between", marginBottom: -8 }}>
+      <T bold size={20} style={{ flex: 1, letterSpacing: -0.4 }}>
         {title}
       </T>
       {action ? (
         <Pressable
           accessibilityRole="button"
           onPress={onPress}
-          style={{ minHeight: 44, justifyContent: "center" }}
+          hitSlop={8}
+          style={({ pressed }) => ({
+            minHeight: 44,
+            justifyContent: "center",
+            opacity: pressed ? 0.6 : 1,
+          })}
         >
-          <T size={15} style={{ color: c.muted, fontWeight: "600" }}>
-            {action}
-          </T>
+          <Row style={{ gap: 2 }}>
+            <T size={15} style={{ color: c.muted, fontWeight: "600" }}>
+              {action}
+            </T>
+            <ChevronRight size={16} color={c.muted} strokeWidth={2.4} />
+          </Row>
         </Pressable>
       ) : null}
     </Row>
@@ -596,9 +629,9 @@ export function Choice({
         paddingHorizontal: 18,
         paddingVertical: 16,
         borderRadius: 20,
-        borderWidth: selected ? 2 : 1.5,
+        borderWidth: selected ? 2 : 1,
         borderColor: selected ? c.primary : c.border,
-        backgroundColor: c.bg,
+        backgroundColor: c.surface,
         minHeight: 72,
         justifyContent: "center",
         opacity: pressed ? 0.85 : 1,
@@ -614,7 +647,7 @@ export function Choice({
               ? (tint ?? c.primary)
               : tint
                 ? tint + "1F"
-                : c.surface,
+                : c.fill,
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -644,10 +677,274 @@ export function Choice({
             borderRadius: 12,
             borderWidth: selected ? 7 : 1.5,
             borderColor: selected ? c.primary : c.border,
-            backgroundColor: c.bg,
+            backgroundColor: c.surface,
           }}
         />
       </Row>
     </Pressable>
+  );
+}
+
+/** Large page title with an optional subtitle and actions on the right. */
+export function Header({
+  title,
+  subtitle,
+  right,
+}: {
+  title: string;
+  subtitle?: string;
+  right?: ReactNode;
+}) {
+  return (
+    <Row
+      style={{
+        justifyContent: "space-between",
+        alignItems: "flex-end",
+        gap: 12,
+      }}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        {subtitle ? (
+          <T muted size={14} style={{ fontWeight: "600" }}>
+            {subtitle}
+          </T>
+        ) : null}
+        <T
+          size={32}
+          style={{ fontWeight: "800", letterSpacing: -1 }}
+          numberOfLines={1}
+        >
+          {title}
+        </T>
+      </View>
+      {right ? <Row style={{ gap: 6 }}>{right}</Row> : null}
+    </Row>
+  );
+}
+
+/** White card on the grey canvas. Pressable when `onPress` is given. */
+export function Card({
+  children,
+  onPress,
+  style,
+  padding = 18,
+  raised = false,
+  label,
+}: PropsWithChildren<{
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+  padding?: number;
+  raised?: boolean;
+  label?: string;
+}>) {
+  const c = useTheme();
+  const base: ViewStyle = {
+    backgroundColor: c.surface,
+    borderRadius: tokens.radius.lg,
+    padding,
+    gap: 12,
+    ...(c.dark
+      ? { borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }
+      : null),
+    ...(raised ? tokens.shadow.raised : tokens.shadow.card),
+  };
+  if (!onPress) return <View style={[base, style]}>{children}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => {
+        void Haptics.selectionAsync().catch(() => {});
+        onPress();
+      }}
+      style={({ pressed }) => [
+        base,
+        {
+          transform: [{ scale: pressed ? 0.985 : 1 }],
+          opacity: pressed ? 0.96 : 1,
+        },
+        style,
+      ]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+/** Round icon tile used in rows and cards. */
+export function IconTile({
+  icon: Icon,
+  tint,
+  size = 44,
+  solid = false,
+}: {
+  icon: LucideIcon;
+  tint?: string;
+  size?: number;
+  solid?: boolean;
+}) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: solid
+          ? (tint ?? c.primary)
+          : tint
+            ? tint + "1F"
+            : c.fill,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Icon
+        size={Math.round(size * 0.48)}
+        color={solid ? (tint ? "#FFFFFF" : c.onPrimary) : (tint ?? c.text)}
+        strokeWidth={2}
+      />
+    </View>
+  );
+}
+
+/** A grouped list: one card with hairline dividers between rows. */
+export function List({ children }: PropsWithChildren) {
+  const c = useTheme();
+  const items = Children.toArray(children).filter(Boolean);
+  return (
+    <View
+      style={{
+        backgroundColor: c.surface,
+        borderRadius: tokens.radius.lg,
+        overflow: "hidden",
+        ...(c.dark
+          ? { borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }
+          : null),
+        ...tokens.shadow.card,
+      }}
+    >
+      {items.map((child, i) => (
+        <View key={i}>
+          {i ? (
+            <View
+              style={{
+                height: StyleSheet.hairlineWidth,
+                backgroundColor: c.border,
+                marginLeft: 16,
+              }}
+            />
+          ) : null}
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Row inside a List: icon tile, title, optional subtitle, right content and chevron. */
+export function ListRow({
+  icon,
+  tint,
+  title,
+  subtitle,
+  right,
+  onPress,
+  chevron = !!onPress,
+  original = false,
+}: {
+  icon?: LucideIcon;
+  tint?: string;
+  title: string;
+  subtitle?: string;
+  right?: ReactNode;
+  onPress?: () => void;
+  chevron?: boolean;
+  original?: boolean;
+}) {
+  const c = useTheme();
+  const body = (
+    <Row
+      style={{
+        gap: 14,
+        paddingHorizontal: 16,
+        paddingVertical: 13,
+        minHeight: 62,
+      }}
+    >
+      {icon ? <IconTile icon={icon} tint={tint} size={40} /> : null}
+      <View style={{ flex: 1, gap: 2 }}>
+        <T
+          size={16}
+          style={{ fontWeight: "600" }}
+          numberOfLines={1}
+          original={original}
+        >
+          {title}
+        </T>
+        {subtitle ? (
+          <T muted size={13} numberOfLines={2} original={original}>
+            {subtitle}
+          </T>
+        ) : null}
+      </View>
+      {right}
+      {chevron ? (
+        <ChevronRight size={18} color={c.muted} strokeWidth={2.2} />
+      ) : null}
+    </Row>
+  );
+  if (!onPress) return body;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => {
+        void Haptics.selectionAsync().catch(() => {});
+        onPress();
+      }}
+      style={({ pressed }) => ({
+        backgroundColor: pressed ? c.fill : "transparent",
+      })}
+    >
+      {body}
+    </Pressable>
+  );
+}
+
+/** Small rounded label, e.g. "20 min". */
+export function Pill({
+  icon: Icon,
+  label,
+  tint,
+  original = false,
+}: {
+  icon?: LucideIcon;
+  label: string;
+  tint?: string;
+  original?: boolean;
+}) {
+  const c = useTheme();
+  return (
+    <Row
+      style={{
+        gap: 5,
+        backgroundColor: tint ? tint + "1A" : c.fill,
+        borderRadius: 999,
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        alignSelf: "flex-start",
+      }}
+    >
+      {Icon ? (
+        <Icon size={14} color={tint ?? c.text} strokeWidth={2.2} />
+      ) : null}
+      <T
+        size={13}
+        original={original}
+        style={{ fontWeight: "600", color: tint ?? c.text }}
+      >
+        {label}
+      </T>
+    </Row>
   );
 }

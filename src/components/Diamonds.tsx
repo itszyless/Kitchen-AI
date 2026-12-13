@@ -30,6 +30,7 @@ export function DiamondCount() {
           gap: 5,
           borderWidth: 1,
           borderColor: c.border,
+          backgroundColor: c.surface,
           paddingHorizontal: 11,
           paddingVertical: 7,
           borderRadius: 24,
@@ -56,7 +57,7 @@ export function DiamondCount() {
             borderRadius: 6,
             backgroundColor: "#E0484E",
             borderWidth: 2,
-            borderColor: c.bg,
+            borderColor: c.surface,
           }}
         />
       ) : null}

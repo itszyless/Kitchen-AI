@@ -6,6 +6,7 @@ import * as Haptics from "@/services/haptics";
 import { Recipe } from "@/domain/types";
 import { useTheme } from "@/theme/useTheme";
 import { useCook } from "@/state/store";
+import { tokens } from "@/theme/tokens";
 import { Row, T, IconButton, Progress } from "./ui";
 export function RecipeCard({
   recipe,
@@ -30,7 +31,16 @@ export function RecipeCard({
   };
   if (kind === "list")
     return (
-      <Row style={{ paddingVertical: 10, gap: 14 }}>
+      <Row
+        style={{
+          padding: 10,
+          gap: 14,
+          borderRadius: tokens.radius.lg,
+          backgroundColor: c.surface,
+          ...(c.dark ? { borderWidth: 1, borderColor: c.border } : null),
+          ...tokens.shadow.card,
+        }}
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={"Open " + recipe.title}
@@ -38,7 +48,7 @@ export function RecipeCard({
         >
           <SkeletonImage
             source={recipe.image}
-            style={{ width: 100, height: 102, borderRadius: 17 }}
+            style={{ width: 92, height: 92, borderRadius: 16 }}
             contentFit="cover"
           />
         </Pressable>
@@ -46,18 +56,22 @@ export function RecipeCard({
           accessibilityRole="button"
           accessibilityLabel={"Recipe " + recipe.title}
           onPress={open}
-          style={{ flex: 1, gap: 6 }}
+          style={{ flex: 1, gap: 5 }}
         >
-          <T bold size={16}>
+          <T size={16} style={{ fontWeight: "700" }} numberOfLines={2}>
             {recipe.title}
           </T>
           <T muted size={12}>
-            {[recipe.minutes + " min", recipe.calories > 0 ? recipe.calories + " kcal" : "", recipe.tags[0]]
+            {[
+              recipe.minutes + " min",
+              recipe.calories > 0 ? recipe.calories + " kcal" : "",
+              recipe.tags[0],
+            ]
               .filter(Boolean)
               .join(" · ")}
           </T>
-          {score !== undefined ? (
-            <T size={12} style={{ color: c.muted }}>
+          {score ? (
+            <T size={12} style={{ color: c.success, fontWeight: "700" }}>
               {score}% pantry match
             </T>
           ) : null}
@@ -93,15 +107,18 @@ export function RecipeCard({
           accessibilityRole="button"
           accessibilityLabel={"Open " + recipe.title}
           onPress={open}
-          style={({ pressed }) => ({ gap: 10, transform: [{ scale: pressed ? 0.97 : 1 }] })}
+          style={({ pressed }) => ({
+            gap: 10,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+          })}
         >
           <SkeletonImage
             source={recipe.image}
-            style={{ height: 150, width: "100%", borderRadius: 22 }}
+            style={{ height: 150, width: "100%", borderRadius: 20 }}
             contentFit="cover"
           />
           <View style={{ gap: 3, paddingHorizontal: 2 }}>
-            <T bold size={16} numberOfLines={2}>
+            <T size={16} style={{ fontWeight: "700" }} numberOfLines={2}>
               {recipe.title}
             </T>
             <T muted size={13}>
@@ -118,18 +135,20 @@ export function RecipeCard({
   return (
     <View
       style={{
-        borderRadius: 28,
+        borderRadius: tokens.radius.lg,
         overflow: "hidden",
-        backgroundColor: c.bg,
-        borderWidth: 1.5,
-        borderColor: c.border,
+        backgroundColor: c.surface,
+        ...(c.dark ? { borderWidth: 1, borderColor: c.border } : null),
+        ...tokens.shadow.card,
       }}
     >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={"Open " + recipe.title}
         onPress={open}
-        style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.985 : 1 }] })}
+        style={({ pressed }) => ({
+          transform: [{ scale: pressed ? 0.985 : 1 }],
+        })}
       >
         <SkeletonImage
           source={recipe.image}
@@ -138,7 +157,7 @@ export function RecipeCard({
         />
         <View style={{ padding: 18, gap: 12 }}>
           <View style={{ gap: 4 }}>
-            <T bold size={22}>
+            <T size={22} style={{ fontWeight: "800", letterSpacing: -0.4 }}>
               {recipe.title}
             </T>
             <T muted size={15} numberOfLines={2}>
@@ -173,7 +192,7 @@ function MetaPill({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
     <Row
       style={{
         gap: 5,
-        backgroundColor: c.surface,
+        backgroundColor: c.fill,
         borderRadius: 999,
         paddingHorizontal: 10,
         paddingVertical: 6,

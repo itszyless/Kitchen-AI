@@ -32,7 +32,8 @@ import {
   Meal,
 } from "@/domain/diary";
 import { CountUp } from "./metrics";
-import { Row, T } from "./ui";
+import { Card, Row, T } from "./ui";
+import { tokens } from "@/theme/tokens";
 
 export const mealIcons: Record<Meal, LucideIcon> = {
   Breakfast: Coffee,
@@ -108,7 +109,15 @@ function Gauge({
 }
 
 /** Thin progress bar that grows to its value. */
-export function Bar({ value, color }: { value: number; color: string }) {
+export function Bar({
+  value,
+  color,
+  thin = false,
+}: {
+  value: number;
+  color: string;
+  thin?: boolean;
+}) {
   const c = useTheme();
   const reduced = useReducedMotion();
   const width = useSharedValue(0);
@@ -126,14 +135,18 @@ export function Bar({ value, color }: { value: number; color: string }) {
   return (
     <View
       style={{
-        height: 6,
+        height: thin ? 4 : 6,
         borderRadius: 3,
         backgroundColor: c.soft,
         overflow: "hidden",
+        marginVertical: thin ? 3 : 0,
       }}
     >
       <Animated.View
-        style={[{ height: 6, borderRadius: 3, backgroundColor: color }, style]}
+        style={[
+          { height: thin ? 4 : 6, borderRadius: 3, backgroundColor: color },
+          style,
+        ]}
       />
     </View>
   );
@@ -170,18 +183,9 @@ export function DiarySummary({ day }: { day: string }) {
     },
     { key: "fat", label: "Fat", eaten: total.fat, goal: goals.fat },
   ] as const;
-  const size = 176;
+  const size = 168;
   return (
-    <View
-      style={{
-        borderRadius: 28,
-        backgroundColor: c.bg,
-        borderWidth: 1.5,
-        borderColor: c.border,
-        padding: 20,
-        gap: 20,
-      }}
-    >
+    <Card padding={20} style={{ gap: 22 }}>
       <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
         <Side label="Eaten" value={fmt(total.kcal)} />
         <View
@@ -202,9 +206,8 @@ export function DiarySummary({ day }: { day: string }) {
           />
           <CountUp
             value={Math.abs(remaining)}
-            bold
-            size={36}
-            style={{ letterSpacing: -1.2, marginTop: 6 }}
+            size={34}
+            style={{ fontWeight: "800", letterSpacing: -1.2, marginTop: 6 }}
           />
           <T muted size={13}>
             {over ? "Over" : "Remaining"}
@@ -221,8 +224,9 @@ export function DiarySummary({ day }: { day: string }) {
           onPress={() => router.push("/health")}
         >
           <Side
-            label="Burned"
-            value={burned === null ? (isToday ? "Connect" : "0") : fmt(burned)}
+            label={burned === null && isToday ? "Connect" : "Burned"}
+            value={burned === null ? "–" : fmt(burned)}
+            link={burned === null && isToday}
           />
         </Pressable>
       </Row>
@@ -247,16 +251,33 @@ export function DiarySummary({ day }: { day: string }) {
           </View>
         ))}
       </Row>
-    </View>
+    </Card>
   );
 }
-function Side({ label, value }: { label: string; value: string }) {
+function Side({
+  label,
+  value,
+  link = false,
+}: {
+  label: string;
+  value: string;
+  link?: boolean;
+}) {
+  const c = useTheme();
   return (
-    <View style={{ alignItems: "center", gap: 1, minWidth: 64 }}>
-      <T bold size={19} original>
+    <View style={{ alignItems: "center", gap: 1, width: 64 }}>
+      <T size={20} style={{ fontWeight: "800" }} original>
         {value}
       </T>
-      <T muted size={12}>
+      <T
+        size={12}
+        numberOfLines={1}
+        style={{
+          color: link ? c.text : c.muted,
+          fontWeight: link ? "700" : "400",
+          textDecorationLine: link ? "underline" : "none",
+        }}
+      >
         {label}
       </T>
     </View>
@@ -275,10 +296,11 @@ export function MealList({ day }: { day: string }) {
   return (
     <View
       style={{
-        borderRadius: 28,
-        borderWidth: 1.5,
-        borderColor: c.border,
+        borderRadius: 24,
+        backgroundColor: c.surface,
         overflow: "hidden",
+        ...(c.dark ? { borderWidth: 1, borderColor: c.border } : null),
+        ...tokens.shadow.card,
       }}
     >
       {meals.map((meal, index) => {
@@ -296,7 +318,7 @@ export function MealList({ day }: { day: string }) {
               paddingVertical: 14,
               borderTopWidth: index ? 1 : 0,
               borderColor: c.border,
-              backgroundColor: pressed ? c.surface : c.bg,
+              backgroundColor: pressed ? c.fill : c.surface,
             })}
           >
             <Row style={{ gap: 14 }}>
@@ -305,7 +327,7 @@ export function MealList({ day }: { day: string }) {
                   width: 46,
                   height: 46,
                   borderRadius: 23,
-                  backgroundColor: c.surface,
+                  backgroundColor: c.fill,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -313,14 +335,19 @@ export function MealList({ day }: { day: string }) {
                 <Icon size={21} color={c.text} strokeWidth={1.9} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Row style={{ gap: 6 }}>
-                  <T bold size={17}>
+                <Row style={{ gap: 6, justifyContent: "space-between" }}>
+                  <T size={17} style={{ fontWeight: "700" }}>
                     {meal}
                   </T>
                   <T muted size={13} original>
                     {fmt(m.kcal)} / {fmt(target)} kcal
                   </T>
                 </Row>
+                <Bar
+                  value={m.kcal / Math.max(1, target)}
+                  color={m.kcal > target * 1.15 ? c.danger : c.primary}
+                  thin
+                />
                 <T muted size={14} numberOfLines={1} original>
                   {m.items.length
                     ? m.items.map((i) => i.name).join(", ")

@@ -1,11 +1,21 @@
 import { useEffect, useState } from "react";
 import { ShoppingItem } from "@/domain/types";
 import { ShoppingSwipe } from "@/components/ShoppingSwipe";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { tokens } from "@/theme/tokens";
 import { Pressable } from "react-native-gesture-handler";
 import { Check } from "lucide-react-native";
 import * as Haptics from "@/services/haptics";
-import { Screen, Back, T, Row, Empty, Progress, Button } from "@/components/ui";
+import {
+  Screen,
+  Back,
+  T,
+  Row,
+  Empty,
+  Progress,
+  Button,
+  Header,
+} from "@/components/ui";
 import { useCook } from "@/state/store";
 import { ingredientById } from "@/data/catalog";
 import { useTheme } from "@/theme/useTheme";
@@ -27,16 +37,16 @@ export default function Shopping() {
   const checked = items.filter((i) => i.checked).length;
   const c = useTheme();
   return (
-    <Screen>
+    <Screen style={{ gap: 18 }}>
       <Back title="Your kitchen" />
-      <T bold size={34}>
-        Shopping list
-      </T>
-      <T muted>
-        {items.filter((i) => !i.checked).length}{" "}
-        {items.filter((i) => !i.checked).length === 1 ? "thing" : "things"} left
-        to pick up.
-      </T>
+      <Header
+        title="Shopping list"
+        subtitle={
+          items.filter((i) => !i.checked).length === 1
+            ? "1 thing left to pick up"
+            : `${items.filter((i) => !i.checked).length} things left to pick up`
+        }
+      />
       {items.length ? (
         <Row>
           <Progress
@@ -47,59 +57,70 @@ export default function Shopping() {
           </T>
         </Row>
       ) : null}
-      <View>
-        {items.map((i, n) => (
-          <ShoppingSwipe
-            key={i.ingredientId + i.unit}
-            first={n === 0}
-            onDelete={() => {
-              setDeleted({ item: i, index: n });
-              remove(n);
-            }}
-          >
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: i.checked }}
-              aria-checked={i.checked}
-              onPress={() => toggle(n)}
-              style={{
-                paddingVertical: 20,
-                backgroundColor: c.bg,
-                borderBottomWidth: 1,
-                borderColor: c.border,
+      {items.length ? (
+        <View
+          style={{
+            backgroundColor: c.surface,
+            borderRadius: tokens.radius.lg,
+            overflow: "hidden",
+            ...(c.dark ? { borderWidth: 1, borderColor: c.border } : null),
+            ...tokens.shadow.card,
+          }}
+        >
+          {items.map((i, n) => (
+            <ShoppingSwipe
+              key={i.ingredientId + i.unit}
+              first={n === 0}
+              onDelete={() => {
+                setDeleted({ item: i, index: n });
+                remove(n);
               }}
             >
-              <Row>
-                <View
-                  style={{
-                    width: 26,
-                    height: 26,
-                    borderRadius: 8,
-                    borderWidth: 1.5,
-                    borderColor: i.checked ? c.primary : c.border,
-                    backgroundColor: i.checked ? c.primary : "transparent",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {i.checked ? <Check color={c.onPrimary} size={17} /> : null}
-                </View>
-                <T
-                  style={{
-                    flex: 1,
-                    textDecorationLine: i.checked ? "line-through" : "none",
-                  }}
-                >
-                  {ingredientById[i.ingredientId]?.name || i.ingredientId}
-                </T>
-                <T muted>
-                  {Math.round(i.quantity * 10) / 10} {i.unit}
-                </T>
-              </Row>
-            </Pressable>
-          </ShoppingSwipe>
-        ))}
-      </View>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: i.checked }}
+                aria-checked={i.checked}
+                onPress={() => toggle(n)}
+                style={{
+                  paddingVertical: 16,
+                  paddingHorizontal: 16,
+                  backgroundColor: c.surface,
+                  borderTopWidth: n ? StyleSheet.hairlineWidth : 0,
+                  borderColor: c.border,
+                }}
+              >
+                <Row>
+                  <View
+                    style={{
+                      width: 26,
+                      height: 26,
+                      borderRadius: 13,
+                      borderWidth: 1.5,
+                      borderColor: i.checked ? c.primary : c.border,
+                      backgroundColor: i.checked ? c.primary : "transparent",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {i.checked ? <Check color={c.onPrimary} size={17} /> : null}
+                  </View>
+                  <T
+                    style={{
+                      flex: 1,
+                      textDecorationLine: i.checked ? "line-through" : "none",
+                    }}
+                  >
+                    {ingredientById[i.ingredientId]?.name || i.ingredientId}
+                  </T>
+                  <T muted>
+                    {Math.round(i.quantity * 10) / 10} {i.unit}
+                  </T>
+                </Row>
+              </Pressable>
+            </ShoppingSwipe>
+          ))}
+        </View>
+      ) : null}
       {checked ? (
         <Button
           label={`Put ${checked} bought ${checked === 1 ? "item" : "items"} in pantry`}
