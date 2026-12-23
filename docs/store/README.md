@@ -11,4 +11,6 @@ Upload them in order, 1 to 6. The overview images show the full strip.
 
 Phone screens are real captures of the app (web build, seeded demo data). Food photos are the Unsplash images already used for the Kitchen AI recipes. Headlines use SF Pro Display. There are no ratings, user counts, testimonials or before and after claims, since the app has none yet.
 
+**These images show the interface before the December 2026 redesign and must be recaptured before submission.**
+
 Before submitting: recapture the screens from a native build if the UI changes, and check the copy against the store rules for your listing language.

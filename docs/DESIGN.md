@@ -4,11 +4,12 @@ The owner selected a mostly monochrome direction, using Cal AI's restrained mobi
 
 ## Composition
 
-- Home: weekly cooking strip, a days-cooked ring card, pantry/saved/cooked stat cards, then one photographic recommendation with time, calorie and protein pills; secondary inspiration below.
-- Goal setup and offer: `/setup` (goal, body, activity, pace, animated plan reveal, Health connect) and `/offer` (spin-to-reveal welcome offer, yearly plan cards with full billed price first and monthly equivalent second, visible close and restore). No countdowns or invented urgency.
-- Recipe detail: full-bleed photo with dark circular header buttons, a rounded sheet, a calorie card and protein/time/servings stat cards (Cal AI meal-detail layout).
-- Navigation: flat bottom bar with four tabs and a separate black circular scan button. Tabs, onboarding, review and active cooking disable swipe-back; flows that finish return with `goHome()` (`src/lib/nav.ts`) so finished screens are not left underneath.
-- Discover: horizontal filters, native filter sheet, compact image/text results.
+- Home: greeting, one large photographic recommendation, two entry cards (cook with what you have, AI chef), a compact calorie summary, then recipe rails.
+- Goal setup: `/setup` (goal, height, weight, target, activity, pace, animated plan reveal). No offer or paid screen follows.
+- Diary: week strip, half-ring calorie gauge, macro bars and meal rows.
+- Recipe detail: `RecipePage` is shared by Kitchen AI, community and AI recipes. Full-bleed photo and rounded sheet on phones, two columns on wide screens.
+- Navigation: floating pill bar with five tabs and a separate black scan button on phones; a sidebar from the wide breakpoint in `src/theme/useLayout.ts`. Tabs, onboarding, review and active cooking disable swipe-back; flows that finish return with `goHome()` (`src/lib/nav.ts`).
+- Discover: search, category chips, a filter sheet and a photo grid that adds columns with width.
 - Onboarding: welcome, cooking goals and obstacles, age and optional gender, dietary preferences, allergies, time, skill, household, country, acquisition source and a summary. Email or Google account access follows; no paid gate.
 - Pantry: light-gray rounded rows with quantities; tap to reveal adjustment/removal. Decreasing to zero removes the item. Removal shows a short-lived undo bar that restores the exact item.
 - Recipe/cooking/review: important actions remain in a safe-area footer while content scrolls.
@@ -16,9 +17,9 @@ The owner selected a mostly monochrome direction, using Cal AI's restrained mobi
 
 ## Shared implementation
 
-`src/theme/tokens.ts` owns the palette, typography, spacing, control dimensions, radii and motion constants. `src/components/ui.tsx` owns text, buttons, fields/search, chips, progress, section headings and screen/footers. Recipe cards have featured, rail and list variants. Expo Router retains native stack transitions; Reanimated provides button feedback, onboarding transitions and progress, respecting reduced motion.
+`src/theme/tokens.ts` owns the palette, typography, spacing, control dimensions, radii and motion constants. `src/components/ui.tsx` owns text, buttons, fields/search, chips, progress, section headings and screen/footers. `FoodCard`, `RecipeCard` and `Rail` cover recipe lists. Images fade in over a neutral placeholder, long lists are virtualized, and errors, empty states and undo use `ErrorBoundary`, `Empty` and `UndoBar`. Expo Router retains native stack transitions; Reanimated provides button feedback, onboarding transitions and progress, respecting reduced motion.
 
-The supplied SF Pro Display regular, medium, bold and black files are loaded with Expo Font. The "Plan Ring" logo (a progress ring around a fork and spoon, echoing the Home calorie ring) is drawn in code by `BrandMark`/`Brand` in `src/components/Brand.tsx`; generated app icons (iOS light, dark and tinted; Android adaptive foreground and monochrome), splash marks, favicon and README wordmarks live in `assets/images/brand/` with `mark.svg` as the vector source. The supplied mockup, social icons and household dots remain under assets. Light mode is the default; dark mode remains available.
+The supplied SF Pro Display regular, medium, bold and black files are loaded with Expo Font on native. The web build uses compressed subsets from `assets/fonts/web/`. The "Plan Ring" logo (a progress ring around a fork and spoon, echoing the Home calorie ring) is drawn in code by `BrandMark`/`Brand` in `src/components/Brand.tsx`; generated app icons (iOS light, dark and tinted; Android adaptive foreground and monochrome), splash marks, favicon and README wordmarks live in `assets/images/brand/` with `mark.svg` as the vector source. The supplied mockup, social icons and household dots remain under assets. Light mode is the default; dark mode remains available.
 
 ## Tooling decisions and public references
 
@@ -33,6 +34,6 @@ The supplied SF Pro Display regular, medium, bold and black files are loaded wit
 
 ## Verification
 
-Run `npm run check`, `npm run test:db`, and `node scripts/check-ui.mjs` with the preview server running. The UI script uses an isolated browser profile, verifies core guest interactions and captures 12 screens at 360/390/430 widths in both themes outside the repository. It does not alter the owner's browser data.
+Run `npm run check`, `npm run test:db`, and `node scripts/check-ui.mjs` with the preview server running. The UI script runs 17 flows (onboarding to finished plan, tabs, pantry, food log, shopping, search and filters, cooking, sharing, languages, deep links and more) in separate browser profiles, fails on console errors and saves screenshots to a temporary folder.
 
-Browser emulation does not prove native camera permissions, keyboard avoidance, VoiceOver, haptics, native sheet appearance or actual iPhone installation. Those remain device checks. AI recognition remains explicitly labeled demonstration content. Supabase cloud setup is a separate owner-assisted credential step.
+Browser emulation does not prove native camera permissions, keyboard avoidance, VoiceOver, haptics, native sheet appearance or actual iPhone installation. Those remain device checks.
