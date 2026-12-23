@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta
+      name="description"
+      content="Turn the food you have into dinner. Recipes from your pantry, step by step cooking and a simple food diary."
+    />
+    <meta name="theme-color" content="#F5F5F7" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Kitchen AI" />
+    <meta property="og:description" content="Turn the food you have into dinner." />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Kitchen AI" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://www.themealdb.com" crossorigin />
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+        background: #f5f5f7;
+        color: #111113;
+        -webkit-font-smoothing: antialiased;
+      }
+      html[data-theme="dark"] body {
+        background: #0e0f11;
+        color: #f4f4f6;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* Shown until the app replaces it. */
+      #splash {
+        margin: auto;
+        width: 96px;
+        height: 96px;
+      }
+      #splash svg {
+        width: 100%;
+        height: 100%;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #splash {
+          animation: splash 1.6s ease-in-out infinite;
+        }
+        @keyframes splash {
+          50% {
+            opacity: 0.55;
+            transform: scale(0.96);
+          }
+        }
+      }
+      noscript {
+        display: block;
+        padding: 24px;
+        font-family: system-ui, sans-serif;
+      }
+    </style>
+    <script>
+      // Use the saved appearance before the app starts, so it never flashes.
+      try {
+        var saved = JSON.parse(localStorage.getItem("cook-local-v1") || "{}");
+        var theme = (saved.state && saved.state.theme) || "light";
+        if (theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.dataset.theme = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#0E0F11";
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <noscript>Kitchen AI needs JavaScript to run.</noscript>
+    <div id="root"><div id="splash" aria-label="Kitchen AI"><svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><g transform="translate(0 0) scale(1)">
+  <circle cx="50" cy="50" r="31" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="8"/>
+  <path d="M50 19 A31 31 0 1 1 19 50" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+  <g stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none">
+    <path d="M43 36 V48 Q43 53 47 53 M47 36 V53 M51 36 V48 Q51 53 47 53 M47 53 V65"/>
+    <path d="M58 46 V65"/>
+  </g>
+  <ellipse cx="58" cy="42" rx="4.6" ry="6.5" fill="currentColor"/></g></svg></div></div>
+  </body>
+</html>

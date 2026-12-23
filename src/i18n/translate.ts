@@ -2,7 +2,13 @@ import { dictionaries } from "./dictionaries";
 import type { Language } from "./languages";
 export type { Language } from "./languages";
 
-type Template = { pattern: RegExp; slots: number[]; value: string; loose: boolean };
+type Template = {
+  pattern: RegExp;
+  slots: number[];
+  value: string;
+  loose: boolean;
+  joined: boolean;
+};
 const templates = new Map<Language, Template[]>();
 const cache = new Map<Language, Map<string, string>>();
 
@@ -27,8 +33,18 @@ function templatesFor(language: Language): Template[] {
     // "{0} ingredients" must not turn "Gather your ingredients" into a
     // half-translated sentence: templates with little fixed text only take
     // slots that hold a number.
-    const words = key.replace(/\{\d\}/g, " ").trim().split(/\s+/).filter((w) => /[A-Za-z]{2}/.test(w));
-    list.push({ pattern: new RegExp(`^${source}$`), slots, value, loose: words.length >= 2 });
+    const words = key
+      .replace(/\{\d\}/g, " ")
+      .trim()
+      .split(/\s+/)
+      .filter((w) => /[A-Za-z]{2}/.test(w));
+    list.push({
+      pattern: new RegExp(`^${source}$`),
+      slots,
+      value,
+      loose: words.length >= 2,
+      joined: key.includes(" · "),
+    });
   }
   // Templates with more literal text are more specific and win.
   list.sort((a, b) => b.pattern.source.length - a.pattern.source.length);
@@ -41,7 +57,10 @@ function lookup(key: string, language: Language): string | undefined {
   if (!dictionary) return undefined;
   const exact = dictionary[key];
   if (exact) return exact;
+  const joined = key.includes(" · ");
   for (const t of templatesFor(language)) {
+    // "2 servings · 20 min" is translated part by part below, not as one slot.
+    if (joined && !t.joined) continue;
     const match = key.match(t.pattern);
     if (!match) continue;
     if (!t.loose && match.slice(1).some((part) => !/\d/.test(part))) continue;
@@ -55,7 +74,8 @@ function lookup(key: string, language: Language): string | undefined {
   if (key.includes(" · ")) {
     const parts = key.split(" · ");
     const translated = parts.map((p) => lookup(p, language) ?? p);
-    if (translated.some((p, i) => p !== parts[i])) return translated.join(" · ");
+    if (translated.some((p, i) => p !== parts[i]))
+      return translated.join(" · ");
   }
   return undefined;
 }

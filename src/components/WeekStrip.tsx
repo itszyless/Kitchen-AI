@@ -1,3 +1,4 @@
+import { useFormat } from "@/i18n/format";
 import { useEffect, useState } from "react";
 import { View, Pressable, AppState } from "react-native";
 import { Row, T } from "@/components/ui";
@@ -26,6 +27,7 @@ export function WeekStrip({
   onSelect: (day: string) => void;
 }) {
   const c = useTheme();
+  const { weekday } = useFormat();
   const cooked = useCook((s) => s.cookedDays);
   const diary = useCook((s) => s.diary);
   const shieldDays = useCook((s) => s.shieldDays);
@@ -44,8 +46,9 @@ export function WeekStrip({
             onPress={() => onSelect(day.key)}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected, disabled: future }}
-            accessibilityLabel={`${day.label}${day.done ? ", done" : ""}`}
+            accessibilityLabel={`${weekday(day.key, "long", day.label)} ${Number(day.key.slice(8))}`}
             style={{
+              maxWidth: 72,
               opacity: future ? 0.45 : 1,
               alignItems: "center",
               gap: 6,
@@ -57,12 +60,14 @@ export function WeekStrip({
           >
             <T
               size={12}
+              original
+              numberOfLines={1}
               style={{
                 color: isSelected ? c.text : c.muted,
                 fontWeight: isSelected ? "700" : "500",
               }}
             >
-              {day.label}
+              {weekday(day.key, "short", day.label)}
             </T>
             <View
               style={{

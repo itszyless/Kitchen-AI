@@ -71,9 +71,7 @@ export default function MealResult() {
           {name}
         </T>
         <T muted size={13}>
-          AI estimate from your photo
-          {estimate.confidence < 0.5 ? ", low confidence" : ""}. Check the
-          portion before you add it.
+          AI estimate. Check the portion before you add it.
         </T>
       </View>
       {estimate.items.length ? (
@@ -81,8 +79,7 @@ export default function MealResult() {
           <View
             style={{
               borderRadius: 24,
-              borderWidth: 1.5,
-              borderColor: c.border,
+              backgroundColor: c.surface,
               padding: 18,
               gap: 16,
             }}
@@ -109,7 +106,7 @@ export default function MealResult() {
                   style={{
                     flex: 1,
                     borderRadius: 16,
-                    backgroundColor: c.surface,
+                    backgroundColor: c.soft,
                     padding: 12,
                     gap: 2,
                   }}
@@ -151,8 +148,7 @@ export default function MealResult() {
           <View
             style={{
               borderRadius: 22,
-              borderWidth: 1.5,
-              borderColor: c.border,
+              backgroundColor: c.surface,
               overflow: "hidden",
             }}
           >
@@ -199,8 +195,8 @@ export default function MealResult() {
                     <T bold size={15}>
                       {item.name}
                     </T>
-                    <T muted size={13} original>
-                      about {Math.round(item.grams)} g
+                    <T muted size={13}>
+                      {`about ${Math.round(item.grams)} g`}
                     </T>
                   </View>
                   <T bold size={15} original>

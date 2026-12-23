@@ -1,8 +1,9 @@
+import { useFormat } from "@/i18n/format";
 import { useState } from "react";
 import { router } from "expo-router";
 import { View, Pressable } from "react-native";
 import { ChevronRight, Gem, Target } from "lucide-react-native";
-import { Screen, T, Row, SectionHeader } from "@/components/ui";
+import { Card, IconTile, Screen, T, Row, SectionHeader } from "@/components/ui";
 import { Streak } from "@/components/streak";
 import { DiamondCount, DIAMOND } from "@/components/Diamonds";
 import { DiarySummary, MealList } from "@/components/diary";
@@ -11,11 +12,14 @@ import { WeekStrip, useToday } from "@/components/WeekStrip";
 import { dayKey } from "@/domain/activity";
 import { chestState, chests } from "@/domain/rewards";
 import { useCook } from "@/state/store";
+import { useLayout } from "@/theme/useLayout";
 import { useTheme } from "@/theme/useTheme";
 
 /** Calorie tracking, separate from cooking: day summary, meals and goals. */
 export default function Diary() {
+  const { number } = useFormat();
   const c = useTheme();
+  const { wide, desktop } = useLayout();
   const now = useToday();
   const today = dayKey(now);
   const [selected, setSelected] = useState(today);
@@ -28,18 +32,8 @@ export default function Diary() {
   const ready = chests.filter(
     (chest) => chestState(chest.id, claims, diary, cooked, now) === "claimable",
   );
-  return (
-    <Screen style={{ gap: 20 }}>
-      <Row style={{ justifyContent: "space-between" }}>
-        <T bold size={27}>
-          {day === today ? "Today" : "Diary"}
-        </T>
-        <Row style={{ gap: 6 }}>
-          <DiamondCount />
-          <Streak />
-        </Row>
-      </Row>
-      <WeekStrip now={now} selected={day} onSelect={setSelected} />
+  const summary = (
+    <>
       <DiarySummary day={day} />
       {ready.length ? (
         <Pressable
@@ -69,44 +63,66 @@ export default function Diary() {
           <ChevronRight size={20} color={c.muted} />
         </Pressable>
       ) : null}
+    </>
+  );
+  const details = (
+    <>
       <SectionHeader
-        title="Nutrition"
+        title="Meals"
         action="Log food"
         onPress={() => router.push({ pathname: "/log", params: { day } })}
       />
       <MealList day={day} />
-      <View
-        style={{
-          borderRadius: 22,
-          borderWidth: 1.5,
-          borderColor: c.border,
-          padding: 16,
-          gap: 12,
-        }}
-      >
+      <Card style={{ borderRadius: 22, padding: 16 }}>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: editGoal }}
           onPress={() => setEditGoal((v) => !v)}
         >
-          <Row style={{ gap: 12 }}>
-            <Target size={22} color={c.text} strokeWidth={2} />
+          <Row style={{ gap: 14 }}>
+            <IconTile icon={Target} size={46} />
             <View style={{ flex: 1 }}>
               <T bold size={16}>
                 Daily goal
               </T>
-              <T muted size={13} original>
-                {goals.kcal.toLocaleString("en-US")} kcal · {goals.protein} g
-                protein
+              <T muted size={14}>
+                {`${number(goals.kcal)} kcal · ${goals.protein} g protein`}
               </T>
             </View>
-            <T bold size={14} style={{ color: c.primary }}>
+            <T size={15} style={{ fontWeight: "600" }}>
               {editGoal ? "Done" : "Edit"}
             </T>
           </Row>
         </Pressable>
         {editGoal ? <GoalEditor /> : null}
-      </View>
+      </Card>
+    </>
+  );
+  return (
+    <Screen width={wide ? "wide" : "phone"} style={{ gap: 20 }}>
+      <Row style={{ justifyContent: "space-between" }}>
+        <T bold size={32} accessibilityRole="header">
+          {day === today ? "Today" : "Diary"}
+        </T>
+        {desktop ? null : (
+          <Row style={{ gap: 6 }}>
+            <DiamondCount />
+            <Streak />
+          </Row>
+        )}
+      </Row>
+      <WeekStrip now={now} selected={day} onSelect={setSelected} />
+      {wide ? (
+        <Row style={{ alignItems: "flex-start", gap: 24 }}>
+          <View style={{ flex: 1, gap: 20 }}>{summary}</View>
+          <View style={{ flex: 1.15, gap: 16 }}>{details}</View>
+        </Row>
+      ) : (
+        <>
+          {summary}
+          {details}
+        </>
+      )}
     </Screen>
   );
 }

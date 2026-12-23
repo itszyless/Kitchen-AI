@@ -1,3 +1,4 @@
+import { useFormat } from "@/i18n/format";
 import { useEffect, useState } from "react";
 import { AppState, Modal, Pressable, View, ScrollView } from "react-native";
 import { Image } from "expo-image";
@@ -13,6 +14,7 @@ import { Button, Row, T } from "./ui";
 import done from "../../assets/images/icons/ui/streak_done.png";
 import unfinished from "../../assets/images/icons/ui/streak_unfinished.png";
 export function Streak() {
+  const { weekday } = useFormat();
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const cooked = useCook((s) => s.cookedDays);
@@ -54,8 +56,7 @@ export function Streak() {
         <Row
           style={{
             gap: 4,
-            borderWidth: 1,
-            borderColor: c.border,
+            backgroundColor: c.surface,
             paddingHorizontal: 11,
             paddingVertical: 4,
             borderRadius: 24,
@@ -123,8 +124,8 @@ export function Streak() {
                   style={{ alignItems: "center", gap: 9 }}
                   accessibilityLabel={`${day.label}: ${day.done ? "done" : "not completed"}`}
                 >
-                  <T size={11} muted>
-                    {day.label}
+                  <T size={11} muted original>
+                    {weekday(day.key, "short", day.label)}
                   </T>
                   <View
                     style={{

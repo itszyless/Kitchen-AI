@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { Pressable } from "react-native";
-import { Plus } from "lucide-react-native";
+import { Plus, SearchX } from "lucide-react-native";
 import {
-  Screen,
   Back,
-  T,
-  SearchBar,
-  Row,
-  Chip,
-  IconButton,
   Button,
+  Card,
+  Empty,
+  Group,
+  ListRow,
+  Screen,
+  SearchBar,
+  Segmented,
+  T,
 } from "@/components/ui";
 import { CookSheet } from "@/components/CookSheet";
 import { FoodAmount } from "@/components/FoodAmount";
@@ -18,7 +20,10 @@ import { searchIngredients, normalize } from "@/domain/matching";
 import { PantryItem } from "@/domain/types";
 import { createId } from "@/domain/id";
 import { useTheme } from "@/theme/useTheme";
-import { useLanguage, useTranslate } from "@/i18n";
+import { useTranslate } from "@/i18n";
+import * as Haptics from "@/services/haptics";
+import { AddCircle } from "@/components/AddCircle";
+import { amountText } from "@/domain/units";
 import { searchProducts } from "@/services/products/search";
 import { ProductRow } from "@/components/ProductRow";
 import { SkeletonList } from "@/components/Skeleton";
@@ -26,7 +31,7 @@ import { router } from "expo-router";
 export default function Add() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<PantryItem | null>(null);
-  const [mode, setMode] = useState("Ingredients");
+  const [mode, setMode] = useState<"Ingredients" | "Products">("Ingredients");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [results, setResults] = useState<
@@ -37,26 +42,34 @@ export default function Add() {
   const country = useCook((s) => s.preferences.country);
   const c = useTheme();
   const t = useTranslate();
-  const language = useLanguage((s) => s.language);
   const items = query.trim()
     ? searchIngredients("").filter((i) =>
         normalize([i.name, ...i.aliases, t(i.name)].join(" ")).includes(
           normalize(query),
         ),
       )
-    : [];
+    : searchIngredients("");
+  const [justAdded, setJustAdded] = useState<string | null>(null);
   const [cutoff] = useState(() => Date.now() - 60 * 86400000);
-  const recent = history.filter((i) => Date.parse(i.addedAt) > cutoff);
+  // The latest entry per food is enough to add it again.
+  const seen = new Set<string>();
+  const recent = history.filter(
+    (i) =>
+      Date.parse(i.addedAt) > cutoff &&
+      !seen.has(i.ingredientId) &&
+      seen.add(i.ingredientId),
+  );
   const save = (item: PantryItem) => {
     add([{ ...item, id: createId(item.ingredientId), expires: undefined }]);
     setSelected(null);
+    setJustAdded(item.ingredientId);
+    void Haptics.notificationAsync(
+      Haptics.NotificationFeedbackType.Success,
+    ).catch(() => {});
   };
   return (
     <Screen>
       <Back title="Add to your pantry" />
-      <T size={32} bold>
-        Find food
-      </T>
       <SearchBar
         accessibilityLabel="Search ingredients"
         placeholder="Food, brand or product…"
@@ -67,90 +80,67 @@ export default function Add() {
           if (mode === "Products") void search();
         }}
       />
-      <Row>
-        {["Ingredients", "Products"].map((m) => (
-          <Chip
-            key={m}
-            label={m}
-            selected={mode === m}
-            onPress={() => setMode(m)}
-          />
-        ))}
-      </Row>
-      {!query.trim() ? (
-        <>
-          <T bold size={22}>
-            Recently added
-          </T>
-          {!recent.length ? (
-            <T muted>Your recently added food will appear here.</T>
-          ) : null}
-          {recent.map((item, n) => (
-            <Row
-              key={item.addedAt + item.id + n}
-              style={{
-                borderBottomWidth: 1,
-                borderColor: c.border,
-                paddingVertical: 12,
-              }}
-            >
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setSelected(item)}
-                style={{ flex: 1, minHeight: 44, gap: 4 }}
-              >
-                <T bold>{item.name}</T>
-                <T muted size={13}>
-                  {item.quantity} {item.unit}
-                </T>
-                <T muted size={12}>
-                  {new Date(item.addedAt).toLocaleDateString(
-                    language === "en" ? "en-GB" : language,
-                  )}
-                </T>
-              </Pressable>
-              <IconButton
-                icon={Plus}
-                label="Add to pantry"
-                onPress={() => save(item)}
+      <Segmented
+        label="Search"
+        options={[
+          { value: "Ingredients", label: "Ingredients" },
+          { value: "Products", label: "Products" },
+        ]}
+        value={mode}
+        onChange={setMode}
+      />
+      {mode === "Ingredients" ? (
+        items.length ? (
+          <Group>
+            {items.map((i) => (
+              <ListRow
+                key={i.id}
+                title={i.name}
+                body={i.category}
+                onPress={() =>
+                  setSelected({
+                    id: i.id,
+                    ingredientId: i.id,
+                    name: i.name,
+                    quantity: 100,
+                    unit: "g",
+                  })
+                }
+                right={<Plus size={20} color={c.text} />}
               />
-            </Row>
-          ))}
-        </>
-      ) : mode === "Ingredients" ? (
-        <>
-          {items.map((i) => (
-            <Pressable
-              key={i.id}
-              accessibilityRole="button"
-              onPress={() =>
-                setSelected({
-                  id: i.id,
-                  ingredientId: i.id,
-                  name: i.name,
-                  quantity: 100,
-                  unit: "g",
-                })
+            ))}
+          </Group>
+        ) : query.trim() ? (
+          <Empty
+            icon={SearchX}
+            title="No matching ingredients"
+            body="Try another spelling or a brand name."
+          />
+        ) : null
+      ) : null}
+      {!query.trim() && recent.length ? (
+        <Group title="Recently added">
+          {recent.slice(0, 20).map((item, n) => (
+            <ListRow
+              key={item.addedAt + item.id + n}
+              title={item.name}
+              body={amountText(item.quantity, item.unit)}
+              onPress={() => setSelected(item)}
+              action={
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("Add to pantry") + ": " + t(item.name)}
+                  hitSlop={8}
+                  onPress={() => save(item)}
+                >
+                  <AddCircle size={34} done={justAdded === item.ingredientId} />
+                </Pressable>
               }
-              style={{
-                paddingVertical: 18,
-                borderBottomWidth: 1,
-                borderColor: c.border,
-              }}
-            >
-              <T bold>{i.name}</T>
-              <T muted size={12}>
-                {i.category}
-              </T>
-            </Pressable>
+            />
           ))}
-          {!items.length ? (
-            <T muted>
-              No matching ingredient. Choose Products to search packaged food.
-            </T>
-          ) : null}
-        </>
-      ) : (
+        </Group>
+      ) : null}
+      {mode === "Ingredients" ? null : (
         <>
           <Button
             label={busy ? "Searching…" : "Search"}
@@ -158,18 +148,22 @@ export default function Add() {
             onPress={() => void search()}
           />
           {busy ? <SkeletonList rows={6} thumb={60} /> : null}
-          {results.map((p) => (
-            <ProductRow
-              key={p.code}
-              item={p}
-              onPress={() =>
-                router.push({
-                  pathname: "/barcode",
-                  params: { code: p.code, to: "pantry" },
-                })
-              }
-            />
-          ))}
+          {results.length ? (
+            <Card style={{ paddingVertical: 4, gap: 0 }}>
+              {results.map((p) => (
+                <ProductRow
+                  key={p.code}
+                  item={p}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/barcode",
+                      params: { code: p.code, to: "pantry" },
+                    })
+                  }
+                />
+              ))}
+            </Card>
+          ) : null}
           {error ? <T accessibilityRole="alert">{error}</T> : null}
         </>
       )}

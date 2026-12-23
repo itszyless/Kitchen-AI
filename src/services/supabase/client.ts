@@ -16,7 +16,8 @@ export const supabase =
           storage: Platform.OS === "web" ? AsyncStorage : storage,
           autoRefreshToken: true,
           persistSession: true,
-          detectSessionInUrl: false,
+          // In a browser, Google and email links return to the site itself.
+          detectSessionInUrl: Platform.OS === "web",
         },
       })
     : null;

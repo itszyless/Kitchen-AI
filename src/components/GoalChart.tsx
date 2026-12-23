@@ -204,7 +204,7 @@ export function GoalChart({
               width: 14,
               height: 14,
               borderRadius: 7,
-              backgroundColor: c.bg,
+              backgroundColor: c.surface,
               borderWidth: 3,
               borderColor: color,
             }}
@@ -220,7 +220,7 @@ export function GoalChart({
               borderRadius: 9,
               backgroundColor: color,
               borderWidth: 3,
-              borderColor: c.bg,
+              borderColor: c.surface,
             }}
           />
           <Animated.View
@@ -249,9 +249,7 @@ export function GoalChart({
               position: "absolute",
               left: 0,
               top: 0,
-              backgroundColor: c.bg,
-              borderWidth: 1.5,
-              borderColor: c.border,
+              backgroundColor: c.soft,
               borderRadius: 999,
               paddingHorizontal: 10,
               paddingVertical: 5,

@@ -8,15 +8,15 @@
 
 Kitchen AI turns the food already in your kitchen into dinner ideas, then keeps track of what you ate, all in one calm, simple app.
 
-`Beta` · `iPhone and Android` · `English and Deutsch`
+`Beta` · `iPhone, Android and web` · `30 languages`
 
 <br />
 
-<img src="docs/screenshots/home.png" width="230" alt="Home: calories left and protein, carbs and fat for today" />
+<img src="docs/screenshots/home.png" width="230" alt="Home: tonight's recipe idea and quick ways to start cooking" />
 &nbsp;
 <img src="docs/screenshots/recipe.png" width="230" alt="A recipe with calories, macros and how much of it you already have" />
 &nbsp;
-<img src="docs/screenshots/plan.png" width="230" alt="Your personal daily plan after onboarding" />
+<img src="docs/screenshots/diary.png" width="230" alt="Diary: calories eaten and remaining, with carbs, protein and fat" />
 
 </div>
 
@@ -45,7 +45,7 @@ Snap a photo of your fridge, and it suggests meals you can make tonight. Pick on
 Home leads with tonight's pick, quick ideas and what you can cook from your pantry. Calorie tracking lives in its own Diary tab.
 
 ### 🔥 See your day at a glance
-The Diary shows what you have eaten, what remains and what you burned on one gauge, with carbs, protein and fat bars and a calorie target per meal. Tap any day of the week to look back.
+The Diary shows what you have eaten, what remains and your goal on one gauge, with carbs, protein and fat bars and a calorie target per meal. Tap any day of the week to look back.
 
 ### 💎 Daily diamonds
 Open daily, morning, evening and weekend chests for showing up, tracking and cooking, and spend diamonds on streak shields that cover a missed day. Diamonds have no cash value and cannot be bought.
@@ -69,13 +69,13 @@ Cooking mode starts with a checklist to gather your ingredients, scaled to your 
 The app is available in English and many more languages, picked from your phone's language on first launch and changeable in Settings. Interface translations were generated with AI and are reviewed over time; community recipes can be translated on demand.
 
 ### ⚡ Log food in seconds
-Search, tap your recent foods, or add something quickly by hand. Undo is always one tap away.
+Search, tap your recent foods, or add something quickly by hand. About 50 everyday foods work without a connection. Undo is always one tap away.
 
 ### 🛒 A shopping list that thinks with you
 Missing ingredients go straight to your list. Tick them off in the store and they move to your pantry.
 
-### ❤️ Works with Apple Health and Health Connect *(coming soon)*
-Save your meals to Health, and bring in your burned calories and weight so your plan stays up to date.
+### 💻 On the web too
+The same app runs in the browser, with a sidebar and wider layouts on large screens. It can be added to the home screen. Recipe links open for people who have not set up the app.
 
 <br />
 
@@ -88,22 +88,16 @@ During setup, Kitchen AI asks for your goal (lose, keep or gain weight), height,
 &nbsp;
 <img src="docs/screenshots/cook.png" width="230" alt="Step-by-step cooking mode" />
 &nbsp;
-<img src="docs/screenshots/offer.png" width="230" alt="The welcome offer reveal" />
+<img src="docs/screenshots/plan.png" width="230" alt="Your personal daily plan after setup" />
 </p>
 
-You can change your goal at any time. Kitchen AI never goes below a safe minimum, and it is a cooking and tracking tool, not medical or dietary advice. If you have a health condition, talk to a professional first.
+You can change your goal at any time. Weight-loss goals are not offered to people under 18 or for targets below a healthy weight, and the daily target never goes below a set minimum. Kitchen AI is a cooking and tracking tool, not medical or dietary advice. If you have a health condition, talk to a professional first.
 
 <br />
 
 ## Kitchen AI Plus
 
-Kitchen AI is free to use. **Plus** is an optional subscription for people who cook with it every day: more AI scans and smart swaps, and more to come.
-
-* Yearly and monthly plans, with clear prices shown before you buy.
-* New members are offered a welcome discount on the yearly plan. Everyone gets the same offer; the wheel is just a fun way to reveal it.
-* Cancel any time in your App Store or Google Play settings.
-
-> During the beta, paid subscriptions are not switched on yet and the prices shown in the app are previews.
+Plus is currently included with every free account. It covers more AI scans and more smart swap suggestions. There is nothing to buy in the app.
 
 <br />
 
@@ -121,7 +115,7 @@ Read the full [Privacy Policy](https://itszyless.github.io/Kitchen-AI/legal/priv
 
 ## Status
 
-Kitchen AI is in **beta**. The core app works and is being tested and polished on real devices before it comes to the App Store and Google Play. Some features above, like Health and paid Plus, are marked as coming soon because they are not live yet.
+Kitchen AI is in **beta**. The core app works and is being tested and polished on real devices before it comes to the App Store and Google Play. Paid subscriptions, Apple Health, Health Connect and syncing between devices are not part of the app yet.
 
 Want to follow along or share feedback? Open an issue on this page.
 

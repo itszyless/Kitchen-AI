@@ -1,46 +1,62 @@
-import { SkeletonImage } from "@/components/Skeleton";
+import { searchAlternatives } from "@/lib/food-terms";
+import { useTranslate } from "@/i18n";
+import { useCallback, useContext, useMemo, useRef, useState } from "react";
+import { FlatList, Pressable, ScrollView, View } from "react-native";
+import { useFocusEffect, useLocalSearchParams, router } from "expo-router";
+import { SearchX, SlidersHorizontal, WifiOff } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CookSheet } from "@/components/CookSheet";
+import { FoodCard } from "@/components/recipe/FoodCard";
+import { Skeleton } from "@/components/Skeleton";
+import {
+  Button,
+  Chip,
+  Empty,
+  IconButton,
+  Row,
+  SearchBar,
+  T,
+} from "@/components/ui";
+import { recipes, ingredientById } from "@/data/catalog";
+import { eligible, match, normalize } from "@/domain/matching";
 import {
   filterGroups,
   matchesFilters,
   recipeCategories,
 } from "@/domain/recipe-categories";
-import { router } from "expo-router";
 import {
-  recipeLibrary,
-  libraryEligible,
-  libraryThumb,
-} from "@/data/recipeLibrary";
-import { SlidersHorizontal } from "lucide-react-native";
-import { CookSheet } from "@/components/CookSheet";
-import { useDeferredValue, useMemo, useState } from "react";
-import { foodMatches, pantryCoverage } from "@/domain/foods";
-import { libraryKcal } from "@/components/recipe/LibraryCard";
-import { View, ScrollView, Pressable } from "react-native";
+  catalogMeta,
+  libraryMeta,
+  openCatalog,
+  openLibrary,
+} from "@/lib/recipe-meta";
+import { useDebounced } from "@/lib/use-debounced";
 import {
-  Screen,
-  T,
-  SearchBar,
-  Chip,
-  Row,
-  Empty,
-  IconButton,
-  Button,
-} from "@/components/ui";
-import { RecipeCard } from "@/components/RecipeCard";
-import { recipes, ingredientById } from "@/data/catalog";
-import { eligible, normalize, match } from "@/domain/matching";
+  eligibleLibrary,
+  libraryCoverage,
+  retryLibrary,
+  useLibrary,
+} from "@/state/library";
 import { useCook } from "@/state/store";
-const catalogCategories = new Map(
-  recipes.map((r) => [
-    r.id,
-    recipeCategories({
-      ...r,
-      ingredients: r.ingredients.map((i) => ({
-        name: ingredientById[i.ingredientId]?.name ?? i.ingredientId,
-      })),
+import { TabBarInset, useLayout } from "@/theme/useLayout";
+import { useTheme } from "@/theme/useTheme";
+
+const catalog = recipes.map((recipe) => {
+  const names = recipe.ingredients.map(
+    (i) => ingredientById[i.ingredientId]?.name ?? i.ingredientId,
+  );
+  return {
+    recipe,
+    names,
+    categories: recipeCategories({
+      ...recipe,
+      ingredients: names.map((name) => ({ name })),
     }),
-  ]),
-);
+    searchText: normalize(
+      [recipe.title, recipe.cuisine, ...recipe.tags, ...names].join(" "),
+    ),
+  };
+});
 const quickFilters = [
   "Quick & easy",
   "Main course",
@@ -57,14 +73,48 @@ const quickFilters = [
   "Salad",
   "Saved",
 ];
+const PANTRY = "From my pantry";
+const GAP = 14;
+
+type Item = {
+  id: string;
+  title: string;
+  image: string;
+  meta: string;
+  note?: string;
+  library: boolean;
+};
 
 export default function Discover() {
+  const c = useTheme();
+  const insets = useSafeAreaInsets();
+  const tabBar = useContext(TabBarInset);
+  const { page } = useLayout();
+  const columns = page >= 1000 ? 4 : page >= 700 ? 3 : 2;
+  const cardWidth = Math.floor((page - 40 - GAP * (columns - 1)) / columns);
+  const list = useRef<FlatList<Item>>(null);
+  const params = useLocalSearchParams<{ pantry?: string }>();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(20);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<string[]>([]);
+  const q = normalize(useDebounced(query));
+  const p = useCook((s) => s.preferences);
+  const pantry = useCook((s) => s.pantry);
+  const saved = useCook((s) => s.saved);
+  const t = useTranslate();
+  const { recipes: libraryRecipes, failed } = useLibrary();
+
+  // Home links here with the pantry filter on; the parameter is used once.
+  useFocusEffect(
+    useCallback(() => {
+      if (params.pantry !== "1") return;
+      setFilters([PANTRY]);
+      setQuery("");
+      router.setParams({ pantry: undefined });
+    }, [params.pantry]),
+  );
   const selectFilter = (filter: string) => {
-    setVisibleCount(20);
+    list.current?.scrollToOffset({ offset: 0, animated: false });
     setFilters((current) =>
       filter === "All recipes"
         ? []
@@ -73,132 +123,128 @@ export default function Discover() {
           : [...current, filter],
     );
   };
-  const deferredQuery = useDeferredValue(query);
-  const q = normalize(deferredQuery);
-  const p = useCook((s) => s.preferences);
-  const pantry = useCook((s) => s.pantry);
-  const saved = useCook((s) => s.saved);
-  const fromPantry = filters.includes("From my pantry");
-  const categoryFilters = filters.filter((f) => f !== "From my pantry");
-  const result = recipes
-    .filter((r) => eligible(r, p))
-    .filter((r) =>
-      matchesFilters(
-        { categories: catalogCategories.get(r.id) ?? [], cuisine: r.cuisine },
-        categoryFilters,
-        saved.includes(r.id),
-      ),
-    )
-    .filter((r) =>
-      q
-        .split(" ")
-        .every((t) =>
-          normalize(
-            [
-              r.title,
-              r.cuisine,
-              ...r.tags,
-              ...r.ingredients.map((i) => ingredientById[i.ingredientId].name),
-            ].join(" "),
-          ).includes(t),
-        ),
+
+  // Saving a recipe only changes the list while the "Saved" filter is on.
+  const savedFilter = filters.includes("Saved") ? saved : null;
+  const items = useMemo(() => {
+    const fromPantry = filters.includes(PANTRY);
+    const wanted = filters.filter((f) => f !== PANTRY);
+    const words = q ? searchAlternatives(q.split(" "), t) : [];
+    const has = (text: string) =>
+      words.every((options) => options.some((w) => text.includes(w)));
+    const own = catalog
+      .filter(
+        (x) =>
+          eligible(x.recipe, p) &&
+          matchesFilters(
+            { categories: x.categories, cuisine: x.recipe.cuisine },
+            wanted,
+            savedFilter?.includes(x.recipe.id) ?? false,
+          ) &&
+          (has(x.searchText) || normalize(t(x.recipe.title)).includes(q)),
+      )
+      .map((x) => ({
+        ...x,
+        score: pantry.length ? match(x.recipe, pantry).score : 0,
+      }))
+      .filter((x) => !fromPantry || x.score > 0);
+    if (fromPantry) own.sort((a, b) => b.score - a.score);
+    const result: Item[] = own.map(({ recipe, score }) => ({
+      id: recipe.id,
+      title: recipe.title,
+      image: recipe.image,
+      meta: catalogMeta(recipe),
+      note: score ? `${score}% pantry match` : undefined,
+      library: false,
+    }));
+    if (!libraryRecipes) return result;
+    const coverage = libraryCoverage(libraryRecipes, pantry);
+    let found = eligibleLibrary(libraryRecipes, p).filter(
+      (r) =>
+        (!fromPantry || (coverage.get(r.id) ?? 0) > 0) &&
+        (!wanted.length ||
+          matchesFilters(r, wanted, savedFilter?.includes(r.id) ?? false)) &&
+        has(r.searchText),
     );
-  const pantryNames = useMemo(() => pantry.map((i) => i.name), [pantry]);
-  const coverage = useMemo(() => {
-    const map = new Map<string, { have: number; total: number }>();
-    if (!pantryNames.length) return map;
-    for (const r of recipeLibrary) {
-      const have = r.foods.filter((f) =>
-        pantryNames.some((n) => foodMatches(n, f)),
-      ).length;
-      map.set(r.id, { have, total: r.foods.length });
-    }
-    return map;
-  }, [pantryNames]);
-  const shown = result
-    .map((r) => ({
-      recipe: r,
-      score: Math.max(
-        match(r, pantry).score,
-        pantryCoverage(
-          r.ingredients.map((i) => ingredientById[i.ingredientId]?.name ?? ""),
-          pantryNames,
-        ).score,
-      ),
-    }))
-    .filter((x) => !fromPantry || x.score > 0)
-    .sort((a, b) => (fromPantry ? b.score - a.score : 0));
-  const libraryAll = useMemo(
-    () =>
-      recipeLibrary.filter(
-        (r) =>
-          libraryEligible(r, p) &&
-          matchesFilters(r, categoryFilters, saved.includes(r.id)) &&
-          (!q || q.split(" ").every((t) => r.searchText.includes(t))),
-      ),
-    // categoryFilters is derived from filters
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [p, filters, saved, q],
-  );
-  const library = (() => {
-    if (!fromPantry) {
-      if (!q) return libraryAll;
+    if (fromPantry) {
+      const ratio = (r: (typeof found)[number]) =>
+        (coverage.get(r.id) ?? 0) / Math.max(1, r.foods.length);
+      found = [...found].sort((a, b) => ratio(b) - ratio(a));
+    } else if (words.length) {
       // Title matches first, then recipes that only mention it in ingredients.
-      const rank = (title: string) => {
-        const t = normalize(title);
-        return t.includes(q)
-          ? 0
-          : q.split(" ").every((w) => t.includes(w))
-            ? 1
-            : 2;
-      };
-      return libraryAll
-        .map((r, i) => ({ r, i, k: rank(r.title) }))
-        .sort((a, b) => a.k - b.k || a.i - b.i)
-        .map(({ r }) => r);
+      const rank = new Map(
+        found.map((r) => {
+          const title = normalize(r.title);
+          return [r.id, title.includes(q) ? 0 : has(title) ? 1 : 2];
+        }),
+      );
+      found = [...found].sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
     }
-    const ratio = (id: string) => {
-      const c = coverage.get(id);
-      return c && c.total ? c.have / c.total : 0;
-    };
-    return libraryAll
-      .filter((r) => (coverage.get(r.id)?.have ?? 0) > 0)
-      .sort((a, b) => ratio(b.id) - ratio(a.id));
-  })();
-  return (
-    <Screen>
+    for (const r of found) {
+      const have = coverage.get(r.id) ?? 0;
+      result.push({
+        id: r.id,
+        title: r.title,
+        image: r.image,
+        meta: libraryMeta(r),
+        note: have ? `${have} of ${r.foods.length} ingredients` : undefined,
+        library: true,
+      });
+    }
+    return result;
+  }, [filters, q, p, pantry, savedFilter, libraryRecipes, t]);
+
+  const sheetFilters = filters.filter((f) => f !== PANTRY);
+  const loading = !libraryRecipes && !failed;
+  const chips = [
+    "All recipes",
+    ...(pantry.length ? [PANTRY] : []),
+    // Selected filters from the sheet stay visible at the front.
+    ...sheetFilters.filter((f) => !quickFilters.includes(f)),
+    ...quickFilters,
+  ];
+  const header = (
+    <View style={{ gap: 16, paddingBottom: 16 }}>
       <Row style={{ justifyContent: "space-between" }}>
-        <T size={34} bold>
+        <T size={32} bold accessibilityRole="header">
           Recipes
         </T>
         <View>
           <IconButton
+            card
             icon={SlidersHorizontal}
             label={
-              categoryFilters.length
-                ? `Recipe filters, ${categoryFilters.length} on`
+              sheetFilters.length
+                ? `Recipe filters, ${sheetFilters.length} on`
                 : "Recipe filters"
             }
             onPress={() => setSheetOpen(true)}
           />
-          {categoryFilters.length ? (
+          {sheetFilters.length ? (
             <View
               style={{
                 pointerEvents: "none",
                 position: "absolute",
-                top: -2,
-                right: -2,
+                top: -3,
+                right: -3,
                 minWidth: 20,
                 height: 20,
                 borderRadius: 10,
-                backgroundColor: "#E0565B",
+                backgroundColor: c.primary,
+                borderWidth: 2,
+                borderColor: c.bg,
                 alignItems: "center",
                 justifyContent: "center",
-                paddingHorizontal: 5,
+                paddingHorizontal: 4,
               }}
             >
-              <T bold size={11} original style={{ color: "#FFFFFF" }}>
-                {String(categoryFilters.length)}
+              <T
+                bold
+                size={10}
+                original
+                style={{ color: c.onPrimary, lineHeight: 13 }}
+              >
+                {String(sheetFilters.length)}
               </T>
             </View>
           ) : null}
@@ -214,18 +260,10 @@ export default function Discover() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ marginHorizontal: -20 }}
+        style={{ marginHorizontal: -20, flexGrow: 0 }}
         contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
       >
-        {[
-          "All recipes",
-          ...(pantry.length ? ["From my pantry"] : []),
-          // Selected filters from the sheet stay visible at the front.
-          ...filters.filter(
-            (f) => f !== "From my pantry" && !quickFilters.includes(f),
-          ),
-          ...quickFilters,
-        ].map((f) => (
+        {chips.map((f) => (
           <Chip
             key={f}
             label={f}
@@ -236,104 +274,108 @@ export default function Discover() {
           />
         ))}
       </ScrollView>
-
-      {filters.includes("Under 20 min") ? (
-        <T muted size={13}>
-          Only recipes with a confirmed total time are shown.
-        </T>
-      ) : null}
       <Row style={{ justifyContent: "space-between" }}>
-        <T muted size={13} original>
-          {`${shown.length + library.length} recipes`}
+        <T muted size={14}>
+          {items.length === 1 ? "1 recipe" : `${items.length} recipes`}
         </T>
         {filters.length ? (
           <Pressable
             accessibilityRole="button"
             onPress={() => selectFilter("All recipes")}
-            hitSlop={10}
+            hitSlop={12}
           >
-            <T bold size={13}>
+            <T size={14} style={{ fontWeight: "600" }}>
               Clear filters
             </T>
           </Pressable>
-        ) : (
-          <T muted size={13}>
-            Tailored to your food preferences
-          </T>
-        )}
+        ) : null}
       </Row>
-      <View style={{ gap: 8 }}>
-        {shown.map(({ recipe: r, score }) => (
-          <RecipeCard
-            key={r.id}
-            recipe={r}
-            score={pantry.length ? score : undefined}
-            compact
-          />
-        ))}
-      </View>
-      {library.slice(0, visibleCount).map((r) => (
-        <Pressable
-          key={r.id}
-          accessibilityRole="button"
-          accessibilityLabel={r.title}
-          onPress={() =>
-            router.push({ pathname: "/library/[id]", params: { id: r.id } })
-          }
-        >
-          <Row>
-            <SkeletonImage
-              source={libraryThumb(r.image)}
-              recyclingKey={r.id}
-              cachePolicy="memory-disk"
-              style={{ width: 96, height: 96, borderRadius: 20 }}
-              contentFit="cover"
-            />
-            <View style={{ flex: 1, gap: 6 }}>
-              <T bold size={17}>
-                {r.title}
-              </T>
-              <T muted size={13}>
-                {[
-                  r.cuisine,
-                  ...r.categories
-                    .filter((k) => k !== "Main course" && k !== "Miscellaneous")
-                    .slice(0, 2),
-                  r.minutes ? r.minutes + " min" : "",
-                  libraryKcal(r) ? libraryKcal(r) + " kcal" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </T>
-              {coverage.get(r.id) ? (
-                <T size={13} style={{ fontWeight: "600" }} original>
-                  {`${coverage.get(r.id)!.have} of ${coverage.get(r.id)!.total} ingredients in your pantry`}
-                </T>
-              ) : null}
-            </View>
-          </Row>
-        </Pressable>
-      ))}
-      {library.length ? (
-        <T muted size={12}>
-          {p.allergies.length || p.customAllergies?.length
-            ? "Library recipes from TheMealDB are screened for your allergies by ingredient name. This is not a guarantee, so always check the ingredient list."
-            : "Library recipes from TheMealDB. Pantry matches compare ingredient names and skip basics like salt and oil."}
+      {filters.includes("Under 20 min") ? (
+        <T muted size={13}>
+          Only recipes with a confirmed total time are shown.
         </T>
       ) : null}
-      {library.length > visibleCount ? (
-        <Button
-          label="Load more recipes"
-          secondary
-          onPress={() => setVisibleCount((n) => n + 20)}
+    </View>
+  );
+  const footer = loading ? (
+    <View
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: GAP,
+        paddingTop: GAP,
+      }}
+    >
+      {Array.from({ length: columns * 2 }, (_, n) => (
+        <Skeleton
+          key={n}
+          width={cardWidth}
+          height={Math.round(cardWidth * 0.78) + 86}
+          radius={22}
         />
-      ) : null}
-      {!shown.length && !library.length ? (
-        <Empty
-          title="A fresh search?"
-          body="Try an ingredient or a cuisine, or change the filters. Allergy exclusions are always applied."
-        />
-      ) : null}
+      ))}
+    </View>
+  ) : failed ? (
+    <Empty
+      icon={WifiOff}
+      title="Something went wrong"
+      body="Could not load your recipes. Please check your connection."
+    >
+      <Button secondary label="Try again" onPress={retryLibrary} />
+    </Empty>
+  ) : items.length ? (
+    <T muted size={12} style={{ paddingTop: 24, textAlign: "center" }}>
+      {p.allergies.length || p.customAllergies?.length
+        ? "Library recipes from TheMealDB are screened for your allergies by ingredient name. This is not a guarantee, so always check the ingredient list."
+        : "Library recipes from TheMealDB. Pantry matches compare ingredient names and skip basics like salt and oil."}
+    </T>
+  ) : (
+    <Empty
+      icon={SearchX}
+      title="Nothing found"
+      body="Try an ingredient or a cuisine, or change the filters. Allergy exclusions are always applied."
+    />
+  );
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <FlatList
+        ref={list}
+        key={columns}
+        data={items}
+        numColumns={columns}
+        keyExtractor={(item) => item.id}
+        columnWrapperStyle={{ gap: GAP }}
+        ListHeaderComponent={header}
+        ListFooterComponent={footer}
+        renderItem={({ item }) => (
+          <FoodCard
+            id={item.id}
+            title={item.title}
+            image={item.image}
+            meta={item.meta}
+            note={item.note}
+            original={item.library}
+            width={cardWidth}
+            onOpen={item.library ? openLibrary : openCatalog}
+          />
+        )}
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        windowSize={7}
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          width: "100%",
+          maxWidth: page,
+          alignSelf: "center",
+          paddingHorizontal: 20,
+          paddingTop: Math.max(insets.top, 20),
+          paddingBottom: 40 + tabBar,
+          rowGap: GAP,
+        }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      />
       <CookSheet
         visible={sheetOpen}
         onClose={() => setSheetOpen(false)}
@@ -372,12 +414,16 @@ export default function Discover() {
           </View>
           <View style={{ flex: 1.4 }}>
             <Button
-              label={`Show ${shown.length + library.length} recipes`}
+              label={
+                items.length === 1
+                  ? "Show recipes"
+                  : `Show ${items.length} recipes`
+              }
               onPress={() => setSheetOpen(false)}
             />
           </View>
         </Row>
       </CookSheet>
-    </Screen>
+    </View>
   );
 }

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import Animated, { FadeInDown, LinearTransition } from "react-native-reanimated";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { router } from "expo-router";
 import * as Haptics from "@/services/haptics";
 import { ArrowUp, Sparkles } from "lucide-react-native";
@@ -58,7 +58,9 @@ export function AskChef({
       setTurns((list) => [...list, { q, a }].slice(-6));
     } catch (e) {
       if (id !== request.current) return;
-      setError(e instanceof Error ? e.message : "The chef could not answer right now.");
+      setError(
+        e instanceof Error ? e.message : "The chef could not answer right now.",
+      );
       setQuestion(q);
     } finally {
       if (id === request.current) setBusy(null);
@@ -66,8 +68,7 @@ export function AskChef({
   };
   const suggestions = step === undefined ? recipeQuestions : stepQuestions;
   return (
-    <Animated.View
-      layout={LinearTransition.springify().damping(20)}
+    <View
       style={{
         gap: 14,
         borderRadius: 24,
@@ -80,38 +81,46 @@ export function AskChef({
           Stuck on this step? Just ask.
         </T>
       ) : (
-      <Row style={{ gap: 10 }}>
-        <View
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: 17,
-            backgroundColor: c.primary,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Sparkles size={17} color={c.onPrimary} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <T bold size={17}>
-            Ask the chef
-          </T>
-          <T muted size={13}>
-            {step === undefined ? "Questions about this recipe" : "Stuck on this step? Just ask."}
-          </T>
-        </View>
-      </Row>
+        <Row style={{ gap: 10 }}>
+          <View
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 17,
+              backgroundColor: c.primary,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Sparkles size={17} color={c.onPrimary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <T bold size={17}>
+              Ask the chef
+            </T>
+            <T muted size={13}>
+              {step === undefined
+                ? "Questions about this recipe"
+                : "Stuck on this step? Just ask."}
+            </T>
+          </View>
+        </Row>
       )}
       {!session ? (
         <Button
           label="Create an account to ask the chef"
-          onPress={() => router.push({ pathname: "/auth", params: { mode: "register" } })}
+          onPress={() =>
+            router.push({ pathname: "/auth", params: { mode: "register" } })
+          }
         />
       ) : (
         <>
           {turns.map((turn, n) => (
-            <Animated.View key={n} entering={FadeInDown.springify().damping(18)} style={{ gap: 8 }}>
+            <Animated.View
+              key={n}
+              entering={FadeInDown.duration(220)}
+              style={{ gap: 8 }}
+            >
               <View
                 style={{
                   alignSelf: "flex-end",
@@ -131,7 +140,7 @@ export function AskChef({
                 style={{
                   alignSelf: "flex-start",
                   maxWidth: "92%",
-                  backgroundColor: c.bg,
+                  backgroundColor: c.soft,
                   borderRadius: 18,
                   borderBottomLeftRadius: 6,
                   paddingHorizontal: 14,
@@ -145,7 +154,10 @@ export function AskChef({
             </Animated.View>
           ))}
           {busy ? (
-            <Animated.View entering={FadeInDown} style={{ gap: 8 }}>
+            <Animated.View
+              entering={FadeInDown.duration(220)}
+              style={{ gap: 8 }}
+            >
               <View
                 style={{
                   alignSelf: "flex-end",
@@ -160,14 +172,21 @@ export function AskChef({
                   {busy}
                 </T>
               </View>
-              <View style={{ gap: 6, padding: 4 }} accessibilityLabel={t("The chef is thinking")}>
+              <View
+                style={{ gap: 6, padding: 4 }}
+                accessibilityLabel={t("The chef is thinking")}
+              >
                 <Skeleton width="80%" height={13} />
                 <Skeleton width="55%" height={13} />
               </View>
             </Animated.View>
           ) : null}
           {!turns.length && !busy ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
+            >
               {suggestions.map((s) => (
                 <Pressable
                   key={s}
@@ -177,9 +196,7 @@ export function AskChef({
                     paddingHorizontal: 14,
                     paddingVertical: 9,
                     borderRadius: 999,
-                    backgroundColor: c.bg,
-                    borderWidth: 1,
-                    borderColor: c.border,
+                    backgroundColor: c.soft,
                     transform: [{ scale: pressed ? 0.96 : 1 }],
                   })}
                 >
@@ -191,7 +208,7 @@ export function AskChef({
             </ScrollView>
           ) : null}
           {error ? (
-            <T size={13} muted>
+            <T size={14} accessibilityRole="alert">
               {error}
             </T>
           ) : null}
@@ -216,18 +233,21 @@ export function AskChef({
                 borderRadius: 24,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: question.trim() && !busy ? c.primary : c.border,
+                backgroundColor: question.trim() && !busy ? c.primary : c.soft,
                 transform: [{ scale: pressed ? 0.92 : 1 }],
               })}
             >
-              <ArrowUp size={22} color={question.trim() && !busy ? c.onPrimary : c.muted} />
+              <ArrowUp
+                size={22}
+                color={question.trim() && !busy ? c.onPrimary : c.muted}
+              />
             </Pressable>
           </Row>
-          <T muted size={11}>
+          <T muted size={12}>
             AI answers can be wrong. Never rely on them for allergies.
           </T>
         </>
       )}
-    </Animated.View>
+    </View>
   );
 }

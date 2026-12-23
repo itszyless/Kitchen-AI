@@ -1,3 +1,4 @@
+import { hasCustomAllergy } from "./diets";
 import { fitsPreference, foodFlags } from "./diets";
 import { ingredientById, ingredients } from "@/data/catalog";
 import {
@@ -13,7 +14,8 @@ export const normalize = (value: string) =>
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
+    // Letters of every script, so search works in all app languages.
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim();
 export function searchIngredients(query: string) {
   const tokens = normalize(query).split(" ").filter(Boolean);
@@ -34,9 +36,7 @@ export function eligible(recipe: Recipe, p: Preferences) {
         const ingredient = ingredientById[ingredientId];
         return (
           !ingredient ||
-          [ingredient.name, ...ingredient.aliases].some((name) =>
-            normalize(name).includes(normalize(allergy)),
-          )
+          hasCustomAllergy([ingredient.name, ...ingredient.aliases], allergy)
         );
       }),
     ) &&

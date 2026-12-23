@@ -25,7 +25,12 @@ export const languages = [
   { code: "ru", name: "Русский", english: "Russian", region: "RU" },
   { code: "ja", name: "日本語", english: "Japanese", region: "JP" },
   { code: "ko", name: "한국어", english: "Korean", region: "KR" },
-  { code: "zh", name: "简体中文", english: "Chinese (Simplified)", region: "CN" },
+  {
+    code: "zh",
+    name: "简体中文",
+    english: "Chinese (Simplified)",
+    region: "CN",
+  },
   { code: "id", name: "Bahasa Indonesia", english: "Indonesian", region: "ID" },
   { code: "vi", name: "Tiếng Việt", english: "Vietnamese", region: "VN" },
   { code: "th", name: "ไทย", english: "Thai", region: "TH" },

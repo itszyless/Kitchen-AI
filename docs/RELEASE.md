@@ -15,8 +15,13 @@ This working version is for development. Complete this checklist before store su
 - [ ] Complete account-scoped storage and cloud synchronization.
 - [ ] Test camera permissions, barcode capture and photo recognition on iPhone and Android.
 - [ ] Review allergy handling, dietary metadata and translation coverage.
-- [ ] Verify small and large phones in light and dark mode.
-- [ ] Keep all features free until billing is deliberately implemented and tested.
+- [ ] Verify small and large phones in light and dark mode on real devices (browser checks were done at phone and desktop sizes).
+- [ ] Have native speakers review the interface translations, starting with allergens and diet terms.
+- [ ] Web: choose hosting, set the Supabase Site URL and `/auth` redirect, and make the `og:image` URL absolute (see DEVELOPMENT.md).
+- [ ] Enable leaked password protection in Supabase Authentication settings.
+- [ ] Delete the unused `batch-tmp` Edge Function.
+- [ ] Recapture the store preview images; the current ones show the interface before the December 2026 redesign.
+- [x] Remove preview prices, the welcome offer and Health placeholders from the app. Keep all features free until billing is deliberately implemented and tested.
 - [ ] Run type, lint, unit and database policy checks.
 - [ ] Review credentials, signing, dependency licenses and production configuration.
 

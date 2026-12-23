@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { useScan } from "@/state/scan";
 import { router } from "expo-router";
 import { goHome } from "@/lib/nav";
-import { Trash2, CheckCircle2 } from "lucide-react-native";
+import { Trash2, CheckCircle2, ScanLine } from "lucide-react-native";
 import {
   Screen,
   T,
@@ -14,6 +14,8 @@ import {
   Button,
   Chip,
   IconButton,
+  Card,
+  Empty,
 } from "@/components/ui";
 import { ingredients, ingredientById } from "@/data/catalog";
 import { useCook } from "@/state/store";
@@ -43,7 +45,7 @@ export default function Review() {
       items.map((i) => ({
         ...i.item,
         id: Date.now() + "-" + i.item.ingredientId,
-        quantity: Number(i.amount),
+        quantity: quantitySchema.parse(i.amount),
       })),
     );
     clearScan();
@@ -52,17 +54,10 @@ export default function Review() {
   return (
     <Screen
       footer={
-        <Button
-          label={"Add " + items.length + " items to pantry"}
-          disabled={!items.length}
-          onPress={save}
-        />
+        <Button label="Add to pantry" disabled={!items.length} onPress={save} />
       }
     >
       <Back title="Review ingredients" />
-      <T size={34} bold>
-        Check your ingredients
-      </T>
       <Row>
         <CheckCircle2 color={c.text} size={24} />
         <T muted size={13} style={{ flex: 1 }}>
@@ -73,25 +68,23 @@ export default function Review() {
         <Image
           source={photo}
           contentFit="cover"
-          style={{ height: 180, borderRadius: 20 }}
+          style={{ height: 200, borderRadius: 24 }}
         />
       ) : null}
       {!items.length ? (
-        <Button
-          label="Scan a photo"
-          onPress={() => router.replace("/capture")}
-        />
+        <Empty
+          icon={ScanLine}
+          title="Nothing to review"
+          body="Take a photo of your ingredients"
+        >
+          <Button
+            label="Scan a photo"
+            onPress={() => router.replace("/capture")}
+          />
+        </Empty>
       ) : null}
       {items.map((entry) => (
-        <View
-          key={entry.item.id}
-          style={{
-            gap: 12,
-            borderBottomWidth: 1,
-            borderColor: c.border,
-            paddingBottom: 22,
-          }}
-        >
+        <Card key={entry.item.id}>
           <Row>
             <View style={{ flex: 1 }}>
               <T size={17} bold>
@@ -100,10 +93,16 @@ export default function Review() {
               <T size={13} muted>
                 {entry.confidence < 0.8
                   ? "Please check this match"
-                  : "Suggested match"}{" "}
-                · check amount
+                  : "Suggested match"}
               </T>
             </View>
+            <Chip
+              label="Correct"
+              selected={editing === entry.item.id}
+              onPress={() =>
+                setEditing(editing === entry.item.id ? null : entry.item.id)
+              }
+            />
             <IconButton
               icon={Trash2}
               label={"Remove " + entry.item.name}
@@ -112,7 +111,7 @@ export default function Review() {
               }
             />
           </Row>
-          <Row>
+          <Row style={{ flexWrap: "wrap" }}>
             <Field
               accessibilityLabel={"Amount for " + entry.item.name}
               keyboardType="decimal-pad"
@@ -124,13 +123,13 @@ export default function Review() {
                   ),
                 )
               }
-              style={{ flex: 1 }}
+              style={{ flex: 1, minWidth: 90 }}
             />
-            <Row>
+            <Row style={{ gap: 6 }}>
               {(["g", "ml", "piece"] as const).map((unit) => (
                 <Chip
                   key={unit}
-                  label={unit}
+                  label={unit === "piece" ? "pcs" : unit}
                   selected={entry.item.unit === unit}
                   onPress={() =>
                     setItems(
@@ -144,12 +143,6 @@ export default function Review() {
                 />
               ))}
             </Row>
-            <Chip
-              label="Correct"
-              onPress={() =>
-                setEditing(editing === entry.item.id ? null : entry.item.id)
-              }
-            />
           </Row>
           {editing === entry.item.id ? (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -180,7 +173,7 @@ export default function Review() {
               ))}
             </View>
           ) : null}
-        </View>
+        </Card>
       ))}
       {error ? <T style={{ color: c.danger }}>{error}</T> : null}
     </Screen>

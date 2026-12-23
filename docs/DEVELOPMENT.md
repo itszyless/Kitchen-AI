@@ -70,26 +70,45 @@ npm run check
 npm run test:db
 ```
 
-The first command runs TypeScript, lint and unit tests. Database tests use embedded PostgreSQL with authentication stand-ins. They do not replace tests against a deployed backend. An iOS JavaScript export also does not prove that native camera behavior or store signing works.
+The first command runs TypeScript, lint and unit tests. With a web build running, `node scripts/check-ui.mjs` checks 17 guest flows in a browser (set `COOK_PREVIEW_URL` for another address and `CHROME_PATH` for a specific browser). Database tests use embedded PostgreSQL with authentication stand-ins. They do not replace tests against a deployed backend. An iOS JavaScript export also does not prove that native camera behavior or store signing works.
 
 ## Current limits
 
 - Pantry and other kitchen state are stored on the device. Complete account-based cloud synchronization is unfinished.
 - Google sign-in is enabled on the development backend; full device validation is pending. Independent deployments need their own credentials and redirect configuration. Apple sign-in is deferred.
-- Kitchen AI Plus is currently free. Paid billing is not connected.
+- Kitchen AI Plus is included with every account. There is no billing code in the app.
+- Apple Health and Health Connect are not integrated.
 - Translation coverage and physical-device testing are still being improved.
 - Imported recipes have limited verified dietary metadata, so preference filtering is conservative. Most imports also lack total cooking times. The “Under 20 min” filter includes only known totals below 20 minutes; verified source times are recorded in `src/data/recipeTimes.ts`. Unknown times are not guessed from the cooking instructions.
-- Store submission, account deletion and final privacy documentation remain release work.
+- Store submission remains release work.
+
+## Publish the web app
+
+```sh
+npm run export
+```
+
+This writes a single-page app to `dist/`. `vercel.json` covers Vercel; `public/_redirects` and `public/_headers` cover Netlify and Cloudflare Pages. All unknown paths must serve `index.html`.
+
+1. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example` for the exact names) in the hosting provider's build settings.
+2. In Supabase Authentication, URL Configuration, set the Site URL to the public address and add `https://<your-domain>/auth` to the redirect URLs.
+3. Social networks require an absolute preview image address: replace the `og:image` path in `public/index.html` with the full URL.
 
 ## Data and publishing
 
-TheMealDB recipes are retained for development. **A suitable license must be purchased and its terms checked before publishing the app.** This was deliberately deferred until launch, and is recorded in the [release checklist](docs/RELEASE.md).
+TheMealDB recipes are retained for development. **A suitable license must be purchased and its terms checked before publishing the app.** This was deliberately deferred until launch, and is recorded in the [release checklist](RELEASE.md).
 
-Open Food Facts data and third-party assets retain their respective terms. See [third-party notices](THIRD_PARTY_NOTICES.md). No license for original Kitchen AI code is granted by this README.
+Open Food Facts data and third-party assets retain their respective terms. See [third-party notices](../THIRD_PARTY_NOTICES.md). No license for original Kitchen AI code is granted by this README.
 
 Local environment files, credentials, generated builds and QA account files are excluded from Git.
 
 ## Change history
+
+### December 2026 redesign
+
+Every screen was rebuilt on shared components, with floating navigation on phones, a sidebar and wide layouts on large screens, loading, empty and error states, and motion that respects the reduced motion setting. The preview welcome offer, wheel, sample prices, billing stubs and Health connection screen described in older entries below were removed; they remain in Git history.
+
+The recipe library and languages load on demand, web fonts are compressed and routes are split, which reduced the initial web JavaScript from about 2.4 MB to between 0.6 and 0.9 MB compressed, depending on the page. Search now works in languages that do not use Latin letters. Allergen names were corrected in all languages, a custom allergy that cannot be matched shows a warning, and about 50 everyday foods can be logged offline. Weight-loss plans are not offered under 18 or below a BMI of 18.5.
 
 ### Version 0.4 (in progress)
 

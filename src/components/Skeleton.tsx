@@ -10,6 +10,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
+import { CookingPot } from "lucide-react-native";
 import { useTheme } from "@/theme/useTheme";
 
 /**
@@ -116,18 +117,39 @@ export function SkeletonList({
   );
 }
 
+/** Shown when a photo is missing or cannot be downloaded, for example offline. */
+function PhotoFallback() {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        position: "absolute",
+        inset: 0,
+        backgroundColor: c.soft,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <CookingPot size={30} color={c.muted} strokeWidth={1.6} />
+    </View>
+  );
+}
+
 /** An image that shows a skeleton until it has loaded. */
 export function SkeletonImage({
   style,
   radius = 0,
   ...props
 }: ImageProps & { radius?: number }) {
-  const [loaded, setLoaded] = useState(false);
+  const [state, setState] = useState<"loading" | "shown" | "failed">(
+    props.source ? "loading" : "failed",
+  );
   return (
     <View
       style={[{ overflow: "hidden", borderRadius: radius }, style as ViewStyle]}
     >
-      {!loaded ? (
+      {state === "failed" ? <PhotoFallback /> : null}
+      {state === "loading" ? (
         <Skeleton
           width="100%"
           height="100%"
@@ -139,11 +161,11 @@ export function SkeletonImage({
         {...props}
         transition={200}
         onLoad={(e) => {
-          setLoaded(true);
+          setState("shown");
           props.onLoad?.(e);
         }}
         onError={(e) => {
-          setLoaded(true);
+          setState("failed");
           props.onError?.(e);
         }}
         style={{ width: "100%", height: "100%" }}

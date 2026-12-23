@@ -47,7 +47,10 @@ const result = z.object({
 });
 
 /** Writes a new recipe from the pantry and preferences, then keeps it on this device. */
-export async function createRecipe(request: string, extra: string[] = []): Promise<AIRecipe> {
+export async function createRecipe(
+  request: string,
+  extra: string[] = [],
+): Promise<AIRecipe> {
   const { pantry, preferences: p } = useCook.getState();
   const names = [
     ...new Set([
@@ -64,7 +67,9 @@ export async function createRecipe(request: string, extra: string[] = []): Promi
       preferences: {
         diet: p.diet,
         allergies: [...p.allergies, ...(p.customAllergies ?? [])].slice(0, 30),
-        dislikes: p.dislikes.map((id) => ingredientById[id]?.name ?? id).slice(0, 30),
+        dislikes: p.dislikes
+          .map((id) => ingredientById[id]?.name ?? id)
+          .slice(0, 30),
         skill: p.skill,
         minutes: Math.min(600, Math.max(5, p.minutes || 30)),
         household: Math.min(20, Math.max(1, p.household || 2)),
@@ -79,7 +84,9 @@ export async function createRecipe(request: string, extra: string[] = []): Promi
   const flags = foodFlags(english);
   const declared = [
     ...new Set([
-      ...data.allergens.filter((a): a is Allergen => (allergenList as readonly string[]).includes(a)),
+      ...data.allergens.filter((a): a is Allergen =>
+        (allergenList as readonly string[]).includes(a),
+      ),
       ...flags.allergens,
     ]),
   ];
@@ -87,22 +94,34 @@ export async function createRecipe(request: string, extra: string[] = []): Promi
   const conflict =
     p.allergies.some((a) => declared.includes(a)) ||
     (p.customAllergies ?? []).some((a) => hasCustomAllergy(allNames, a)) ||
-    p.dislikes.some((id) => hasCustomAllergy(allNames, ingredientById[id]?.name ?? id)) ||
-    [...(p.foodPreferences ?? []), ...(p.diet === "Anything" ? [] : [p.diet])].some(
-      (pref) => !fitsPreference(pref, flags),
-    );
+    p.dislikes.some((id) =>
+      hasCustomAllergy(allNames, ingredientById[id]?.name ?? id),
+    ) ||
+    [
+      ...(p.foodPreferences ?? []),
+      ...(p.diet === "Anything" ? [] : [p.diet]),
+    ].some((pref) => !fitsPreference(pref, flags));
   if (conflict)
-    throw new Error("That idea didn’t fit your allergy or diet settings. Please try again.");
+    throw new Error(
+      "That idea didn’t fit your allergy settings. Please try again.",
+    );
   // Nutrition from the app's food table when it recognises most ingredients;
   // otherwise the model's estimate.
   const local = estimateRecipe(
-    data.ingredients.filter((i) => i.grams > 0).map((i) => ({ name: i.en || i.name, measure: `${i.grams} g` })),
+    data.ingredients
+      .filter((i) => i.grams > 0)
+      .map((i) => ({ name: i.en || i.name, measure: `${i.grams} g` })),
     "",
     data.servings,
   );
   const nutrition =
     local.coverage >= 0.75 && local.kcal >= 60
-      ? { kcal: local.kcal, protein: local.protein, carbs: local.carbs, fat: local.fat }
+      ? {
+          kcal: local.kcal,
+          protein: local.protein,
+          carbs: local.carbs,
+          fat: local.fat,
+        }
       : data.nutrition;
   const recipe: AIRecipe = {
     id: `ai-${Date.now().toString(36)}`,
@@ -112,8 +131,16 @@ export async function createRecipe(request: string, extra: string[] = []): Promi
     cuisine: data.cuisine || undefined,
     minutes: data.minutes,
     servings: data.servings,
-    ingredients: data.ingredients.map((i) => ({ name: i.name, amount: i.amount })),
-    steps: data.steps.map((s) => ({ title: s.title, body: s.body, tip: s.tip || undefined, seconds: s.seconds })),
+    ingredients: data.ingredients.map((i) => ({
+      name: i.name,
+      amount: i.amount,
+    })),
+    steps: data.steps.map((s) => ({
+      title: s.title,
+      body: s.body,
+      tip: s.tip || undefined,
+      seconds: s.seconds,
+    })),
     nutrition: { ...nutrition, estimate: true },
     createdAt: Date.now(),
     request: request.trim() || undefined,

@@ -47,7 +47,7 @@ export function ProfileAvatar({ size = 78 }: { size?: number }) {
           height: size,
           borderRadius: size / 2,
           overflow: "hidden",
-          backgroundColor: c.surface,
+          backgroundColor: c.soft,
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -85,7 +85,7 @@ export function ProfileAvatar({ size = 78 }: { size?: number }) {
           borderRadius: badge / 2,
           backgroundColor: c.primary,
           borderWidth: 2.5,
-          borderColor: c.bg,
+          borderColor: c.surface,
           alignItems: "center",
           justifyContent: "center",
         }}

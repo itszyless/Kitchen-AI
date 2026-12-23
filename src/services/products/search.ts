@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-const num = z.coerce.number().finite().nonnegative().optional().catch(undefined);
+const num = z.coerce
+  .number()
+  .finite()
+  .nonnegative()
+  .optional()
+  .catch(undefined);
 const product = z.object({
   code: z.string().regex(/^\d{8,14}$/),
   product_name: z.string().trim().min(1),
@@ -10,7 +15,11 @@ const product = z.object({
     .transform((b) =>
       (Array.isArray(b) ? b : b ? [b] : [])
         .map((x) => x.replace(/^[a-z]{2}:/, "").trim())
-        .filter((x, i, all) => x && all.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i)
+        .filter(
+          (x, i, all) =>
+            x &&
+            all.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i,
+        )
         .slice(0, 2)
         .join(", "),
     ),
@@ -50,9 +59,19 @@ export const productCountries = [
   ["AU", "Australia"],
 ] as const;
 const countryTags: Record<string, string> = {
-  AT: "en:austria", DE: "en:germany", CH: "en:switzerland", GB: "en:united-kingdom",
-  US: "en:united-states", FR: "en:france", IT: "en:italy", ES: "en:spain",
-  NL: "en:netherlands", BE: "en:belgium", PL: "en:poland", CA: "en:canada", AU: "en:australia",
+  AT: "en:austria",
+  DE: "en:germany",
+  CH: "en:switzerland",
+  GB: "en:united-kingdom",
+  US: "en:united-states",
+  FR: "en:france",
+  IT: "en:italy",
+  ES: "en:spain",
+  NL: "en:netherlands",
+  BE: "en:belgium",
+  PL: "en:poland",
+  CA: "en:canada",
+  AU: "en:australia",
 };
 const cache = new Map<string, { at: number; products: SearchProduct[] }>();
 const calls: number[] = [];

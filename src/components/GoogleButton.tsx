@@ -18,11 +18,11 @@ export function GoogleButton({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 56,
+        minHeight: 54,
         backgroundColor: "#FFFFFF",
         borderWidth: 1,
-        borderColor: "#747775",
-        borderRadius: 12,
+        borderColor: "#DADCE0",
+        borderRadius: 28,
         justifyContent: "center",
         paddingHorizontal: 18,
         opacity: disabled ? 0.45 : pressed ? 0.7 : 1,

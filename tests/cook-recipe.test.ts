@@ -1,12 +1,14 @@
 import { expect, it } from "vitest";
 import { formatAmount, ingredientsInStep, scaleMeasure } from "../src/domain/cook-recipe";
-import { stepTitle, stepSeconds, instructionSteps } from "../src/data/recipeLibrary";
+import { stepTitle, stepSeconds, instructionSteps } from "../src/domain/library";
 
 it("formats scaled amounts with kitchen fractions", () => {
   expect(formatAmount(1.5)).toBe("1½");
   expect(formatAmount(0.33)).toBe("⅓");
   expect(formatAmount(12.4)).toBe("12");
   expect(scaleMeasure("2 tbsp", 1.5)).toBe("3 tbsp");
+  expect(scaleMeasure("2 cups", 0.5)).toBe("1 cup");
+  expect(scaleMeasure("1 cup chopped", 2)).toBe("2 cups chopped");
   expect(scaleMeasure("800g", 1.5)).toBe("1200g");
   expect(scaleMeasure("to taste", 2)).toBe("to taste");
 });

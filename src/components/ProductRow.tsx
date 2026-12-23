@@ -34,8 +34,6 @@ export function ProductRow({
         alignItems: "center",
         gap: 14,
         paddingVertical: 10,
-        borderBottomWidth: 1,
-        borderColor: c.border,
         opacity: pressed ? 0.7 : 1,
       })}
     >

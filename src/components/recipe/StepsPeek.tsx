@@ -28,7 +28,7 @@ export function StepsPeek({
                 width: 30,
                 height: 30,
                 borderRadius: 15,
-                backgroundColor: c.surface,
+                backgroundColor: c.soft,
                 alignItems: "center",
                 justifyContent: "center",
               }}

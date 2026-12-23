@@ -26,8 +26,6 @@ export function CountryPicker({
           padding: 16,
           backgroundColor: c.surface,
           borderRadius: 16,
-          borderWidth: 1,
-          borderColor: c.border,
         }}
       >
         <Row style={{ gap: 12 }}>

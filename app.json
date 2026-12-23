@@ -69,7 +69,16 @@
       "favicon": "./assets/images/brand/favicon.png"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "sitemap": false,
+          "asyncRoutes": {
+            "web": "production",
+            "default": false
+          }
+        }
+      ],
       [
         "expo-splash-screen",
         {

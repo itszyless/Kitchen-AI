@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import {
+  AppState,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useKeepAwake } from "expo-keep-awake";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,53 +33,107 @@ import {
   Lightbulb,
   MessageCircleQuestion,
   Plus,
+  SearchX,
   Timer,
+  WifiOff,
   X,
 } from "lucide-react-native";
-import { Screen, Back, T, Button, Empty, Row } from "@/components/ui";
-import { SkeletonImage } from "@/components/Skeleton";
+import { Screen, Back, T, Button, Card, Empty, Row } from "@/components/ui";
+import { SkeletonImage, SkeletonList } from "@/components/Skeleton";
 import { CookSheet } from "@/components/CookSheet";
 import { AskChef } from "@/components/recipe/AskChef";
 import { useAddToMeals } from "@/components/recipe/AddToMeals";
 import { NutritionPanel } from "@/components/recipe/NutritionPanel";
 import { goBack, goHome } from "@/lib/nav";
-import { ingredientsInStep, scaleMeasure, type CookRecipe } from "@/domain/cook-recipe";
+import { photoFor } from "@/lib/photo";
+import {
+  ingredientsInStep,
+  scaleMeasure,
+  type CookRecipe,
+} from "@/domain/cook-recipe";
 import { useCookRecipe, type RecipeSource } from "@/state/use-cook-recipe";
+import { retryLibrary } from "@/state/library";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
-import { cancelTimerAlert, scheduleTimerAlert } from "@/services/timer-notifications";
+import {
+  cancelTimerAlert,
+  scheduleTimerAlert,
+} from "@/services/timer-notifications";
 
 /** Wall clock for event handlers; timers survive the app going to the background. */
 const wallClock = () => Date.now();
-type CookTimer = { id: number; step: number; label: string; total: number; end: number };
+type CookTimer = {
+  id: number;
+  step: number;
+  label: string;
+  total: number;
+  end: number;
+};
 const clock = (s: number) =>
   s >= 3600
     ? `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
     : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const minutesLabel = (s: number) =>
-  s >= 3600 ? `${Math.round((s / 3600) * 10) / 10} h` : `${Math.max(1, Math.round(s / 60))} min`;
+  s >= 3600
+    ? `${Math.round((s / 3600) * 10) / 10} h`
+    : `${Math.max(1, Math.round(s / 60))} min`;
 
 export default function Cooking() {
   useKeepAwake(undefined, { suppressDeactivateWarnings: true });
-  const { id, src, servings: servingParam } = useLocalSearchParams<{
+  const {
+    id,
+    src,
+    servings: servingParam,
+  } = useLocalSearchParams<{
     id: string;
     src?: string;
     servings?: string;
   }>();
-  const source: RecipeSource = src === "library" || src === "ai" ? src : "catalog";
-  const recipe = useCookRecipe(id, source);
+  const source: RecipeSource =
+    src === "library" || src === "ai" ? src : "catalog";
+  const { recipe, loading, failed } = useCookRecipe(id, source);
+  if (loading)
+    return (
+      <Screen>
+        <Back title="Get ready" />
+        <SkeletonList rows={6} thumb={26} />
+      </Screen>
+    );
   if (!recipe)
     return (
       <Screen>
         <Back title="Cooking" />
-        <Empty title="Recipe unavailable" body="Choose a recipe that fits your preferences." />
+        {failed ? (
+          <Empty
+            icon={WifiOff}
+            title="Something went wrong"
+            body="Could not load your recipes. Please check your connection."
+          >
+            <Button secondary label="Try again" onPress={retryLibrary} />
+          </Empty>
+        ) : (
+          <Empty
+            icon={SearchX}
+            title="Recipe unavailable"
+            body="Choose a recipe that fits your preferences."
+          />
+        )}
       </Screen>
     );
-  const servings = Math.min(12, Math.max(1, Number(servingParam) || recipe.servings));
+  const servings = Math.min(
+    12,
+    Math.max(1, Number(servingParam) || recipe.servings),
+  );
   return <CookingSession recipe={recipe} servings={servings} />;
 }
 
-function CookingSession({ recipe, servings }: { recipe: CookRecipe; servings: number }) {
+function CookingSession({
+  recipe,
+  servings,
+}: {
+  recipe: CookRecipe;
+  servings: number;
+}) {
   const [phase, setPhase] = useState<"prep" | "steps" | "done">("prep");
   const [step, setStep] = useState(0);
   const [timers, setTimers] = useState<CookTimer[]>([]);
@@ -80,7 +141,11 @@ function CookingSession({ recipe, servings }: { recipe: CookRecipe; servings: nu
   const completed = useRef(false);
   const factor = servings / recipe.servings;
   const ingredients = useMemo(
-    () => recipe.ingredients.map((i) => ({ ...i, amount: scaleMeasure(i.amount, factor) })),
+    () =>
+      recipe.ingredients.map((i) => ({
+        ...i,
+        amount: scaleMeasure(i.amount, factor),
+      })),
     [recipe.ingredients, factor],
   );
   // Catalog text is translated by the app dictionary; library and AI text
@@ -91,7 +156,9 @@ function CookingSession({ recipe, servings }: { recipe: CookRecipe; servings: nu
       complete();
       completed.current = true;
     }
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    void Haptics.notificationAsync(
+      Haptics.NotificationFeedbackType.Success,
+    ).catch(() => {});
     setPhase("done");
   };
   if (phase === "prep")
@@ -160,7 +227,7 @@ function Prep({
       <Row style={{ gap: 14 }}>
         {recipe.image ? (
           <SkeletonImage
-            source={recipe.image}
+            source={photoFor(recipe.image, 160)}
             contentFit="cover"
             style={{ width: 72, height: 72, borderRadius: 18 }}
           />
@@ -185,10 +252,11 @@ function Prep({
           Gather your ingredients
         </T>
         <T muted size={14}>
-          Tick things off as you set them out. Cooking goes calmer when everything is in reach.
+          Tick things off as you set them out. Cooking goes calmer when
+          everything is in reach.
         </T>
       </View>
-      <View>
+      <Card style={{ paddingVertical: 4, gap: 0 }}>
         {ingredients.map((i, n) => {
           const on = ready.has(n);
           return (
@@ -202,7 +270,7 @@ function Prep({
                 alignItems: "center",
                 gap: 14,
                 paddingVertical: 13,
-                borderBottomWidth: 1,
+                borderTopWidth: n ? 1 : 0,
                 borderColor: c.border,
                 opacity: pressed ? 0.7 : 1,
               })}
@@ -242,8 +310,8 @@ function Prep({
             </Pressable>
           );
         })}
-      </View>
-      <T muted size={13}>
+      </Card>
+      <T muted size={13} style={{ textAlign: "center" }}>
         {ready.size + " of " + ingredients.length}
       </T>
     </Screen>
@@ -274,7 +342,9 @@ function Steps({
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
-  const notificationsEnabled = useCook((s) => s.preferences.notificationsEnabled !== false);
+  const notificationsEnabled = useCook(
+    (s) => s.preferences.notificationsEnabled !== false,
+  );
   const [direction, setDirection] = useState<1 | -1>(1);
   const [tip, setTip] = useState(false);
   const [chef, setChef] = useState(false);
@@ -298,10 +368,14 @@ function Steps({
       sub.remove();
     };
   }, [timers.length]);
-  const finished = timers.filter((t) => t.end <= now && !rang.includes(t.id)).map((t) => t.id);
+  const finished = timers
+    .filter((t) => t.end <= now && !rang.includes(t.id))
+    .map((t) => t.id);
   useEffect(() => {
     if (!finished.length) return;
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+    void Haptics.notificationAsync(
+      Haptics.NotificationFeedbackType.Warning,
+    ).catch(() => {});
     // Remember which timers have already buzzed so each rings once.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setRang((r) => [...r, ...finished]);
@@ -323,10 +397,16 @@ function Steps({
       total: seconds,
       end: wallClock() + seconds * 1000,
     };
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(
+      () => {},
+    );
     setNow(wallClock());
     setTimers((list) => [...list, timer]);
-    void scheduleTimerAlert(timer.end, `${recipe.title}: ${timer.label}`, notificationsEnabled)
+    void scheduleTimerAlert(
+      timer.end,
+      `${recipe.title}: ${timer.label}`,
+      notificationsEnabled,
+    )
       .then((alert) => {
         if (alert) alerts.current.set(timer.id, alert);
       })
@@ -344,9 +424,18 @@ function Steps({
     const end = Math.max(timer.end, wallClock()) + 60_000;
     removeTimer(id);
     setRang((r) => r.filter((x) => x !== id));
-    const next = { ...timer, id: nextId.current++, end, total: timer.total + 60 };
+    const next = {
+      ...timer,
+      id: nextId.current++,
+      end,
+      total: timer.total + 60,
+    };
     setTimers((list) => [...list, next]);
-    void scheduleTimerAlert(end, `${recipe.title}: ${timer.label}`, notificationsEnabled)
+    void scheduleTimerAlert(
+      end,
+      `${recipe.title}: ${timer.label}`,
+      notificationsEnabled,
+    )
       .then((alert) => {
         if (alert) alerts.current.set(next.id, alert);
       })
@@ -360,6 +449,21 @@ function Steps({
     setTip(false);
     setStep((s) => s + delta);
   };
+  // Arrow keys turn the page on a laptop in the kitchen.
+  const goRef = useRef(go);
+  useEffect(() => {
+    goRef.current = go;
+  });
+  const blocked = chef || custom;
+  useEffect(() => {
+    if (Platform.OS !== "web" || blocked) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") goRef.current(1);
+      if (e.key === "ArrowLeft") goRef.current(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [blocked]);
   const swipe = Gesture.Pan()
     .runOnJS(true)
     .activeOffsetX([-24, 24])
@@ -371,10 +475,27 @@ function Steps({
   const stepTimer = timers.find((t) => t.step === step && t.end > now);
   const entering = reduce
     ? undefined
-    : (direction === 1 ? FadeInRight : FadeInLeft).springify().damping(22).stiffness(220);
+    : (direction === 1 ? FadeInRight : FadeInLeft)
+        .springify()
+        .damping(22)
+        .stiffness(220);
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: Math.max(insets.top, 16) }}>
-      <Row style={{ paddingHorizontal: 16, gap: 12 }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: c.bg,
+        paddingTop: Math.max(insets.top, 16),
+      }}
+    >
+      <Row
+        style={{
+          width: "100%",
+          maxWidth: 680,
+          alignSelf: "center",
+          paddingHorizontal: 20,
+          gap: 12,
+        }}
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Leave cooking mode"
@@ -404,14 +525,26 @@ function Steps({
       <GestureDetector gesture={swipe}>
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={{ padding: 20, paddingBottom: 32, gap: 20, maxWidth: 640, width: "100%", alignSelf: "center" }}
+          contentContainerStyle={{
+            padding: 20,
+            paddingBottom: 32,
+            gap: 20,
+            maxWidth: 680,
+            width: "100%",
+            alignSelf: "center",
+          }}
           showsVerticalScrollIndicator={false}
         >
           <Animated.View key={step} entering={entering} style={{ gap: 18 }}>
             <T muted size={13} bold style={{ letterSpacing: 1 }}>
               {"STEP " + (step + 1) + " OF " + recipe.steps.length}
             </T>
-            <T bold size={30} original={literal} style={{ letterSpacing: -0.6, lineHeight: 36 }}>
+            <T
+              bold
+              size={30}
+              original={literal}
+              style={{ letterSpacing: -0.6, lineHeight: 36 }}
+            >
               {current.title}
             </T>
             {uses.length ? (
@@ -477,8 +610,16 @@ function Steps({
               />
             ) : null}
             <Row style={{ gap: 10 }}>
-              <SmallAction icon={MessageCircleQuestion} label="Ask the chef" onPress={() => setChef(true)} />
-              <SmallAction icon={Plus} label="Custom timer" onPress={() => setCustom(true)} />
+              <SmallAction
+                icon={MessageCircleQuestion}
+                label="Ask the chef"
+                onPress={() => setChef(true)}
+              />
+              <SmallAction
+                icon={Plus}
+                label="Custom timer"
+                onPress={() => setCustom(true)}
+              />
             </Row>
           </Animated.View>
         </ScrollView>
@@ -486,7 +627,14 @@ function Steps({
       {timers.length ? (
         <Animated.View
           layout={LinearTransition.springify().damping(20)}
-          style={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8 }}
+          style={{
+            width: "100%",
+            maxWidth: 680,
+            alignSelf: "center",
+            paddingHorizontal: 20,
+            paddingBottom: 8,
+            gap: 8,
+          }}
         >
           {timers.map((t) => (
             <TimerCard
@@ -502,12 +650,13 @@ function Steps({
       ) : null}
       <Row
         style={{
-          paddingHorizontal: 16,
-          paddingTop: 10,
+          width: "100%",
+          maxWidth: 680,
+          alignSelf: "center",
+          paddingHorizontal: 20,
+          paddingTop: 12,
           paddingBottom: Math.max(insets.bottom, 16),
           gap: 10,
-          borderTopWidth: 1,
-          borderColor: c.border,
         }}
       >
         <Pressable
@@ -535,8 +684,19 @@ function Steps({
           />
         </View>
       </Row>
-      <CookSheet visible={custom} onClose={() => setCustom(false)} title="Set a timer">
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingBottom: 8 }}>
+      <CookSheet
+        visible={custom}
+        onClose={() => setCustom(false)}
+        title="Set a timer"
+      >
+        <View
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            gap: 10,
+            paddingBottom: 8,
+          }}
+        >
           {[1, 2, 3, 5, 8, 10, 12, 15, 20, 25, 30, 45, 60, 90].map((m) => (
             <Pressable
               key={m}
@@ -562,7 +722,11 @@ function Steps({
           ))}
         </View>
       </CookSheet>
-      <CookSheet visible={chef} onClose={() => setChef(false)} title="Ask the chef">
+      <CookSheet
+        visible={chef}
+        onClose={() => setChef(false)}
+        title="Ask the chef"
+      >
         <AskChef recipe={recipe} step={step} compact />
       </CookSheet>
     </View>
@@ -573,12 +737,27 @@ function Segment({ filled }: { filled: boolean }) {
   const c = useTheme();
   const progress = useSharedValue(filled ? 1 : 0);
   useEffect(() => {
-    progress.set(withTiming(filled ? 1 : 0, { duration: 280, easing: Easing.out(Easing.cubic) }));
+    progress.set(
+      withTiming(filled ? 1 : 0, {
+        duration: 280,
+        easing: Easing.out(Easing.cubic),
+      }),
+    );
   }, [filled, progress]);
   const fill = useAnimatedStyle(() => ({ width: `${progress.get() * 100}%` }));
   return (
-    <View style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: c.border, overflow: "hidden" }}>
-      <Animated.View style={[{ height: 5, borderRadius: 3, backgroundColor: c.text }, fill]} />
+    <View
+      style={{
+        flex: 1,
+        height: 5,
+        borderRadius: 3,
+        backgroundColor: c.soft,
+        overflow: "hidden",
+      }}
+    >
+      <Animated.View
+        style={[{ height: 5, borderRadius: 3, backgroundColor: c.text }, fill]}
+      />
     </View>
   );
 }
@@ -605,8 +784,7 @@ function SmallAction({
         gap: 8,
         minHeight: 48,
         borderRadius: 24,
-        borderWidth: 1.5,
-        borderColor: c.border,
+        backgroundColor: c.surface,
         transform: [{ scale: pressed ? 0.97 : 1 }],
       })}
     >
@@ -653,7 +831,15 @@ function TimerCard({
       }}
     >
       <Svg width={40} height={40} viewBox="0 0 40 40">
-        <Circle cx={20} cy={20} r={r} stroke={done ? c.onPrimary : c.border} strokeWidth={4} fill="none" opacity={done ? 0.3 : 1} />
+        <Circle
+          cx={20}
+          cy={20}
+          r={r}
+          stroke={done ? c.onPrimary : c.border}
+          strokeWidth={4}
+          fill="none"
+          opacity={done ? 0.3 : 1}
+        />
         <Circle
           cx={20}
           cy={20}
@@ -668,10 +854,23 @@ function TimerCard({
         />
       </Svg>
       <View style={{ flex: 1 }}>
-        <T bold size={20} original style={{ color: done ? c.onPrimary : c.text, fontVariant: ["tabular-nums"] }}>
+        <T
+          bold
+          size={20}
+          original
+          style={{
+            color: done ? c.onPrimary : c.text,
+            fontVariant: ["tabular-nums"],
+          }}
+        >
           {done ? "0:00" : clock(left)}
         </T>
-        <T size={12} numberOfLines={1} original={literal} style={{ color: done ? c.onPrimary : c.muted }}>
+        <T
+          size={12}
+          numberOfLines={1}
+          original={literal}
+          style={{ color: done ? c.onPrimary : c.muted }}
+        >
           {done ? "Time’s up · " + timer.label : timer.label}
         </T>
       </View>
@@ -684,7 +883,7 @@ function TimerCard({
           height: 36,
           borderRadius: 18,
           justifyContent: "center",
-          backgroundColor: done ? "rgba(255,255,255,0.2)" : c.bg,
+          backgroundColor: done ? "rgba(128,128,128,0.35)" : c.soft,
           opacity: pressed ? 0.7 : 1,
         })}
       >
@@ -703,11 +902,15 @@ function TimerCard({
           borderRadius: 18,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: done ? "rgba(255,255,255,0.2)" : c.bg,
+          backgroundColor: done ? "rgba(128,128,128,0.35)" : c.soft,
           opacity: pressed ? 0.7 : 1,
         })}
       >
-        {done ? <Check size={18} color={c.onPrimary} /> : <X size={18} color={c.text} />}
+        {done ? (
+          <Check size={18} color={c.onPrimary} />
+        ) : (
+          <X size={18} color={c.text} />
+        )}
       </Pressable>
     </Animated.View>
   );
@@ -715,7 +918,13 @@ function TimerCard({
 
 /* ------------------------------------------------------------ Finished */
 
-function Finished({ recipe, timers }: { recipe: CookRecipe; timers: CookTimer[] }) {
+function Finished({
+  recipe,
+  timers,
+}: {
+  recipe: CookRecipe;
+  timers: CookTimer[];
+}) {
   const c = useTheme();
   const meals = useAddToMeals(recipe, { primary: true });
   const cookedMinutes = timers.reduce((sum, t) => sum + t.total, 0) / 60;
@@ -725,12 +934,19 @@ function Finished({ recipe, timers }: { recipe: CookRecipe; timers: CookTimer[] 
       footer={
         <View style={{ gap: 10 }}>
           {meals.button}
-          <Button secondary={!!recipe.nutrition} label="Back to my kitchen" onPress={() => goHome()} />
+          <Button
+            secondary={!!recipe.nutrition}
+            label="Back to my kitchen"
+            onPress={() => goHome()}
+          />
         </View>
       }
     >
       <Confetti />
-      <Animated.View entering={FadeInDown.delay(120).springify().damping(16)} style={{ gap: 14, paddingTop: 40 }}>
+      <Animated.View
+        entering={FadeInDown.delay(120).springify().damping(16)}
+        style={{ gap: 14, paddingTop: 40 }}
+      >
         <View
           style={{
             width: 76,
@@ -756,7 +972,10 @@ function Finished({ recipe, timers }: { recipe: CookRecipe; timers: CookTimer[] 
         ) : null}
       </Animated.View>
       {recipe.nutrition ? (
-        <Animated.View entering={FadeInDown.delay(260).springify().damping(18)} style={{ gap: 10 }}>
+        <Animated.View
+          entering={FadeInDown.delay(260).springify().damping(18)}
+          style={{ gap: 10 }}
+        >
           <T bold size={20}>
             Track what you eat
           </T>
@@ -778,7 +997,14 @@ function Finished({ recipe, timers }: { recipe: CookRecipe; timers: CookTimer[] 
   );
 }
 
-const confettiColors = ["#FF6B6B", "#FFC94D", "#4DD599", "#4DA3FF", "#B57BFF", "#FF8FC7"];
+const confettiColors = [
+  "#FF6B6B",
+  "#FFC94D",
+  "#4DD599",
+  "#4DA3FF",
+  "#B57BFF",
+  "#FF8FC7",
+];
 function Confetti() {
   const reduce = useReducedMotion();
   const { width } = useWindowDimensions();
@@ -796,7 +1022,17 @@ function Confetti() {
   );
   if (reduce) return null;
   return (
-    <View pointerEvents="none" style={{ position: "absolute", top: 0, left: -20, right: -20, height: 420, zIndex: 10 }}>
+    <View
+      style={{
+        pointerEvents: "none",
+        position: "absolute",
+        top: 0,
+        left: -20,
+        right: -20,
+        height: 420,
+        zIndex: 10,
+      }}
+    >
       {pieces.map((p, n) => (
         <Piece key={n} {...p} width={Math.min(width, 640)} />
       ))}
@@ -822,7 +1058,12 @@ function Piece({
 }) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.set(withDelay(delay, withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) })));
+    t.set(
+      withDelay(
+        delay,
+        withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) }),
+      ),
+    );
   }, [delay, t]);
   const style = useAnimatedStyle(() => {
     const v = t.get();
@@ -838,7 +1079,13 @@ function Piece({
   return (
     <Animated.View
       style={[
-        { position: "absolute", width: size, height: size * 1.6, borderRadius: 2, backgroundColor: color },
+        {
+          position: "absolute",
+          width: size,
+          height: size * 1.6,
+          borderRadius: 2,
+          backgroundColor: color,
+        },
         style,
       ]}
     />

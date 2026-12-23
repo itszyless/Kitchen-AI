@@ -20,7 +20,11 @@ const looksLikeCopy = (v) =>
   !/^(SF|data:|image\/|application\/|\*\.)/.test(v) &&
   !/[|\\]/.test(v) && // regular expressions
   !/^[\w.-]+\/[\w./-]*$/.test(v) && // paths and hosts
-  !/^M[\d.\s]+[LHVCZA]/.test(v); // SVG paths
+  !/^M[\d.\s]+[LHVCZA]/.test(v) && // SVG paths
+  !/^(rotate|url|meta)[([]/.test(v) && // SVG and DOM references
+  !/^[a-z]+[-:]?\{0\}/.test(v) && // generated ids such as "week-{0}"
+  !/^\{0\}(\/|kg$|lb$|leaf$)/.test(v) && // paths and unit suffixes
+  !/^(cook-translation|\(pointer)/.test(v);
 const propNames = new Set([
   "pathname", "name", "id", "key", "testID", "nativeID", "contentFit",
   "keyboardType", "autoCapitalize", "textContentType", "autoComplete",

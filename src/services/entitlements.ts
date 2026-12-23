@@ -7,10 +7,9 @@ export const entitlements: Entitlements = {
   mealPlanning: true,
 };
 export const membership = {
-  mode: "free-preview" as const,
+  /** Every signed-in account has Plus today. There is no billing in this build. */
+  mode: "included" as const,
   label: "Kitchen AI Plus",
-  billingEnabled: false,
-  entitlementId: "cook_pro",
 };
 export type Retailer = {
   id: string;
@@ -21,6 +20,6 @@ export type Retailer = {
 };
 export const retailers: Retailer[] = [];
 
-// All accounts currently receive Plus at no charge. Replace this source with verified billing entitlements when billing is introduced.
-export const substitutionLimit = (plus = membership.mode === "free-preview") =>
+// Replace this source with verified store entitlements if billing is introduced.
+export const substitutionLimit = (plus = membership.mode === "included") =>
   plus ? 5 : 2;

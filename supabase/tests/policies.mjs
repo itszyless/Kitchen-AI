@@ -34,6 +34,14 @@ const recipe = (await db.query(`insert into public.recipes(author_id,title,servi
 await db.exec(`insert into public.recipe_steps(recipe_id,position,title,body) values('${recipe}',1,'Prep','Wash vegetables');select set_config('request.jwt.claim.sub','${b}',false);`);
 assert.equal((await db.query('select * from public.recipes')).rows.length, 0);
 assert.equal((await db.query('select * from public.recipe_steps')).rows.length, 0);
+// Another account can neither add to, change nor remove the draft's steps.
+await assert.rejects(db.exec(`insert into public.recipe_steps(recipe_id,position,title,body) values('${recipe}',2,'x','x')`));
+assert.equal((await db.query(`update public.recipe_steps set title='x' returning *`)).rows.length, 0);
+assert.equal((await db.query(`delete from public.recipe_steps returning *`)).rows.length, 0);
+await db.exec(`select set_config('request.jwt.claim.sub','${a}',false)`);
+assert.equal((await db.query('select * from public.recipe_steps')).rows.length, 1);
+assert.equal((await db.query(`update public.recipe_steps set title='Prep' returning *`)).rows.length, 1);
+await db.exec(`select set_config('request.jwt.claim.sub','${b}',false)`);
 await assert.rejects(db.exec(`insert into public.recipe_saves(user_id,recipe_id) values('${b}','${recipe}')`));
 await assert.rejects(db.exec(`insert into storage.objects(bucket_id,name) values('scan-images','${a}/photo.jpg')`));
 await db.exec(`insert into storage.objects(bucket_id,name) values('scan-images','${b}/photo.jpg');select set_config('request.jwt.claim.sub','${a}',false);`);
@@ -49,5 +57,5 @@ await db.exec(`select set_config('request.jwt.claim.sub','${b}',false);`);
 assert.equal((await db.query('select public.reserve_ai_call() as allowed')).rows[0].allowed,true);
 await db.exec(`reset role;update public.ai_daily_usage set calls=99 where user_id='${a}';set role authenticated;select set_config('request.jwt.claim.sub','${b}',false);`);
 assert.equal((await db.query('select public.reserve_ai_call() as allowed')).rows[0].allowed,false);
-console.log('PASS: both migrations execute; 12 foundation policy assertions plus AI access, per-user and global quota assertions passed. Auth/storage are local test doubles.');
+console.log('PASS: the migrations execute; 18 foundation policy assertions plus AI access, per-user and global quota assertions passed. Auth/storage are local test doubles.');
 await db.close();

@@ -20,7 +20,7 @@ RECIPES THAT FIT WHAT YOU HAVE
 Browse almost 800 recipes with photos. See how many ingredients you already own, and filter by meal, cuisine, diet and time. Combine as many filters as you like.
 
 EVERY CALORIE, EVERY MACRO
-A clear home screen shows calories left today plus protein, carbs and fat. Log a recipe you cooked in one tap, search foods, or add something quickly by hand.
+A clear diary shows calories left today plus protein, carbs and fat. Log a recipe you cooked in one tap, search foods, or add something quickly by hand.
 
 A PLAN MADE FOR YOU
 Answer a few questions about your goal, body and activity. Kitchen AI calculates a daily calorie and macro target with the Mifflin-St Jeor formula and shows a steady path toward your goal.
@@ -37,8 +37,8 @@ Missing ingredients go straight to your list, and bought items move into your pa
 PRIVACY
 Your pantry, diary and goals stay on your phone. An account is optional and only needed for AI features. No ads, no tracking.
 
-KITCHEN AI PLUS
-Kitchen AI is free to use. Plus is an optional subscription with more AI scans and smart swaps. Prices are shown before you buy. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period in your store account settings.
+FREE TO USE
+All features are free. AI features need a free account and have daily limits.
 
 Kitchen AI is a cooking and tracking tool, not medical advice. AI and allergen labels can be wrong; always check product labels if you have allergies.
 
@@ -63,7 +63,7 @@ REZEPTE, DIE ZU DEINEM VORRAT PASSEN
 Fast 800 Rezepte mit Fotos. Du siehst, wie viele Zutaten du schon hast, und filterst nach Mahlzeit, Küche, Ernährungsform und Zeit. Kombiniere so viele Filter, wie du willst.
 
 JEDE KALORIE, JEDES MAKRO
-Der Startbildschirm zeigt, wie viele Kalorien heute übrig sind, dazu Protein, Kohlenhydrate und Fett. Gekochte Rezepte trägst du mit einem Tipp ein, Lebensmittel suchst du oder fügst sie schnell von Hand hinzu.
+Das Tagebuch zeigt, wie viele Kalorien heute übrig sind, dazu Protein, Kohlenhydrate und Fett. Gekochte Rezepte trägst du mit einem Tipp ein, Lebensmittel suchst du oder fügst sie schnell von Hand hinzu.
 
 EIN PLAN FÜR DICH
 Beantworte ein paar Fragen zu Ziel, Körper und Aktivität. Kitchen AI berechnet dein tägliches Kalorien- und Makroziel mit der Mifflin-St-Jeor-Formel und zeigt einen gleichmäßigen Weg zu deinem Ziel.
@@ -80,8 +80,8 @@ Fehlende Zutaten landen direkt auf deiner Liste, gekaufte wandern in deinen Vorr
 DATENSCHUTZ
 Vorrat, Tagebuch und Ziele bleiben auf deinem Handy. Ein Konto ist optional und nur für KI-Funktionen nötig. Keine Werbung, kein Tracking.
 
-KITCHEN AI PLUS
-Kitchen AI ist kostenlos nutzbar. Plus ist ein optionales Abo mit mehr KI-Scans und Alternativen. Preise siehst du vor dem Kauf. Abos verlängern sich automatisch, wenn du sie nicht spätestens 24 Stunden vor Ende des Zeitraums in deinen Store-Einstellungen kündigst.
+KOSTENLOS
+Alle Funktionen sind kostenlos. KI-Funktionen brauchen ein kostenloses Konto und haben tägliche Limits.
 
 Kitchen AI ist ein Koch- und Tracking-Werkzeug, keine medizinische Beratung. KI und Allergen-Hinweise können falsch sein; prüfe bei Allergien immer die Verpackung.
 

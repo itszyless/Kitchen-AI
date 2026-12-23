@@ -1,7 +1,6 @@
 import { setupProgress } from "@/domain/flow";
 import { useMemo, useState } from "react";
 import { View, Pressable } from "react-native";
-import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import Animated, {
   FadeIn,
@@ -20,14 +19,10 @@ import {
   Footprints,
   Bike,
   Dumbbell,
-  Link2,
-  Heart,
-  Check,
   User,
   UserRound,
   Users,
 } from "lucide-react-native";
-import appIcon from "../../assets/images/brand/icon-light.png";
 import {
   Screen,
   T,
@@ -36,6 +31,7 @@ import {
   Choice,
   Progress,
   IconButton,
+  Segmented,
 } from "@/components/ui";
 import { Ruler } from "@/components/Ruler";
 import { GoalChart, goalColors } from "@/components/GoalChart";
@@ -46,6 +42,7 @@ import {
   Body,
   GoalKind,
   dailyGoal,
+  lowestHealthyWeight,
   weeksToTarget,
   paces,
   kgToLb,
@@ -53,9 +50,9 @@ import {
   cmToIn,
   inToCm,
 } from "@/domain/goals";
+import { useLanguage } from "@/i18n";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
-import { healthName, requestHealth } from "@/services/health";
 
 type StepId =
   | "goal"
@@ -65,8 +62,7 @@ type StepId =
   | "target"
   | "activity"
   | "pace"
-  | "plan"
-  | "health";
+  | "plan";
 
 const goalChoices: {
   id: GoalKind;
@@ -151,7 +147,8 @@ export default function Setup() {
   const setUnits = useCook((s) => s.setUnits);
   const setBody = useCook((s) => s.setBody);
   const setGoals = useCook((s) => s.setGoals);
-  const setHealthRequested = useCook((s) => s.setHealthRequested);
+  const finishOnboarding = useCook((s) => s.finishOnboarding);
+  const language = useLanguage((s) => s.active);
   const knownSex = p.gender === "Male" || p.gender === "Female";
   const [goal, setGoal] = useState<GoalKind | null>(saved?.goal ?? null);
   const [sex, setSex] = useState<Body["sex"] | null>(
@@ -166,8 +163,12 @@ export default function Setup() {
   const [pace, setPace] = useState<number>(saved?.pace ?? 0.5);
   const [index, setIndex] = useState(0);
   const [backward, setBackward] = useState(false);
-  const [healthMessage, setHealthMessage] = useState("");
   const [startedAt] = useState(() => Date.now());
+  // Weight targets are for adults. Younger cooks get balanced daily goals.
+  const adult = !p.age || p.age >= 18;
+  const goals = adult
+    ? goalChoices
+    : goalChoices.filter((g) => g.id === "healthier" || g.id === "maintain");
   const directional = goal === "lose" || goal === "gain";
   const steps: StepId[] = useMemo(
     () =>
@@ -180,9 +181,8 @@ export default function Setup() {
         "activity",
         ...(directional ? ["pace"] : []),
         "plan",
-        ...(editing ? [] : ["health"]),
       ] as StepId[],
-    [knownSex, directional, editing],
+    [knownSex, directional],
   );
   const step = steps[Math.min(index, steps.length - 1)];
   const imperial = units === "imperial";
@@ -198,7 +198,7 @@ export default function Setup() {
   const plan = dailyGoal(body);
   const weeks = weeksToTarget(body, directional ? targetKg : null);
   const targetDate = weeks
-    ? new Date(startedAt + weeks * 7 * 86400000).toLocaleDateString("en-US", {
+    ? new Date(startedAt + weeks * 7 * 86400000).toLocaleDateString(language, {
         month: "long",
         day: "numeric",
       })
@@ -209,6 +209,7 @@ export default function Setup() {
       : goal === "gain"
         ? goalColors.gain
         : goalColors.maintain;
+  const lowestTarget = lowestHealthyWeight(heightCm);
   const weightLabel = (kg: number) =>
     imperial ? `${Math.round(kgToLb(kg))} lb` : `${Math.round(kg)} kg`;
   const canContinue =
@@ -220,7 +221,7 @@ export default function Setup() {
           ? Boolean(activity)
           : step === "target"
             ? goal === "lose"
-              ? targetKg < weightKg
+              ? targetKg < weightKg && targetKg >= lowestTarget
               : targetKg > weightKg
             : true;
   const go = (delta: number) => {
@@ -230,56 +231,33 @@ export default function Setup() {
       if (router.canGoBack()) router.back();
       return;
     }
-    if (steps[index] === "plan" && delta > 0) {
-      setBody(body, directional ? targetKg : null);
-      setGoals({
-        kcal: plan.kcal,
-        protein: plan.protein,
-        carbs: plan.carbs,
-        fat: plan.fat,
-      });
-    }
     if (steps[index] === "target" && delta > 0) {
       // keep pace sensible for small differences
       if (Math.abs(weightKg - targetKg) < 3) setPace(0.25);
     }
     setIndex((i) => Math.max(0, Math.min(steps.length - 1, i + delta)));
   };
-  const finish = () => {
-    if (editing) {
-      if (router.canGoBack()) router.back();
-      else router.replace("/");
-    } else router.replace("/offer");
+  const savePlan = () => {
+    setBody(body, directional ? targetKg : null);
+    setGoals({
+      kcal: plan.kcal,
+      protein: plan.protein,
+      carbs: plan.carbs,
+      fat: plan.fat,
+    });
   };
   const unitToggle = (
-    <Row
-      style={{
-        alignSelf: "center",
-        backgroundColor: c.surface,
-        borderRadius: 999,
-        padding: 4,
-        gap: 0,
-      }}
-    >
-      {(["metric", "imperial"] as const).map((u) => (
-        <Pressable
-          key={u}
-          accessibilityRole="button"
-          accessibilityState={{ selected: units === u }}
-          onPress={() => setUnits(u)}
-          style={{
-            paddingHorizontal: 18,
-            paddingVertical: 8,
-            borderRadius: 999,
-            backgroundColor: units === u ? c.bg : "transparent",
-          }}
-        >
-          <T size={14} style={{ fontWeight: units === u ? "700" : "500" }}>
-            {u === "metric" ? "Metric" : "Imperial"}
-          </T>
-        </Pressable>
-      ))}
-    </Row>
+    <View style={{ width: 240, alignSelf: "center" }}>
+      <Segmented
+        label="Units"
+        options={[
+          { value: "metric", label: "Metric" },
+          { value: "imperial", label: "Imperial" },
+        ]}
+        value={units}
+        onChange={setUnits}
+      />
+    </View>
   );
   const bigValue = (text: string) => (
     <T
@@ -317,59 +295,33 @@ export default function Setup() {
       "Your daily plan is ready",
       "Based on your answers. You can change it anytime.",
     ],
-    health: [
-      `Connect ${healthName}`,
-      "Bring your activity and weight into Kitchen AI.",
-    ],
   };
   const [title, subtitle] = titles[step];
   return (
     <Screen
       style={{ flexGrow: 1, gap: 18 }}
       footer={
-        step === "health" ? (
-          <>
-            <Button
-              label={healthMessage ? "Continue" : "Connect"}
-              onPress={async () => {
-                if (healthMessage) return finish();
-                setHealthRequested(true);
-                const status = await requestHealth();
-                if (status.available) finish();
-                else
-                  setHealthMessage(
-                    status.reason + " We’ll ask again once it’s ready.",
-                  );
-              }}
-            />
-            {!healthMessage ? (
-              <Button secondary label="Not now" onPress={finish} />
-            ) : null}
-          </>
-        ) : (
-          <Button
-            label={
-              step === "plan"
-                ? editing
-                  ? "Save my plan"
-                  : "Let’s get started"
-                : "Continue"
-            }
-            disabled={!canContinue}
-            onPress={() => {
-              if (editing && step === "plan") {
-                setBody(body, directional ? targetKg : null);
-                setGoals({
-                  kcal: plan.kcal,
-                  protein: plan.protein,
-                  carbs: plan.carbs,
-                  fat: plan.fat,
-                });
-                finish();
-              } else go(1);
-            }}
-          />
-        )
+        <Button
+          label={
+            step === "plan"
+              ? editing
+                ? "Save my plan"
+                : "Let’s get started"
+              : "Continue"
+          }
+          disabled={!canContinue}
+          onPress={() => {
+            if (editing && step === "plan") {
+              savePlan();
+              if (router.canGoBack()) router.back();
+              else router.replace("/");
+            } else if (step === "plan") {
+              savePlan();
+              finishOnboarding();
+              router.replace("/");
+            } else go(1);
+          }}
+        />
       }
     >
       <Row>
@@ -395,20 +347,18 @@ export default function Setup() {
         }
         style={{ flexGrow: 1, gap: 16 }}
       >
-        {step !== "health" ? (
-          <View style={{ gap: 6, marginTop: 8 }}>
-            <T bold size={32} accessibilityRole="header">
-              {title}
-            </T>
-            <T muted size={16}>
-              {subtitle}
-            </T>
-          </View>
-        ) : null}
+        <View style={{ gap: 6, marginTop: 8 }}>
+          <T bold size={32} accessibilityRole="header">
+            {title}
+          </T>
+          <T muted size={16}>
+            {subtitle}
+          </T>
+        </View>
 
         {step === "goal" ? (
           <View style={{ gap: 10, paddingTop: 8 }}>
-            {goalChoices.map((g) => (
+            {goals.map((g) => (
               <Choice
                 key={g.id}
                 title={g.title}
@@ -507,9 +457,13 @@ export default function Setup() {
             )}
             {step === "target" && !canContinue ? (
               <T muted size={14} style={{ textAlign: "center" }}>
-                {goal === "lose"
-                  ? "Choose a weight below your current one."
-                  : "Choose a weight above your current one."}
+                {goal === "lose" && weightKg <= lowestTarget
+                  ? "That is below the healthy range for your height."
+                  : goal === "lose" && targetKg < lowestTarget
+                    ? "That is below the healthy range for your height."
+                    : goal === "lose"
+                      ? "Choose a weight below your current one."
+                      : "Choose a weight above your current one."}
               </T>
             ) : null}
           </View>
@@ -556,8 +510,9 @@ export default function Setup() {
                       alignItems: "center",
                       paddingVertical: 16,
                       borderRadius: 20,
-                      borderWidth: active ? 2 : 1.5,
-                      borderColor: active ? c.primary : c.border,
+                      backgroundColor: c.surface,
+                      borderWidth: 2,
+                      borderColor: active ? c.primary : "transparent",
                       gap: 2,
                     }}
                   >
@@ -582,7 +537,7 @@ export default function Setup() {
                   gap: 10,
                 }}
               >
-                <T bold size={16} original>
+                <T bold size={16}>
                   {`${weightLabel(targetKg)} by ${targetDate}`}
                 </T>
                 <GoalChart
@@ -625,8 +580,7 @@ export default function Setup() {
               style={{
                 alignSelf: "stretch",
                 borderRadius: 24,
-                borderWidth: 1.5,
-                borderColor: c.border,
+                backgroundColor: c.surface,
                 padding: 18,
                 gap: 14,
               }}
@@ -635,7 +589,7 @@ export default function Setup() {
                 <T muted size={13}>
                   Your journey
                 </T>
-                <T bold size={18} original>
+                <T bold size={18}>
                   {targetDate
                     ? `${weightLabel(targetKg)} by ${targetDate}`
                     : `Stay around ${weightLabel(weightKg)}`}
@@ -710,8 +664,7 @@ export default function Setup() {
                   style={{
                     flex: 1,
                     borderRadius: 20,
-                    borderWidth: 1.5,
-                    borderColor: c.border,
+                    backgroundColor: c.surface,
                     padding: 14,
                     gap: 8,
                   }}
@@ -735,8 +688,8 @@ export default function Setup() {
                 </Animated.View>
               ))}
             </Row>
-            <T muted size={14} original>
-              {`Maintenance: ${plan.maintenance.toLocaleString("en-US")} kcal a day`}
+            <T muted size={14}>
+              {`Maintenance: ${plan.maintenance.toLocaleString(language)} kcal a day`}
             </T>
             {plan.limited ? (
               <T muted size={14} style={{ textAlign: "center" }}>
@@ -747,75 +700,6 @@ export default function Setup() {
             <T muted size={13} style={{ textAlign: "center" }}>
               Estimated with the Mifflin-St Jeor equation and your activity
               level. This is a starting point, not medical advice.
-            </T>
-          </View>
-        ) : null}
-
-        {step === "health" ? (
-          <View style={{ flexGrow: 1, justifyContent: "center", gap: 28 }}>
-            <Row style={{ justifyContent: "center", gap: 16 }}>
-              <Image
-                source={appIcon}
-                style={{
-                  width: 96,
-                  height: 96,
-                  borderRadius: 24,
-                  borderWidth: 1.5,
-                  borderColor: c.border,
-                }}
-              />
-              <Link2 size={30} color={c.muted} />
-              <View
-                style={{
-                  width: 96,
-                  height: 96,
-                  borderRadius: 24,
-                  borderWidth: 1.5,
-                  borderColor: c.border,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: c.bg,
-                }}
-              >
-                <Heart size={46} color="#FF375F" fill="#FF375F" />
-              </View>
-            </Row>
-            <View style={{ gap: 8 }}>
-              <T bold size={30} style={{ textAlign: "center" }}>
-                {title}
-              </T>
-              <T muted size={16} style={{ textAlign: "center" }}>
-                {subtitle}
-              </T>
-            </View>
-            <View style={{ gap: 16 }}>
-              {[
-                "Save the meals you log with calories and macros",
-                "See calories burned next to what you’ve eaten",
-                "Keep your goal in step with your latest weight",
-              ].map((line) => (
-                <Row key={line} style={{ gap: 14 }}>
-                  <View
-                    style={{
-                      width: 30,
-                      height: 30,
-                      borderRadius: 15,
-                      backgroundColor: c.primary,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Check size={17} color={c.onPrimary} strokeWidth={3} />
-                  </View>
-                  <T size={16} style={{ flex: 1 }}>
-                    {line}
-                  </T>
-                </Row>
-              ))}
-            </View>
-            <T muted size={13} style={{ textAlign: "center" }}>
-              {healthMessage ||
-                `You choose exactly what to share in the ${healthName} prompt. Change it anytime in Settings.`}
             </T>
           </View>
         ) : null}

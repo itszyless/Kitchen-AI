@@ -45,6 +45,7 @@ export function useRecipeTranslation(id: string, texts: string[]) {
     control:
       language !== "en" && !session ? (
         <Button
+          small
           secondary
           label="Create an account to translate recipes"
           onPress={() =>
@@ -54,6 +55,7 @@ export function useRecipeTranslation(id: string, texts: string[]) {
       ) : language !== "en" ? (
         <View style={{ gap: 8 }}>
           <Button
+            small
             secondary
             label={original ? "Show translation" : "Show original"}
             onPress={() => setOriginal(!original)}
