@@ -1,22 +1,20 @@
 import { useEffect, useState } from "react";
-import { AppState, Switch, View } from "react-native";
+import { AppState } from "react-native";
+import { Bell, BellOff } from "lucide-react-native";
 import { useCook } from "@/state/store";
-import { useTheme } from "@/theme/useTheme";
 import {
   enableTimerNotifications,
   notificationPermission,
   disableKitchenNotifications,
   supportsTimerNotifications,
 } from "@/services/timer-notifications";
-import { AppIcon } from "./app-icon";
-import { Row, T } from "./ui";
+import { ListRow, Toggle } from "./ui";
 export function NotificationSwitch() {
   const desired = useCook((s) => s.preferences.notificationsEnabled);
   const update = useCook((s) => s.updatePreferences);
   const [granted, setGranted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const c = useTheme();
   useEffect(() => {
     let active = true;
     const refresh = () => {
@@ -61,33 +59,23 @@ export function NotificationSwitch() {
     }
   };
   return (
-    <View style={{ gap: 9 }}>
-      <Row>
-        <AppIcon
-          name={enabled ? "notificationsOn" : "notificationsOff"}
-          size={23}
-        />
-        <T bold size={15} style={{ flex: 1 }}>
-          Notifications
-        </T>
-        <Switch
-          accessibilityLabel="Notifications"
+    <ListRow
+      icon={enabled ? Bell : BellOff}
+      title="Notifications"
+      body={
+        message ||
+        (supportsTimerNotifications
+          ? "Alerts for cooking timers you start."
+          : "Available in the iPhone and Android app.")
+      }
+      right={
+        <Toggle
+          label="Notifications"
           disabled={busy || !supportsTimerNotifications}
           value={enabled}
-          onValueChange={(value) => void change(value)}
-          trackColor={{ true: c.primary }}
+          onChange={(value) => void change(value)}
         />
-      </Row>
-      <T muted size={12}>
-        {supportsTimerNotifications
-          ? "Alerts for cooking timers you start."
-          : "Available in the iPhone and Android app."}
-      </T>
-      {message ? (
-        <T size={12} accessibilityRole="alert">
-          {message}
-        </T>
-      ) : null}
-    </View>
+      }
+    />
   );
 }

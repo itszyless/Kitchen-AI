@@ -118,8 +118,7 @@ export function SkillPath({ skill }: { skill: string }) {
       accessibilityLabel={`Your cooking path starts with ${stages[start].label} and grows toward ${stages[3].label}.`}
       style={{
         borderRadius: 24,
-        borderWidth: 1.5,
-        borderColor: c.border,
+        backgroundColor: c.surface,
         padding: 18,
         gap: 14,
       }}

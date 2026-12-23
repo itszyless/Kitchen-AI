@@ -1,6 +1,7 @@
 import { CountryPicker } from "@/components/country-picker";
 import { Choice } from "@/components/ui";
-import asset0 from "../../assets/images/mockups/mockup_v1.png";
+import { OptionRow } from "@/components/OptionRow";
+import asset0 from "../../assets/images/mockups/mockup_v1.webp";
 import asset1 from "../../assets/images/icons/apps/app_store.png";
 import asset2 from "../../assets/images/icons/apps/play_store.png";
 import asset3 from "../../assets/images/icons/apps/youtube.png";
@@ -17,7 +18,6 @@ import {
 import { BirthDatePicker } from "@/components/BirthDatePicker";
 import { ageFromBirthDate } from "@/domain/birth-date";
 import { acquisitionSources, useAcquisition } from "@/services/acquisition";
-import { useTranslate } from "@/i18n";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { useRef, useState } from "react";
 import { onboardingProgress } from "@/domain/flow";
@@ -32,8 +32,8 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import {
   ArrowLeft,
-  Check,
   Clock,
+  Lock,
   Utensils,
   Store,
   Play,
@@ -56,7 +56,6 @@ import * as Haptics from "@/services/haptics";
 import { Screen, T, Button, Row, IconButton, Progress } from "@/components/ui";
 import { useCook } from "@/state/store";
 import { useTheme } from "@/theme/useTheme";
-import { normalize } from "@/domain/matching";
 
 export default function Onboarding() {
   const acquisition = useAcquisition();
@@ -78,7 +77,6 @@ export default function Onboarding() {
   const step = order[position];
   const [backward, setBackward] = useState(false);
   const scroll = useRef<ScrollView>(null);
-  const [search, setSearch] = useState("");
 
   const answered = useCook((s) => s.onboardingAnswered);
   const mark = useCook((s) => s.answerOnboarding);
@@ -91,7 +89,6 @@ export default function Onboarding() {
     mark(step);
   };
   const c = useTheme();
-  const t = useTranslate();
   const { height } = useWindowDimensions();
   const reduced = useReducedMotion();
   const next = () => {
@@ -100,14 +97,13 @@ export default function Onboarding() {
     // Sliders start on a sensible value, so continuing accepts it.
     if (step === 4) update({ skill: p.skill });
     if (step === 5) update({ household: p.household });
-    setSearch("");
     setBackward(false);
     scroll.current?.scrollTo({ y: 0, animated: false });
     setPosition((s) => s + 1);
   };
   const done = () => {
     acquisition.submit(p);
-    // Goal setup, Health and the welcome offer follow; /offer finishes onboarding.
+    // The nutrition setup follows and finishes onboarding.
     router.push("/setup");
   };
   const titles = [
@@ -156,7 +152,6 @@ export default function Onboarding() {
         ? p.minutes === [15, 30, 60][n]
         : false);
   const choose = (n: number) => {
-    void Haptics.selectionAsync().catch(() => {});
     if (step === 2)
       update({ diet: (["Anything", "Vegetarian", "Vegan"] as const)[n] });
     if (step === 3) update({ minutes: [15, 30, 60][n] });
@@ -206,7 +201,6 @@ export default function Onboarding() {
             label="Previous step"
             onPress={() => {
               setBackward(true);
-              setSearch("");
               scroll.current?.scrollTo({ y: 0, animated: false });
               setPosition((s) => s - 1);
             }}
@@ -277,7 +271,7 @@ export default function Onboarding() {
               {titles[step]}
             </T>
             {subtitles[step] ? (
-              <T muted size={16}>
+              <T muted size={16} style={{ marginTop: -12 }}>
                 {subtitles[step]}
               </T>
             ) : null}
@@ -307,64 +301,49 @@ export default function Onboarding() {
                     const selected =
                       answered.includes(8) && acquisition.source === source;
                     return (
-                      <Pressable
+                      <OptionRow
                         key={source}
-                        accessibilityRole="radio"
-                        accessibilityState={{ checked: selected }}
+                        label={source}
+                        selected={selected}
                         onPress={() => {
                           acquisition.select(source);
                           mark(8);
-                          void Haptics.selectionAsync().catch(() => {});
                         }}
-                        style={({ pressed }) => ({
-                          minHeight: 68,
-                          paddingHorizontal: 18,
-                          borderRadius: 16,
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 16,
-                          backgroundColor: selected ? c.primary : c.surface,
-                          opacity: pressed ? 0.75 : 1,
-                        })}
-                      >
-                        {assets[source] ? (
-                          <Image
-                            source={assets[source]}
-                            contentFit="contain"
-                            style={{ width: 32, height: 32 }}
-                          />
-                        ) : (
-                          <View
-                            style={{
-                              width: 32,
-                              height: 32,
-                              borderRadius: 7.5,
-                              alignItems: "center",
-                              justifyContent: "center",
-                              backgroundColor: c.text,
-                            }}
-                          >
-                            <Icon size={18} color={c.bg} strokeWidth={2.4} />
-                          </View>
-                        )}
-                        <T
-                          style={{
-                            flex: 1,
-                            color: selected ? c.onPrimary : c.text,
-                          }}
-                        >
-                          {source}
-                        </T>
-                        {selected ? (
-                          <Check size={20} color={c.onPrimary} />
-                        ) : null}
-                      </Pressable>
+                        icon={
+                          assets[source] ? (
+                            <Image
+                              source={assets[source]}
+                              contentFit="contain"
+                              style={{ width: 32, height: 32 }}
+                            />
+                          ) : (
+                            <View
+                              style={{
+                                width: 32,
+                                height: 32,
+                                borderRadius: 8,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                backgroundColor: selected
+                                  ? c.onPrimary
+                                  : c.text,
+                              }}
+                            >
+                              <Icon
+                                size={18}
+                                color={selected ? c.primary : c.bg}
+                                strokeWidth={2.4}
+                              />
+                            </View>
+                          )
+                        }
+                      />
                     );
                   })}
               </View>
             ) : null}
             {step === 10 || step === 11 ? (
-              <View style={{ flex: 1, justifyContent: "center", gap: 12 }}>
+              <View style={{ gap: 10, paddingTop: 16 }}>
                 {(step === 10
                   ? [
                       "Use what I have",
@@ -377,15 +356,14 @@ export default function Onboarding() {
                       "Missing ingredients",
                     ]
                 ).map((answer) => (
-                  <Pressable
+                  <OptionRow
                     key={answer}
-                    accessibilityRole="radio"
-                    accessibilityState={{
-                      checked:
-                        answered.includes(step) &&
-                        (step === 10 ? p.cookingGoal : p.cookingChallenge) ===
-                          answer,
-                    }}
+                    label={answer}
+                    selected={
+                      answered.includes(step) &&
+                      (step === 10 ? p.cookingGoal : p.cookingChallenge) ===
+                        answer
+                    }
                     onPress={() =>
                       update(
                         step === 10
@@ -393,32 +371,7 @@ export default function Onboarding() {
                           : { cookingChallenge: answer },
                       )
                     }
-                    style={{
-                      minHeight: 76,
-                      borderRadius: 16,
-                      padding: 20,
-                      justifyContent: "center",
-                      backgroundColor:
-                        answered.includes(step) &&
-                        (step === 10 ? p.cookingGoal : p.cookingChallenge) ===
-                          answer
-                          ? c.primary
-                          : c.surface,
-                    }}
-                  >
-                    <T
-                      style={{
-                        color:
-                          answered.includes(step) &&
-                          (step === 10 ? p.cookingGoal : p.cookingChallenge) ===
-                            answer
-                            ? c.onPrimary
-                            : c.text,
-                      }}
-                    >
-                      {answer}
-                    </T>
-                  </Pressable>
+                  />
                 ))}
               </View>
             ) : null}
@@ -442,6 +395,7 @@ export default function Onboarding() {
                   }
                 />
                 <Choice
+                  icon={Lock}
                   title="No, keep these private"
                   body="Your recipe preferences still work."
                   selected={
@@ -501,52 +455,24 @@ export default function Onboarding() {
                     </Row>
                   ))}
                 </Row>
-                <T muted style={{ textAlign: "center" }}>
-                  Create your account next to save your preferences.
-                </T>
               </View>
             ) : null}
             {step === 9 ? (
               <View
                 style={{
-                  flex: 1,
-                  justifyContent: "center",
-                  gap: 12,
-                  paddingVertical: 24,
+                  gap: 10,
+                  paddingTop: 16,
                 }}
               >
                 {(
                   ["Male", "Female", "Other", "Prefer not to say"] as const
                 ).map((gender) => (
-                  <Pressable
+                  <OptionRow
                     key={gender}
-                    accessibilityRole="radio"
-                    accessibilityState={{
-                      checked: answered.includes(9) && p.gender === gender,
-                    }}
+                    label={gender}
+                    selected={answered.includes(9) && p.gender === gender}
                     onPress={() => update({ gender })}
-                    style={{
-                      minHeight: 72,
-                      borderRadius: 16,
-                      backgroundColor:
-                        answered.includes(9) && p.gender === gender
-                          ? c.primary
-                          : c.surface,
-                      justifyContent: "center",
-                      alignItems: "center",
-                    }}
-                  >
-                    <T
-                      style={{
-                        color:
-                          answered.includes(9) && p.gender === gender
-                            ? c.onPrimary
-                            : c.text,
-                      }}
-                    >
-                      {gender}
-                    </T>
-                  </Pressable>
+                  />
                 ))}
               </View>
             ) : null}
@@ -579,44 +505,18 @@ export default function Onboarding() {
             {options.length && step !== 2 ? (
               <View
                 style={{
-                  flex: 1,
-                  justifyContent: "center",
-                  gap: 12,
-                  paddingVertical: 24,
+                  gap: 10,
+                  paddingTop: 16,
                 }}
               >
-                {options.map((o, n) =>
-                  step !== 2 ||
-                  normalize(o + " " + t(o)).includes(normalize(search)) ? (
-                    <Pressable
-                      key={o}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: chosen(n) }}
-                      aria-checked={chosen(n)}
-                      onPress={() => choose(n)}
-                      style={({ pressed }) => ({
-                        opacity: pressed ? 0.75 : 1,
-                        transform: [{ scale: pressed && !reduced ? 0.985 : 1 }],
-                        minHeight: 76,
-                        backgroundColor: chosen(n) ? c.primary : c.surface,
-                        borderRadius: 16,
-                        padding: 20,
-                        justifyContent: "center",
-                      })}
-                    >
-                      <T
-                        bold={chosen(n)}
-                        size={17}
-                        style={{
-                          textAlign: "center",
-                          color: chosen(n) ? c.onPrimary : c.text,
-                        }}
-                      >
-                        {o}
-                      </T>
-                    </Pressable>
-                  ) : null,
-                )}
+                {options.map((o, n) => (
+                  <OptionRow
+                    key={o}
+                    label={o}
+                    selected={chosen(n)}
+                    onPress={() => choose(n)}
+                  />
+                ))}
               </View>
             ) : null}
             {step === 4 ? (

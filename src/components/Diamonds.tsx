@@ -28,8 +28,7 @@ export function DiamondCount() {
       <Row
         style={{
           gap: 5,
-          borderWidth: 1,
-          borderColor: c.border,
+          backgroundColor: c.surface,
           paddingHorizontal: 11,
           paddingVertical: 7,
           borderRadius: 24,

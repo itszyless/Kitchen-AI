@@ -33,12 +33,15 @@ export function restingEnergy(
 }
 export function dailyGoal(b: Body) {
   const maintenance = restingEnergy(b) * activityFactors[b.activity];
+  // No deficit or surplus for anyone under 18.
   const delta =
-    b.goal === "lose"
-      ? -(b.pace * 7700) / 7
-      : b.goal === "gain"
-        ? (b.pace * 7700) / 7
-        : 0;
+    b.age < 18
+      ? 0
+      : b.goal === "lose"
+        ? -(b.pace * 7700) / 7
+        : b.goal === "gain"
+          ? (b.pace * 7700) / 7
+          : 0;
   const floor = b.sex === "Male" ? 1500 : 1200;
   const kcal = Math.max(floor, Math.round((maintenance + delta) / 10) * 10);
   const perKg = b.goal === "maintain" || b.goal === "healthier" ? 1.2 : 1.6;
@@ -55,6 +58,9 @@ export function dailyGoal(b: Body) {
     limited: b.goal === "lose" && kcal === floor && maintenance + delta < floor,
   };
 }
+/** Weight at a body mass index of 18.5, the lower end of the healthy adult range. */
+export const lowestHealthyWeight = (heightCm: number) =>
+  Math.ceil(18.5 * (heightCm / 100) ** 2);
 /** Weeks to reach a target weight at the chosen pace, or null. */
 export function weeksToTarget(b: Body, targetKg: number | null) {
   if (!targetKg || b.goal === "maintain" || b.goal === "healthier") return null;

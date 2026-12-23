@@ -2,10 +2,18 @@ import { useTranslate } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
-import { ChevronDown } from "lucide-react-native";
+import { ChevronDown, SearchX } from "lucide-react-native";
 import { ProductRow } from "@/components/ProductRow";
 import { SkeletonList } from "@/components/Skeleton";
-import { Back, Button, Screen, SearchBar, T } from "@/components/ui";
+import {
+  Back,
+  Button,
+  Card,
+  Empty,
+  Screen,
+  SearchBar,
+  T,
+} from "@/components/ui";
 import { CookSheet } from "@/components/CookSheet";
 import {
   productCountries,
@@ -55,10 +63,7 @@ export default function Products() {
   };
   return (
     <Screen>
-      <Back title="Find food" />
-      <T bold size={32}>
-        What’s in your kitchen?
-      </T>
+      <Back title="Search food products" />
       <SearchBar
         value={query}
         onChangeText={setQuery}
@@ -82,10 +87,13 @@ export default function Products() {
             gap: 8,
           }}
         >
-          <T>{productCountries.find(([code]) => code === country)?.[1]}</T>
+          <T style={{ fontWeight: "500" }}>
+            {productCountries.find(([code]) => code === country)?.[1]}
+          </T>
           <ChevronDown size={18} color={c.text} />
         </Pressable>
         <Button
+          small
           label={busy ? "Searching…" : "Search"}
           disabled={busy || query.trim().length < 2}
           onPress={() => void search()}
@@ -93,11 +101,12 @@ export default function Products() {
       </View>
       {error ? <T accessibilityRole="alert">{error}</T> : null}
       {searched && !results.length ? (
-        <View style={{ gap: 12, paddingVertical: 20 }}>
-          <T bold size={22}>
-            No matches yet
-          </T>
-          <T muted>Try a different spelling, brand, or search worldwide.</T>
+        <View style={{ gap: 12 }}>
+          <Empty
+            title="No matches yet"
+            body="Try a different spelling, brand, or search worldwide."
+            icon={SearchX}
+          />
           <Button
             secondary
             label="Scan a barcode"
@@ -118,19 +127,23 @@ export default function Products() {
         </View>
       ) : null}
       {busy ? <SkeletonList rows={6} thumb={60} /> : null}
-      {results.map((item) => (
-        <ProductRow
-          key={item.code}
-          item={item}
-          onPress={() =>
-            router.push({
-              pathname: "/barcode",
-              params: { code: item.code, to: "pantry" },
-            })
-          }
-        />
-      ))}
-      <T muted size={12}>
+      {results.length ? (
+        <Card style={{ paddingVertical: 4, gap: 0 }}>
+          {results.map((item) => (
+            <ProductRow
+              key={item.code}
+              item={item}
+              onPress={() =>
+                router.push({
+                  pathname: "/barcode",
+                  params: { code: item.code, to: "pantry" },
+                })
+              }
+            />
+          ))}
+        </Card>
+      ) : null}
+      <T muted size={12} style={{ textAlign: "center" }}>
         Product information by Open Food Facts · ODbL. Always check the package
         for allergens.
       </T>

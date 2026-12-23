@@ -1,37 +1,80 @@
-import { Pressable, Share, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Platform, Pressable, Share, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Bookmark, Share2, LucideIcon } from "lucide-react-native";
+import {
+  ArrowLeft,
+  Bookmark,
+  Check,
+  LucideIcon,
+  Share2,
+} from "lucide-react-native";
 import { SkeletonImage } from "@/components/Skeleton";
 import { Row } from "@/components/ui";
+import { useTranslate } from "@/i18n";
 import { goBack } from "@/lib/nav";
+import { photoFor } from "@/lib/photo";
 import { useCook } from "@/state/store";
-import { useTheme } from "@/theme/useTheme";
 
-/** Full-bleed photo with back, share and save buttons floating on top. */
+/** Recipe photo with back, share and save floating on top. */
 export function RecipeHero({
   id,
   image,
   title,
-  height = 340,
+  height = 360,
+  radius = 0,
   saveable = true,
+  children,
 }: {
   id: string;
   image?: string;
   title: string;
   height?: number;
+  radius?: number;
   /** Hide the bookmark for recipes kept elsewhere, such as AI recipes. */
   saveable?: boolean;
+  /** Shown instead of a photo. */
+  children?: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   const saved = useCook((s) => s.saved.includes(id));
   const toggle = useCook((s) => s.toggleSaved);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1800);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  const share = async () => {
+    if (Platform.OS !== "web") {
+      await Share.share({ message: `${title}. From Kitchen AI.` }).catch(
+        () => {},
+      );
+      return;
+    }
+    // Phones have a share menu; other browsers copy the link instead.
+    const url = window.location.href;
+    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+      await navigator.share({ title, url }).catch(() => {});
+      return;
+    }
+    await navigator.clipboard?.writeText(url).then(
+      () => setCopied(true),
+      () => {},
+    );
+  };
   return (
-    <View style={{ marginHorizontal: -20 }}>
-      <SkeletonImage source={image} contentFit="cover" style={{ width: "100%", height }} />
+    <View style={{ height, borderRadius: radius, overflow: "hidden" }}>
+      {children ?? (
+        <SkeletonImage
+          source={image ? photoFor(image, 1100) : undefined}
+          contentFit="cover"
+          style={{ width: "100%", height }}
+        />
+      )}
       <Row
         style={{
           position: "absolute",
-          top: Math.max(insets.top, 16),
+          top: radius ? 16 : Math.max(insets.top, 16),
           left: 16,
           right: 16,
           justifyContent: "space-between",
@@ -40,19 +83,17 @@ export function RecipeHero({
         <PhotoButton icon={ArrowLeft} label="Go back" onPress={goBack} />
         <Row style={{ gap: 10 }}>
           <PhotoButton
-            icon={Share2}
-            label="Share recipe"
-            onPress={() =>
-              void Share.share({ message: `${title}. From Kitchen AI.` }).catch(() => {})
-            }
+            icon={copied ? Check : Share2}
+            label={copied ? "Link copied" : "Share recipe"}
+            onPress={() => void share()}
           />
           {saveable ? (
-          <PhotoButton
-            icon={Bookmark}
-            active={saved}
-            label={saved ? "Unsave recipe" : "Save recipe"}
-            onPress={() => toggle(id)}
-          />
+            <PhotoButton
+              icon={Bookmark}
+              active={saved}
+              label={saved ? "Unsave recipe" : "Save recipe"}
+              onPress={() => toggle(id)}
+            />
           ) : null}
         </Row>
       </Row>
@@ -71,48 +112,30 @@ export function PhotoButton({
   onPress: () => void;
   active?: boolean;
 }) {
+  const t = useTranslate();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={t(label)}
       onPress={onPress}
       hitSlop={6}
       style={({ pressed }) => ({
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: "rgba(0,0,0,0.42)",
+        backgroundColor: "rgba(0,0,0,0.46)",
         alignItems: "center",
         justifyContent: "center",
         opacity: pressed ? 0.7 : 1,
         transform: [{ scale: pressed ? 0.94 : 1 }],
       })}
     >
-      <Icon size={21} color="#FFFFFF" fill={active ? "#FFFFFF" : "none"} strokeWidth={2} />
+      <Icon
+        size={21}
+        color="#FFFFFF"
+        fill={active ? "#FFFFFF" : "none"}
+        strokeWidth={2}
+      />
     </Pressable>
-  );
-}
-
-/** Rounded sheet that overlaps the hero photo. */
-export function RecipeSheet({ children }: { children: React.ReactNode }) {
-  return <SheetView>{children}</SheetView>;
-}
-function SheetView({ children }: { children: React.ReactNode }) {
-  const c = useTheme();
-  return (
-    <View
-      style={{
-        marginHorizontal: -20,
-        marginTop: -50,
-        paddingHorizontal: 20,
-        paddingTop: 24,
-        borderTopLeftRadius: 32,
-        borderTopRightRadius: 32,
-        backgroundColor: c.bg,
-        gap: 16,
-      }}
-    >
-      {children}
-    </View>
   );
 }

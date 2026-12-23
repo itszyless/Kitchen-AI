@@ -124,21 +124,29 @@ export function canonicalFood(name: string): string {
 }
 export const isStaple = (name: string) => staples.has(canonicalFood(name));
 
-/** True when a pantry food satisfies a recipe ingredient name. */
-export function foodMatches(pantryName: string, ingredientName: string) {
-  const a = canonicalFood(pantryName);
-  const b = canonicalFood(ingredientName);
+/**
+ * Compares two canonical names. A single word also matches a longer name that
+ * ends in it ("cheddar" and "mature cheddar"), but "chicken" never covers
+ * "chicken stock".
+ */
+export function canonicalMatch(a: string, b: string) {
   if (!a || !b) return false;
-  if (a === b) return true;
-  // "chicken" covers "chicken stock"? No: only match whole-word heads, and
-  // never let a short generic word match a longer compound in either direction
-  // unless the compound ends in that word ("cheddar" vs "mature cheddar").
-  const aw = a.split(" ");
-  const bw = b.split(" ");
   return (
-    (aw.length < bw.length && bw[bw.length - 1] === a) ||
-    (bw.length < aw.length && aw[aw.length - 1] === b)
+    a === b ||
+    (!a.includes(" ") && b.endsWith(" " + a)) ||
+    (!b.includes(" ") && a.endsWith(" " + b))
   );
+}
+/** True when a pantry food satisfies a recipe ingredient name. */
+export const foodMatches = (pantryName: string, ingredientName: string) =>
+  canonicalMatch(canonicalFood(pantryName), canonicalFood(ingredientName));
+
+/** How many canonical recipe foods the (canonical) pantry covers. */
+export function countCovered(foods: string[], pantry: string[]) {
+  let have = 0;
+  for (const food of foods)
+    if (pantry.some((p) => canonicalMatch(p, food))) have++;
+  return have;
 }
 export function pantryCoverage(
   ingredientNames: string[],
@@ -149,7 +157,8 @@ export function pantryCoverage(
       ingredientNames.filter((n) => !isStaple(n)).map((n) => canonicalFood(n)),
     ),
   ].filter(Boolean);
-  const have = needed.filter((n) => pantryNames.some((p) => foodMatches(p, n)));
+  const pantry = pantryNames.map(canonicalFood);
+  const have = needed.filter((n) => pantry.some((p) => canonicalMatch(p, n)));
   return {
     have: have.length,
     total: needed.length,

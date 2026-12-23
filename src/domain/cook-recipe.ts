@@ -63,6 +63,18 @@ export function formatAmount(value: number) {
   return String(Math.round(value * 10) / 10);
 }
 
+/** "1 cups" reads wrong after halving; "1 cup" and "2 cups" do not. */
+function agree(unit: string, value: number) {
+  if (value <= 1)
+    return unit.replace(
+      /^(cup|can|tablespoon|teaspoon|clove|slice|stick|pound|ounce|sprig|jar|tin|packet|handful|stalk)s\b/i,
+      "$1",
+    );
+  return unit.replace(
+    /^(cup|can|tablespoon|teaspoon|clove|slice|stick|pound|ounce|sprig|jar|packet|handful|stalk)\b/i,
+    (w) => w + "s",
+  );
+}
 /** Scales the leading number of a free-text measure: "2 tbsp" x1.5 is "3 tbsp". */
 export function scaleMeasure(measure: string, factor: number) {
   if (factor === 1 || !measure.trim()) return measure;
@@ -70,8 +82,11 @@ export function scaleMeasure(measure: string, factor: number) {
   if (!parsed) return measure;
   // Weights glued to the number keep their unit: "800g" -> "1200g".
   const glued = measure.trim().match(/^[\d.,/½¼¾⅓⅔⅛\s-]+(g|kg|ml|l)\b/i);
-  const amount = formatAmount(parsed.value * factor);
-  return glued ? amount + glued[1] + parsed.rest.slice(glued[1].length) : `${amount} ${parsed.rest}`.trim();
+  const value = parsed.value * factor;
+  const amount = formatAmount(value);
+  return glued
+    ? amount + glued[1] + parsed.rest.slice(glued[1].length)
+    : `${amount} ${agree(parsed.rest, value)}`.trim();
 }
 
 export function fromCatalog(
@@ -89,7 +104,10 @@ export function fromCatalog(
     cuisine: r.cuisine,
     ingredients: r.ingredients.map((i) => ({
       name: names[i.ingredientId] ?? i.ingredientId,
-      amount: i.unit === "piece" ? formatAmount(i.quantity) : `${formatAmount(i.quantity)} ${i.unit}`,
+      amount:
+        i.unit === "piece"
+          ? formatAmount(i.quantity)
+          : `${formatAmount(i.quantity)} ${i.unit}`,
       ingredientId: i.ingredientId,
       optional: i.optional,
     })),
@@ -114,13 +132,17 @@ function nameKeys(name: string) {
     .replace(/[^a-zÀ-ɏ ]/g, " ")
     .split(/\s+/)
     .filter((w) => w.length > 2);
-  const skip = /^(fresh|ground|dried|chopped|large|small|medium|extra|virgin|plain|light|dark|red|green|white|black|yellow|sweet|whole|free|range|raw|cooked|boneless|skinless|finely|minced|sliced|tinned|canned|frozen|unsalted|salted|baby|ripe|hot|cold|warm|pure)$/;
+  const skip =
+    /^(fresh|ground|dried|chopped|large|small|medium|extra|virgin|plain|light|dark|red|green|white|black|yellow|sweet|whole|free|range|raw|cooked|boneless|skinless|finely|minced|sliced|tinned|canned|frozen|unsalted|salted|baby|ripe|hot|cold|warm|pure)$/;
   const core = words.filter((w) => !skip.test(w));
   return core.length ? core : words;
 }
 
 /** Ingredients a step mentions, in recipe order. */
-export function ingredientsInStep(step: CookStep, ingredients: CookIngredient[]) {
+export function ingredientsInStep(
+  step: CookStep,
+  ingredients: CookIngredient[],
+) {
   const text = (" " + step.title + " " + step.body + " ").toLowerCase();
   return ingredients.filter((i) =>
     nameKeys(i.name).some((w) => {

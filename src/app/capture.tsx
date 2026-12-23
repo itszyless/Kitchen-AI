@@ -6,9 +6,30 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
-import { X, ImagePlus, ScanLine, Search, Zap } from "lucide-react-native";
+import {
+  Barcode,
+  Camera,
+  Carrot,
+  ImagePlus,
+  LockKeyhole,
+  Package,
+  ScanLine,
+  Search,
+  X,
+  Zap,
+} from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Screen, T, Button } from "@/components/ui";
+import {
+  Back,
+  Button,
+  Card,
+  Group,
+  IconTile,
+  ListRow,
+  Screen,
+  Segmented,
+  T,
+} from "@/components/ui";
 import { kitchenAI } from "@/services/ai/client";
 import { recognitionCandidates } from "@/services/ai/results";
 import { barcodeSchema } from "@/services/products/provider";
@@ -16,8 +37,9 @@ import { useScan } from "@/state/scan";
 import { useAuth } from "@/services/supabase/AuthProvider";
 import { mealEstimateSchema, useMealScan } from "@/services/ai/meal";
 type Mode = "Food" | "Barcode" | "Fridge";
+const modes: Mode[] = ["Food", "Fridge", "Barcode"];
 const modeLabels: Record<Mode, string> = {
-  Food: "Scan food",
+  Food: "Meal",
   Barcode: "Barcode",
   Fridge: "Fridge",
 };
@@ -36,7 +58,9 @@ export default function Capture() {
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const permissionAsked = useRef(false);
   useEffect(() => {
+    // A browser should only ask for the camera after a click.
     if (
+      Platform.OS === "web" ||
       !permission ||
       permission.granted ||
       !permission.canAskAgain ||
@@ -66,7 +90,6 @@ export default function Capture() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [torch, setTorch] = useState(false);
-
   const camera = useRef<CameraView>(null);
   const inFlight = useRef(false);
   const alive = useRef(true);
@@ -163,63 +186,147 @@ export default function Capture() {
       setBusy(false);
     }
   };
-  if (!permission?.granted)
+  if (!permission?.granted) {
+    const blocked = permission?.canAskAgain === false;
+    const copy = {
+      Food: ["Scan food", "Recognize food from a photo"],
+      Fridge: [
+        "Scan your fridge",
+        "Turn a photo of your shelves into pantry items you can review.",
+      ],
+      Barcode: ["Scan a barcode", "Add a packaged product"],
+    }[mode];
     return (
-      <Screen>
-        <Button
-          secondary
-          label="Back"
-          onPress={() =>
-            router.canGoBack() ? router.back() : router.replace("/")
-          }
+      <Screen style={{ gap: 20 }}>
+        <Back title="Scan food" />
+        <Segmented
+          label="Scan"
+          options={modes.map((value) => ({ value, label: modeLabels[value] }))}
+          value={mode}
+          onChange={(value) => {
+            setMode(value);
+            setError("");
+          }}
         />
-        <T bold size={34}>
-          Scan your kitchen
-        </T>
-        <T muted>
-          Point your camera at ingredients, your fridge, or a barcode.
-        </T>
-        {permission?.canAskAgain !== false || Platform.OS !== "web" ? (
-          <Button
-            label={
-              permission?.canAskAgain === false
-                ? "Open settings"
-                : "Open camera"
-            }
+        <Card
+          style={{
+            borderRadius: 28,
+            padding: 24,
+            paddingTop: 32,
+            gap: 20,
+            alignItems: "center",
+          }}
+        >
+          <IconTile
+            icon={locked ? LockKeyhole : mode === "Barcode" ? Barcode : Camera}
+            size={84}
+          />
+          <View style={{ gap: 6, alignItems: "center" }}>
+            <T
+              bold
+              size={26}
+              style={{ textAlign: "center" }}
+              accessibilityRole="header"
+            >
+              {copy[0]}
+            </T>
+            <T muted style={{ textAlign: "center", maxWidth: 360 }}>
+              {locked
+                ? "Create a free account to estimate meals and recognize your fridge from a photo. Barcodes work without an account."
+                : copy[1]}
+            </T>
+          </View>
+          <View style={{ gap: 10, width: "100%", maxWidth: 400 }}>
+            {locked ? (
+              <>
+                <Button
+                  label="Create account"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/auth",
+                      params: { mode: "register" },
+                    })
+                  }
+                />
+                <Button
+                  secondary
+                  label="Sign in"
+                  onPress={() => router.push("/auth")}
+                />
+              </>
+            ) : (
+              <>
+                {mode === "Barcode" ? null : (
+                  <Button
+                    icon={ImagePlus}
+                    label={busy ? "Scanning…" : "Choose photo"}
+                    disabled={busy}
+                    onPress={() => void pick()}
+                  />
+                )}
+                {blocked && Platform.OS === "web" ? (
+                  <T muted size={14} style={{ textAlign: "center" }}>
+                    The camera is blocked. Allow it in your browser’s site
+                    settings.
+                  </T>
+                ) : (
+                  <Button
+                    secondary={mode !== "Barcode"}
+                    icon={Camera}
+                    label={blocked ? "Open settings" : "Open camera"}
+                    disabled={busy}
+                    onPress={() =>
+                      void (blocked
+                        ? Linking.openSettings()
+                        : requestPermission())
+                    }
+                  />
+                )}
+              </>
+            )}
+            {error ? (
+              <T accessibilityRole="alert" style={{ textAlign: "center" }}>
+                {error}
+              </T>
+            ) : null}
+          </View>
+        </Card>
+        <Group title="Quick add">
+          <ListRow
+            icon={Barcode}
+            title="Enter barcode"
             onPress={() =>
-              void (permission?.canAskAgain === false
-                ? Linking.openSettings()
-                : requestPermission())
+              router.push({
+                pathname: "/barcode",
+                params: { to: params.to === "pantry" ? "pantry" : "diary" },
+              })
             }
           />
-        ) : null}
-        <Button
-          label={busy ? "Scanning…" : "Choose photo"}
-          disabled={busy}
-          onPress={() => void pick()}
-        />
-        <Button
-          secondary
-          label="Search ingredients"
-          onPress={() => router.push("/add")}
-        />
-        <Button
-          label="Search food products"
-          secondary
-          onPress={() => router.push("/products")}
-        />
-        <Button
-          label="Enter barcode"
-          secondary
-          onPress={() => router.replace("/barcode")}
-        />
-        <T muted size={12}>
-          Photos are processed by Groq to identify food. You review each result
-          before saving.
-        </T>
-        {error ? <T accessibilityRole="alert">{error}</T> : null}
+          <ListRow
+            icon={Search}
+            title="Search foods"
+            onPress={() => router.push("/log")}
+          />
+          <ListRow
+            icon={Carrot}
+            title="Add ingredients"
+            onPress={() => router.push("/add")}
+          />
+          <ListRow
+            icon={Package}
+            title="Search food products"
+            onPress={() => router.push("/products")}
+          />
+        </Group>
+        {mode === "Barcode" ? null : (
+          <T muted size={13} style={{ textAlign: "center" }}>
+            Photos are processed by Groq to identify food. You review each
+            result before saving.
+          </T>
+        )}
       </Screen>
     );
+  }
   return (
     <View style={{ flex: 1, backgroundColor: "#101113" }}>
       <StatusBar style="light" />
@@ -395,7 +502,7 @@ export default function Capture() {
               padding: 5,
             }}
           >
-            {(["Food", "Barcode", "Fridge"] as const).map((m) => (
+            {modes.map((m) => (
               <Pressable
                 key={m}
                 accessibilityRole="tab"

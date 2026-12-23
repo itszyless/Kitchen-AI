@@ -1,7 +1,8 @@
+import { resolveAllergy } from "@/lib/food-terms";
+import { AllergyNote } from "./AllergyNote";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import {
-  Check,
   Leaf,
   ShieldCheck,
   Fish,
@@ -12,6 +13,7 @@ import {
   Sprout,
   Utensils,
 } from "lucide-react-native";
+import { OptionRow } from "./OptionRow";
 import { T, SearchBar, Button } from "./ui";
 import { useTheme } from "@/theme/useTheme";
 import { useTranslate } from "@/i18n";
@@ -52,6 +54,8 @@ export function DietaryChoices({
   const update = useCook((s) => s.updatePreferences);
   const c = useTheme();
   const t = useTranslate();
+  const none =
+    confirmed && !p.allergies.length && !(p.customAllergies ?? []).length;
   const all = [
     ...new Set(
       allergy
@@ -130,62 +134,16 @@ export function DietaryChoices({
         onChangeText={setQuery}
       />
       {allergy ? (
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityState={{
-            checked:
-              confirmed &&
-              !p.allergies.length &&
-              !(p.customAllergies ?? []).length,
-          }}
+        <OptionRow
+          many
+          label="No food allergies"
+          selected={none}
+          icon={<ShieldCheck color={none ? c.onPrimary : c.text} size={22} />}
           onPress={() => {
             onConfirm?.(true);
             update({ allergies: [], customAllergies: [] });
           }}
-          style={{
-            minHeight: 64,
-            padding: 16,
-            borderRadius: 16,
-            backgroundColor:
-              confirmed &&
-              !p.allergies.length &&
-              !(p.customAllergies ?? []).length
-                ? c.primary
-                : c.surface,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 14,
-          }}
-        >
-          <ShieldCheck
-            color={
-              confirmed &&
-              !p.allergies.length &&
-              !(p.customAllergies ?? []).length
-                ? c.onPrimary
-                : c.text
-            }
-            size={22}
-          />
-          <T
-            style={{
-              flex: 1,
-              color:
-                confirmed &&
-                !p.allergies.length &&
-                !(p.customAllergies ?? []).length
-                  ? c.onPrimary
-                  : c.text,
-            }}
-          >
-            No food allergies
-          </T>
-          {confirmed &&
-          !p.allergies.length &&
-          !(p.customAllergies ?? []).length ? (
-            <Check size={20} color={c.onPrimary} />
-          ) : null}
-        </Pressable>
+        />
       ) : null}
       {found.map((name) => {
         const Icon =
@@ -193,33 +151,16 @@ export function DietaryChoices({
           (allergy ? ShieldCheck : Utensils);
         const active = selected(name);
         return (
-          <Pressable
+          <OptionRow
             key={name}
-            accessibilityRole={
-              !allergy && ["Anything", "Vegetarian", "Vegan"].includes(name)
-                ? "radio"
-                : "checkbox"
+            many={
+              allergy || !["Anything", "Vegetarian", "Vegan"].includes(name)
             }
-            aria-checked={active}
-            accessibilityState={{ checked: active }}
+            label={name}
+            selected={active}
+            icon={<Icon size={22} color={active ? c.onPrimary : c.text} />}
             onPress={() => toggle(name)}
-            style={({ pressed }) => ({
-              minHeight: 64,
-              padding: 16,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 14,
-              borderRadius: 16,
-              backgroundColor: active ? c.primary : c.surface,
-              opacity: pressed ? 0.75 : 1,
-            })}
-          >
-            <Icon size={22} color={active ? c.onPrimary : c.text} />
-            <T style={{ flex: 1, color: active ? c.onPrimary : c.text }}>
-              {name}
-            </T>
-            {active ? <Check size={20} color={c.onPrimary} /> : null}
-          </Pressable>
+          />
         );
       })}
       {query.trim().length >= 2 &&
@@ -232,11 +173,15 @@ export function DietaryChoices({
           secondary
           label="Add custom preference"
           onPress={() => {
-            toggle(query.trim().slice(0, 80));
+            const name = allergy
+              ? resolveAllergy(query, t)
+              : query.trim().slice(0, 80);
+            if (!selected(name)) toggle(name);
             setQuery("");
           }}
         />
       ) : null}
+      {allergy ? <AllergyNote names={p.customAllergies} /> : null}
       {allergy ? (
         <T muted size={12}>
           Always check labels and cross-contact risks. Kitchen AI cannot

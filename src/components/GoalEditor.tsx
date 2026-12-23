@@ -13,14 +13,14 @@ export function GoalEditor() {
   const goalP = Number(goalProtein);
   const valid =
     Number.isFinite(goalK) &&
-    goalK >= 800 &&
+    goalK >= 1200 &&
     goalK <= 6000 &&
     Number.isFinite(goalP) &&
     goalP >= 0 &&
     goalP <= 400;
   const changed = goalK !== goals.kcal || goalP !== goals.protein;
   return (
-    <>
+    <View style={{ gap: 12 }}>
       <Row style={{ gap: 10 }}>
         <View style={{ flex: 1, gap: 6 }}>
           <T muted size={13}>
@@ -47,6 +47,11 @@ export function GoalEditor() {
           />
         </View>
       </Row>
+      {changed && !valid ? (
+        <T muted size={13}>
+          Enter 1,200 to 6,000 kcal and up to 400 g protein.
+        </T>
+      ) : null}
       {changed ? (
         <Button
           secondary
@@ -62,6 +67,6 @@ export function GoalEditor() {
           }
         />
       ) : null}
-    </>
+    </View>
   );
 }

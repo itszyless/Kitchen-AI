@@ -1,5 +1,5 @@
 import { PropsWithChildren, useEffect, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -8,6 +8,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTheme } from "@/theme/useTheme";
 import { Brand } from "./Brand";
+
+/** Native apps let the mark settle for a moment. The web page is already visible. */
+const minimum = Platform.OS === "web" ? 0 : 600;
 
 /**
  * One launch reveal per app mount. Waits for real storage and auth readiness,
@@ -24,7 +27,7 @@ export function LaunchScreen({
   const [gone, setGone] = useState(false);
   const opacity = useSharedValue(1);
   useEffect(() => {
-    const reveal = setTimeout(() => setMinimumElapsed(true), 1100);
+    const reveal = setTimeout(() => setMinimumElapsed(true), minimum);
     const loading = setTimeout(() => setSlow(true), 2500);
     return () => {
       clearTimeout(reveal);

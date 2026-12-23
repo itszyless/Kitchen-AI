@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Screen, Back, T, Button } from "@/components/ui";
+import { Screen, Back, T, Button, Group } from "@/components/ui";
 import { NotificationSwitch } from "@/components/notification-switch";
 import { AppIcon } from "@/components/app-icon";
 import { useCook } from "@/state/store";
@@ -44,7 +44,9 @@ export default function NotificationsPage() {
         Get a cooking timer alert while you're using another app or your phone
         is locked.
       </T>
-      <NotificationSwitch />
+      <Group>
+        <NotificationSwitch />
+      </Group>
       {supportsTimerNotifications ? (
         <>
           <Button
@@ -80,10 +82,6 @@ export default function NotificationsPage() {
               )
             }
           />
-          <T muted size={12}>
-            In Expo Go, the permission and notification name belong to Expo Go.
-            Your phone’s notification and Focus settings affect alerts.
-          </T>
         </>
       ) : null}
       {message ? <T accessibilityRole="alert">{message}</T> : null}

@@ -22,39 +22,55 @@ export const tokens = {
   },
   icon: { sm: 18, md: 24, lg: 32 },
   control: { button: 56, touch: 44 },
-  shadow: { card: { boxShadow: "0px 5px 20px rgba(24,24,24,0.07)" } },
+  /** Cards sit on the canvas with a whisper of depth; only floating controls lift. */
+  shadow: {
+    card: {
+      boxShadow:
+        "0px 1px 2px rgba(17,17,19,0.04), 0px 6px 20px rgba(17,17,19,0.04)",
+    },
+    float: {
+      boxShadow:
+        "0px 2px 6px rgba(17,17,19,0.06), 0px 12px 32px rgba(17,17,19,0.14)",
+    },
+  },
+  layout: { phone: 640, reading: 760, wide: 1120, sidebar: 248 },
 };
+/**
+ * Three layers: `bg` is the canvas, `surface` is a card on it, `soft` is a fill
+ * inside a card (icon tiles, secondary buttons, tracks). Colour comes from food
+ * photos, macros and rewards, never from the chrome.
+ */
 export const palettes = {
   light: {
-    bg: "#FFFFFF",
-    surface: "#F6F6F8",
+    bg: "#F5F5F7",
+    surface: "#FFFFFF",
+    soft: "#ECECF0",
     text: "#111113",
-    muted: "#6E6E73",
+    muted: "#68686E",
     primary: "#111113",
     onPrimary: "#FFFFFF",
-    soft: "#EFEFF2",
     accent: "#F4C44E",
-    border: "#E7E7EA",
+    border: "#E3E3E8",
     danger: "#BB2438",
     success: "#26704A",
     warning: "#946013",
-    nav: "#FFFFFF",
+    glass: "rgba(255,255,255,0.78)",
     ink: "#111113",
   },
   dark: {
-    bg: "#17181B",
-    surface: "#23252A",
-    text: "#F9F7F5",
-    muted: "#B4B3B9",
+    bg: "#0E0F11",
+    surface: "#1A1B1F",
+    soft: "#292A30",
+    text: "#F7F7F8",
+    muted: "#A6A6AE",
     primary: "#F4F4F5",
-    onPrimary: "#171719",
-    soft: "#2C2D32",
+    onPrimary: "#111113",
     accent: "#F4C44E",
-    border: "#383A41",
+    border: "#2E3036",
     danger: "#FF91A1",
     success: "#88D6AB",
     warning: "#F2C46F",
-    nav: "#202125",
+    glass: "rgba(32,33,38,0.78)",
     ink: "#101114",
   },
 };

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Check, ChevronDown } from "lucide-react-native";
 import * as Haptics from "@/services/haptics";
 import { CookSheet } from "./CookSheet";
@@ -25,13 +25,13 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
           flexDirection: "row",
           alignItems: "center",
           gap: compact ? 6 : 8,
-          minHeight: 44,
+          minHeight: 40,
           minWidth: 44,
           flexShrink: 0,
           justifyContent: "center",
           paddingHorizontal: compact ? 10 : 14,
           borderRadius: 24,
-          backgroundColor: c.surface,
+          backgroundColor: c.soft,
           transform: [{ scale: pressed ? 0.96 : 1 }],
         })}
       >
@@ -41,8 +41,12 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
         </T>
         <ChevronDown size={compact ? 12 : 14} color={c.text} />
       </Pressable>
-      <CookSheet visible={open} title={t("Language")} onClose={() => setOpen(false)}>
-        <ScrollView style={{ maxHeight: 460 }} showsVerticalScrollIndicator={false}>
+      <CookSheet
+        visible={open}
+        title={t("Language")}
+        onClose={() => setOpen(false)}
+      >
+        <View>
           {languages.map((item) => (
             <Pressable
               key={item.code}
@@ -75,10 +79,12 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
                   </T>
                 ) : null}
               </View>
-              {item.code === language ? <Check size={22} color={c.text} /> : null}
+              {item.code === language ? (
+                <Check size={22} color={c.text} />
+              ) : null}
             </Pressable>
           ))}
-        </ScrollView>
+        </View>
       </CookSheet>
     </>
   );

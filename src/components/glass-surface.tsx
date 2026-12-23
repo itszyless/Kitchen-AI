@@ -52,7 +52,16 @@ export function GlassSurface({
   return (
     <View
       {...props}
-      style={[{ backgroundColor: tintColor ?? c.surface }, style]}
+      style={[
+        Platform.OS === "web"
+          ? ({
+              backgroundColor: tintColor ?? c.glass,
+              // Browser-only style, not part of the native view types.
+              backdropFilter: "blur(24px) saturate(180%)",
+            } as object)
+          : { backgroundColor: tintColor ?? c.surface },
+        style,
+      ]}
     />
   );
 }

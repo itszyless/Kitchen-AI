@@ -1,14 +1,16 @@
+import { searchBasicFoods } from "@/data/basicFoods";
+import { useTranslate } from "@/i18n";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { View, Pressable, ScrollView } from "react-native";
-import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import * as Haptics from "@/services/haptics";
-import { Plus, Check, X } from "lucide-react-native";
+import { X } from "lucide-react-native";
 import {
   Screen,
   Back,
   T,
   Row,
+  Card,
   Chip,
   SearchBar,
   Field,
@@ -19,7 +21,10 @@ import { recipes } from "@/data/catalog";
 import { CookSheet } from "@/components/CookSheet";
 import { ProductRow } from "@/components/ProductRow";
 import { PortionPicker } from "@/components/PortionPicker";
-import { SkeletonList } from "@/components/Skeleton";
+import { SkeletonImage, SkeletonList } from "@/components/Skeleton";
+import { AddCircle } from "@/components/AddCircle";
+import { UndoBar } from "@/components/UndoBar";
+import { photoFor } from "@/lib/photo";
 import { useProductSearch } from "@/services/products/useProductSearch";
 import type { SearchProduct } from "@/services/products/search";
 import { dayKey } from "@/domain/activity";
@@ -56,6 +61,7 @@ export default function LogFood() {
   const [protein, setProtein] = useState("");
   const [carbs, setCarbs] = useState("");
   const [fat, setFat] = useState("");
+  const t = useTranslate();
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [removed, setRemoved] = useState<DiaryEntry | null>(null);
   const [manual, setManual] = useState(false);
@@ -75,6 +81,10 @@ export default function LogFood() {
   const [search, setSearch] = useState("");
   const deferred = useDeferredValue(search);
   const q = normalize(deferred);
+  const basics = useMemo(
+    () => searchBasicFoods(deferred, t, normalize),
+    [deferred, t],
+  );
   const { products, searching, searchError } = useProductSearch(
     search,
     p.country,
@@ -85,9 +95,9 @@ export default function LogFood() {
         (r) =>
           r.calories > 0 &&
           eligible(r, p) &&
-          (!q || normalize(r.title).includes(q)),
+          (!q || normalize(r.title + " " + t(r.title)).includes(q)),
       ),
-    [p, q],
+    [p, q, t],
   );
   const recent = useMemo(() => {
     const seen = new Set<string>();
@@ -116,7 +126,20 @@ export default function LogFood() {
     ).catch(() => {});
   };
   return (
-    <Screen style={{ gap: 20 }}>
+    <Screen
+      style={{ gap: 20 }}
+      overlay={
+        removed ? (
+          <UndoBar
+            message={removed.name + " removed"}
+            onUndo={() => {
+              restoreFood(removed);
+              setRemoved(null);
+            }}
+          />
+        ) : null
+      }
+    >
       <Back title={day === today ? "Log food · Today" : "Log food · " + day} />
       <ScrollView
         horizontal
@@ -180,33 +203,6 @@ export default function LogFood() {
           ))}
         </View>
       ) : null}
-      {removed ? (
-        <Row
-          style={{
-            backgroundColor: c.primary,
-            borderRadius: 18,
-            paddingLeft: 18,
-            paddingRight: 6,
-            paddingVertical: 6,
-          }}
-        >
-          <T style={{ color: c.onPrimary, flex: 1 }} numberOfLines={1} original>
-            {removed.name + " removed"}
-          </T>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              restoreFood(removed);
-              setRemoved(null);
-            }}
-            style={{ paddingHorizontal: 14, paddingVertical: 10 }}
-          >
-            <T bold style={{ color: c.onPrimary }}>
-              Undo
-            </T>
-          </Pressable>
-        </Row>
-      ) : null}
       <SearchBar
         accessibilityLabel="Search foods"
         placeholder="Search foods, brands and recipes"
@@ -253,21 +249,9 @@ export default function LogFood() {
                         fat: e.fat,
                       })
                     }
-                    style={({ pressed }) => ({
-                      width: 40,
-                      height: 40,
-                      borderRadius: 20,
-                      backgroundColor: done ? c.success : c.primary,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      opacity: pressed ? 0.8 : 1,
-                    })}
+                    hitSlop={8}
                   >
-                    {done ? (
-                      <Check size={20} color="#FFFFFF" />
-                    ) : (
-                      <Plus size={20} color={c.onPrimary} strokeWidth={2.4} />
-                    )}
+                    <AddCircle done={done} />
                   </Pressable>
                 </Row>
               );
@@ -276,99 +260,88 @@ export default function LogFood() {
         </>
       ) : null}
       {options.length ? <SectionHeader title="From your recipes" /> : null}
-      <View style={{ gap: 10 }}>
-        {options.map((r) => {
-          const done = justAdded === r.id;
-          return (
-            <Row key={r.id} style={{ gap: 14 }}>
-              <Image
-                source={r.image}
-                style={{ width: 56, height: 56, borderRadius: 16 }}
-                contentFit="cover"
-              />
-              <View style={{ flex: 1 }}>
-                <T bold size={16} numberOfLines={1}>
-                  {r.title}
-                </T>
-                <T muted size={13} original>
-                  {"1 serving · " +
-                    macroLine({
+      {options.length ? (
+        <Card style={{ gap: 14 }}>
+          {options.map((r) => {
+            const done = justAdded === r.id;
+            return (
+              <Row key={r.id} style={{ gap: 14 }}>
+                <SkeletonImage
+                  source={photoFor(r.image, 100)}
+                  style={{ width: 56, height: 56, borderRadius: 16 }}
+                  contentFit="cover"
+                />
+                <View style={{ flex: 1 }}>
+                  <T bold size={16} numberOfLines={1}>
+                    {r.title}
+                  </T>
+                  <T muted size={13} original>
+                    {macroLine({
                       kcal: r.calories,
                       protein: r.protein,
                       carbs: r.carbs,
                       fat: r.fat,
                     })}
-                </T>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={"Log one serving of " + r.title}
-                onPress={() =>
-                  add({
-                    name: r.title,
-                    kcal: r.calories,
-                    protein: r.protein,
-                    carbs: r.carbs,
-                    fat: r.fat,
-                    recipeId: r.id,
-                  })
-                }
-                style={({ pressed }) => ({
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
-                  backgroundColor: done ? c.success : c.primary,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  opacity: pressed ? 0.8 : 1,
-                })}
-              >
-                {done ? (
-                  <Check size={20} color="#FFFFFF" />
-                ) : (
-                  <Plus size={20} color={c.onPrimary} strokeWidth={2.4} />
-                )}
-              </Pressable>
-            </Row>
-          );
-        })}
-      </View>
-      {products.length || searching ? (
+                  </T>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={"Log one serving of " + r.title}
+                  onPress={() =>
+                    add({
+                      name: r.title,
+                      kcal: r.calories,
+                      protein: r.protein,
+                      carbs: r.carbs,
+                      fat: r.fat,
+                      recipeId: r.id,
+                    })
+                  }
+                  hitSlop={8}
+                >
+                  <AddCircle done={done} />
+                </Pressable>
+              </Row>
+            );
+          })}
+        </Card>
+      ) : null}
+      {basics.length || products.length || searching ? (
         <SectionHeader title="Foods and products" />
       ) : null}
-      {searching && !products.length ? <SkeletonList rows={4} thumb={60} /> : null}
-      <View>
-        {products.map((item) => (
-          <ProductRow
-            key={item.code}
-            item={item}
-            onPress={() => setPortionOf(item)}
-            right={
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
-                  backgroundColor: justAdded === item.code ? c.success : c.primary,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {justAdded === item.code ? (
-                  <Check size={20} color="#FFFFFF" />
-                ) : (
-                  <Plus size={20} color={c.onPrimary} strokeWidth={2.4} />
-                )}
-              </View>
-            }
-          />
-        ))}
-      </View>
+      {basics.length ? (
+        <Card style={{ paddingVertical: 4, gap: 0 }}>
+          {basics.map((item) => (
+            <ProductRow
+              key={item.code}
+              item={item}
+              onPress={() => setPortionOf(item)}
+              right={<AddCircle done={justAdded === item.code} />}
+            />
+          ))}
+        </Card>
+      ) : null}
+      {searching && !products.length ? (
+        <SkeletonList rows={4} thumb={60} />
+      ) : null}
+      {products.length ? (
+        <Card style={{ paddingVertical: 4, gap: 0 }}>
+          {products.map((item) => (
+            <ProductRow
+              key={item.code}
+              item={item}
+              onPress={() => setPortionOf(item)}
+              right={<AddCircle done={justAdded === item.code} />}
+            />
+          ))}
+        </Card>
+      ) : null}
       {searchError ? <T muted>{searchError}</T> : null}
       {q.length >= 2 &&
       !searching &&
       !searchError &&
       !products.length &&
+      !basics.length &&
       !options.length &&
       !recent.length ? (
         <View style={{ gap: 6, paddingVertical: 12 }}>
@@ -381,10 +354,17 @@ export default function LogFood() {
       <Pressable
         accessibilityRole="button"
         onPress={() => setManual(true)}
-        style={{ minHeight: 44, justifyContent: "center", alignItems: "center" }}
+        style={{
+          minHeight: 44,
+          justifyContent: "center",
+          alignItems: "center",
+        }}
       >
         <T muted size={14}>
-          Can’t find it? <T bold size={14}>Enter it yourself</T>
+          Can’t find it?{" "}
+          <T bold size={14}>
+            Enter it yourself
+          </T>
         </T>
       </Pressable>
       {products.length ? (

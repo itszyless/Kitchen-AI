@@ -1,7 +1,17 @@
 import { PropsWithChildren, useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+} from "react-native-gesture-handler";
 import Animated, {
   Easing,
   runOnJS,
@@ -34,7 +44,9 @@ export function CookSheet({
   const t = useTranslate();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  // Wide windows get a centered dialog instead of a sheet at the bottom edge.
+  const dialog = width >= 760;
   const [mounted, setMounted] = useState(visible);
   if (visible && !mounted) setMounted(true);
   const progress = useSharedValue(0);
@@ -50,9 +62,13 @@ export function CookSheet({
       );
     } else {
       progress.set(
-        withTiming(0, { duration: reduce ? 100 : 220, easing: Easing.in(Easing.cubic) }, (done) => {
-          if (done) runOnJS(setMounted)(false);
-        }),
+        withTiming(
+          0,
+          { duration: reduce ? 100 : 220, easing: Easing.in(Easing.cubic) },
+          (done) => {
+            if (done) runOnJS(setMounted)(false);
+          },
+        ),
       );
     }
   }, [visible, mounted, reduce, progress, drag]);
@@ -67,9 +83,21 @@ export function CookSheet({
       else drag.set(withSpring(0, { damping: 22, stiffness: 300 }));
     });
   const backdrop = useAnimatedStyle(() => ({ opacity: progress.get() }));
-  const sheet = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - progress.get()) * height * 0.6 + drag.get() }],
-  }));
+  const sheet = useAnimatedStyle(() =>
+    dialog
+      ? {
+          opacity: progress.get(),
+          transform: [
+            { translateY: drag.get() },
+            { scale: 0.96 + 0.04 * progress.get() },
+          ],
+        }
+      : {
+          transform: [
+            { translateY: (1 - progress.get()) * height * 0.6 + drag.get() },
+          ],
+        },
+  );
   if (!mounted) return null;
   return (
     <Modal
@@ -80,9 +108,14 @@ export function CookSheet({
       statusBarTranslucent
       navigationBarTranslucent
     >
-      <GestureHandlerRootView style={{ flex: 1, justifyContent: "flex-end" }}>
+      <GestureHandlerRootView
+        style={{ flex: 1, justifyContent: dialog ? "center" : "flex-end" }}
+      >
         <Animated.View
-          style={[{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }, backdrop]}
+          style={[
+            { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+            backdrop,
+          ]}
         >
           <Pressable
             accessibilityLabel={t("Close") + " " + t(title)}
@@ -98,11 +131,13 @@ export function CookSheet({
               backgroundColor: c.bg,
               borderTopLeftRadius: 28,
               borderTopRightRadius: 28,
-              paddingTop: 10,
+              borderBottomLeftRadius: dialog ? 28 : 0,
+              borderBottomRightRadius: dialog ? 28 : 0,
+              paddingTop: dialog ? 20 : 10,
               paddingBottom: Math.max(insets.bottom, 20),
-              maxHeight: "88%",
+              maxHeight: dialog ? "84%" : "88%",
               width: "100%",
-              maxWidth: 600,
+              maxWidth: dialog ? 560 : 600,
               alignSelf: "center",
               shadowColor: "#000",
               shadowOpacity: 0.12,
@@ -115,28 +150,39 @@ export function CookSheet({
         >
           <GestureDetector gesture={pan}>
             <View collapsable={false}>
-              <View
-                style={{
-                  width: 36,
-                  height: 5,
-                  backgroundColor: c.border,
-                  borderRadius: 3,
-                  alignSelf: "center",
-                  marginBottom: 12,
-                }}
-              />
+              {dialog ? null : (
+                <View
+                  style={{
+                    width: 36,
+                    height: 5,
+                    backgroundColor: c.border,
+                    borderRadius: 3,
+                    alignSelf: "center",
+                    marginBottom: 12,
+                  }}
+                />
+              )}
               <Row style={{ paddingHorizontal: 24, paddingBottom: 16 }}>
                 <T bold size={24} style={{ flex: 1 }}>
                   {title}
                 </T>
-                <IconButton icon={X} label={t("Close") + " " + t(title)} onPress={onClose} />
+                <IconButton
+                  card
+                  icon={X}
+                  label={t("Close") + " " + t(title)}
+                  onPress={onClose}
+                />
               </Row>
             </View>
           </GestureDetector>
           <ScrollView
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets
-            contentContainerStyle={{ paddingHorizontal: 24, gap: 20, paddingBottom: 8 }}
+            contentContainerStyle={{
+              paddingHorizontal: 24,
+              gap: 20,
+              paddingBottom: 8,
+            }}
           >
             {children}
           </ScrollView>

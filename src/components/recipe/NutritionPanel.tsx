@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { Flame } from "lucide-react-native";
 import { Bar, macroColors } from "@/components/diary";
-import { Row, T } from "@/components/ui";
+import { Card, IconTile, Row, T } from "@/components/ui";
 import { macroGoals } from "@/domain/diary";
 import type { CookNutrition, CookRecipe } from "@/domain/cook-recipe";
 import { useCook } from "@/state/store";
@@ -45,28 +45,9 @@ export function NutritionPanel({
   ] as const;
   const share = Math.round((kcal / Math.max(1, goals.kcal)) * 100);
   return (
-    <View
-      style={{
-        borderRadius: 24,
-        borderWidth: 1.5,
-        borderColor: c.border,
-        padding: 18,
-        gap: 16,
-      }}
-    >
+    <Card style={{ borderRadius: 24, padding: 18, gap: 16 }}>
       <Row style={{ gap: 14 }}>
-        <View
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: 26,
-            backgroundColor: c.surface,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Flame size={24} color={c.text} strokeWidth={2} />
-        </View>
+        <IconTile icon={Flame} size={52} />
         <View style={{ flex: 1 }}>
           <Row style={{ gap: 6, alignItems: "baseline" }}>
             <T bold size={30} original style={{ letterSpacing: -0.8 }}>
@@ -85,7 +66,7 @@ export function NutritionPanel({
         {nutrition.estimate ? (
           <View
             style={{
-              backgroundColor: c.surface,
+              backgroundColor: c.soft,
               borderRadius: 999,
               paddingHorizontal: 10,
               paddingVertical: 4,
@@ -125,6 +106,6 @@ export function NutritionPanel({
             : "Estimated from the ingredient list. Actual values depend on brands and portions."}
         </T>
       ) : null}
-    </View>
+    </Card>
   );
 }

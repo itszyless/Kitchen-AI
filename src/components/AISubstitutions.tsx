@@ -4,13 +4,13 @@ import { substitutionLimit } from "@/services/entitlements";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { z } from "zod";
 import { View } from "react-native";
-import { Button, T } from "./ui";
+import { Button, Card, Row, T } from "./ui";
+import { amountText } from "@/domain/units";
 import { useCook } from "@/state/store";
 import { router } from "expo-router";
 import { ingredientById } from "@/data/catalog";
 import { safeIngredient, normalize } from "@/domain/matching";
 import { canonicalFood } from "@/domain/foods";
-import { commonFoods } from "@/data/foodVocabulary";
 import { kitchenAI } from "@/services/ai/client";
 import { useAuth } from "@/services/supabase/AuthProvider";
 const schema = z.object({
@@ -55,6 +55,10 @@ export function AISubstitutions({
       setMessage("");
       setSuggestions([]);
       try {
+        // Only needed for ideas beyond the pantry, so it loads on demand.
+        const commonFoods: string[] = outside
+          ? (await import("@/data/libraryFoods.json")).default
+          : [];
         const catalogue = Object.values(ingredientById);
         const candidates = outside
           ? [
@@ -194,6 +198,7 @@ export function AISubstitutions({
       <View style={{ gap: 10 }}>
         <T>Create an account to get AI substitution ideas for this recipe.</T>
         <Button
+          small
           label="Create account"
           onPress={() =>
             router.push({ pathname: "/auth", params: { mode: "register" } })
@@ -217,14 +222,13 @@ export function AISubstitutions({
       {!busy && (!pantry.length || (checked && !suggestions.length)) ? (
         <View style={{ gap: 10 }}>
           <Button
-            label={
-              busy ? "Finding alternatives…" : `Show top ${limit} substitutions`
-            }
-            secondary
-            disabled={busy}
+            small
+            label={`Show top ${limit} substitutions`}
             onPress={() => void ask(true)}
           />
           <Button
+            small
+            secondary
             label="Scan ingredients"
             onPress={() =>
               router.push({
@@ -244,16 +248,29 @@ export function AISubstitutions({
         </T>
       ) : null}
       {suggestions.map((s) => (
-        <View key={s.pantryId} style={{ gap: 6 }}>
-          <T bold>
-            {names[s.pantryId]} · {s.quantity} {s.unit}
+        <Card
+          key={s.pantryId}
+          style={{ gap: 6, padding: 14, borderRadius: 16 }}
+        >
+          <Row style={{ justifyContent: "space-between" }}>
+            <T bold style={{ flex: 1 }}>
+              {names[s.pantryId]}
+            </T>
+            <T muted size={14}>
+              {amountText(s.quantity, s.unit)}
+            </T>
+          </Row>
+          <T size={15} original>
+            {s.reason}
           </T>
-          <T>{s.reason}</T>
-          <T muted>{s.instruction}</T>
-        </View>
+          <T muted size={14} original>
+            {s.instruction}
+          </T>
+        </Card>
       ))}
       {!busy && message && pantry.length > 0 && !suggestions.length ? (
         <Button
+          small
           label="Try again"
           secondary
           onPress={() => void ask(outsidePantry)}

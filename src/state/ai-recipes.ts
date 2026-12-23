@@ -16,14 +16,32 @@ export const useAIRecipes = create<{
   recipes: AIRecipe[];
   add: (recipe: AIRecipe) => void;
   remove: (id: string) => void;
+  /** Puts a deleted recipe back in its place. */
+  restore: (recipe: AIRecipe) => void;
 }>()(
   persist(
     (set) => ({
       recipes: [],
       add: (recipe) =>
-        set((s) => ({ recipes: [recipe, ...s.recipes.filter((r) => r.id !== recipe.id)].slice(0, 30) })),
-      remove: (id) => set((s) => ({ recipes: s.recipes.filter((r) => r.id !== id) })),
+        set((s) => ({
+          recipes: [
+            recipe,
+            ...s.recipes.filter((r) => r.id !== recipe.id),
+          ].slice(0, 30),
+        })),
+      restore: (recipe) =>
+        set((s) => ({
+          recipes: [
+            ...s.recipes.filter((r) => r.id !== recipe.id),
+            recipe,
+          ].sort((a, b) => b.createdAt - a.createdAt),
+        })),
+      remove: (id) =>
+        set((s) => ({ recipes: s.recipes.filter((r) => r.id !== id) })),
     }),
-    { name: "cook-ai-recipes-v1", storage: createJSONStorage(() => AsyncStorage) },
+    {
+      name: "cook-ai-recipes-v1",
+      storage: createJSONStorage(() => AsyncStorage),
+    },
   ),
 );

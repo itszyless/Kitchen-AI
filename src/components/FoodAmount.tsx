@@ -14,7 +14,7 @@ export function FoodAmount({
   const [error, setError] = useState(false);
   return (
     <>
-      <T bold size={28}>
+      <T bold size={24}>
         {item.name}
       </T>
       <T muted>How much do you have?</T>
@@ -28,7 +28,7 @@ export function FoodAmount({
         {(["g", "ml", "piece"] as const).map((u) => (
           <Chip
             key={u}
-            label={u}
+            label={u === "piece" ? "pcs" : u}
             selected={unit === u}
             onPress={() => setUnit(u)}
           />

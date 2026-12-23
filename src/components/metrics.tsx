@@ -1,3 +1,4 @@
+import { useFormat } from "@/i18n/format";
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
 import Animated, {
   Easing,
@@ -12,67 +13,7 @@ import { LucideIcon } from "lucide-react-native";
 import { useTheme } from "@/theme/useTheme";
 import { T } from "./ui";
 
-/** Thin circular progress used for Cal AI style summary cards. */
-export function Ring({
-  value,
-  size = 96,
-  stroke = 8,
-  color,
-  children,
-}: PropsWithChildren<{
-  value: number;
-  size?: number;
-  stroke?: number;
-  color?: string;
-}>) {
-  const c = useTheme();
-  const r = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(1, value));
-  return (
-    <View
-      accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
-      style={{
-        width: size,
-        height: size,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Svg
-        width={size}
-        height={size}
-        style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}
-      >
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          stroke={c.soft}
-          strokeWidth={stroke}
-          fill="none"
-        />
-        {clamped > 0 ? (
-          <Circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            stroke={color ?? c.primary}
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={`${circumference} ${circumference}`}
-            strokeDashoffset={circumference * (1 - clamped)}
-          />
-        ) : null}
-      </Svg>
-      {children}
-    </View>
-  );
-}
-
-/** Small light-gray card with a value, a label and a colored icon badge. */
+/** Small card with a value, a label and a colored icon badge. */
 export function StatCard({
   value,
   label,
@@ -90,10 +31,8 @@ export function StatCard({
       style={{
         flex: 1,
         minWidth: 0,
-        backgroundColor: c.bg,
+        backgroundColor: c.surface,
         borderRadius: 20,
-        borderWidth: 1.5,
-        borderColor: c.border,
         padding: 14,
         gap: 10,
       }}
@@ -114,7 +53,7 @@ export function StatCard({
         <T bold size={20} original>
           {String(value)}
         </T>
-        <T muted size={13} numberOfLines={1}>
+        <T muted size={13} numberOfLines={2} style={{ lineHeight: 17 }}>
           {label}
         </T>
       </View>
@@ -206,12 +145,13 @@ export function AnimatedRing({
 export function CountUp({
   value,
   duration = 700,
-  format = (n: number) => Math.round(n).toLocaleString("en-US"),
+  format,
   ...props
 }: { value: number; duration?: number; format?: (n: number) => string } & Omit<
   Parameters<typeof T>[0],
   "children"
 >) {
+  const { number } = useFormat();
   const reduced = useReducedMotion();
   const [shown, setShown] = useState(reduced ? value : 0);
   const from = useRef(reduced ? value : 0);
@@ -231,7 +171,7 @@ export function CountUp({
   }, [value, duration, reduced]);
   return (
     <T {...props} original>
-      {format(shown)}
+      {(format ?? number)(shown)}
     </T>
   );
 }

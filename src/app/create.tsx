@@ -3,13 +3,24 @@ import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 import Animated, { FadeIn, FadeInDown, FadeOut } from "react-native-reanimated";
 import * as Haptics from "@/services/haptics";
-import { ChevronRight, Sparkles, Trash2 } from "lucide-react-native";
-import { Back, Button, Field, Row, Screen, T } from "@/components/ui";
+import { ChefHat, Sparkles, Trash2 } from "lucide-react-native";
+import {
+  Back,
+  Button,
+  Chip,
+  Field,
+  Group,
+  IconButton,
+  ListRow,
+  Row,
+  Screen,
+  T,
+} from "@/components/ui";
+import { UndoBar } from "@/components/UndoBar";
 import { Skeleton } from "@/components/Skeleton";
-import { AppIcon } from "@/components/app-icon";
 import { createRecipe } from "@/services/ai/create";
 import { useAuth } from "@/services/supabase/AuthProvider";
-import { useAIRecipes } from "@/state/ai-recipes";
+import { type AIRecipe, useAIRecipes } from "@/state/ai-recipes";
 import { useCook } from "@/state/store";
 import { ingredientById } from "@/data/catalog";
 import { useTranslate } from "@/i18n";
@@ -40,28 +51,48 @@ export default function Create() {
   const pantry = useCook((s) => s.pantry);
   const saved = useAIRecipes((s) => s.recipes);
   const remove = useAIRecipes((s) => s.remove);
+  const restore = useAIRecipes((s) => s.restore);
   const [request, setRequest] = useState("");
   const [extra, setExtra] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [line, setLine] = useState(0);
+  const [deleted, setDeleted] = useState<AIRecipe | null>(null);
+  useEffect(() => {
+    if (!deleted) return;
+    const timer = setTimeout(() => setDeleted(null), 6000);
+    return () => clearTimeout(timer);
+  }, [deleted]);
   useEffect(() => {
     if (!busy) return;
-    const interval = setInterval(() => setLine((n) => (n + 1) % thinking.length), 1800);
+    const interval = setInterval(
+      () => setLine((n) => (n + 1) % thinking.length),
+      1800,
+    );
     return () => clearInterval(interval);
   }, [busy]);
-  const names = pantry.map((i) => ingredientById[i.ingredientId]?.name ?? i.name);
+  const names = pantry.map(
+    (i) => ingredientById[i.ingredientId]?.name ?? i.name,
+  );
   const create = async () => {
     setBusy(true);
     setLine(0);
     setError("");
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(
+      () => {},
+    );
     try {
       const recipe = await createRecipe(request, extra.split(/[,\n]/));
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      void Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success,
+      ).catch(() => {});
       router.push({ pathname: "/ai/[id]", params: { id: recipe.id } });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The recipe could not be created. Please try again.");
+      setError(
+        e instanceof Error
+          ? e.message
+          : "The recipe could not be created. Please try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -70,6 +101,19 @@ export default function Create() {
   return (
     <Screen
       style={{ gap: 20 }}
+      overlay={
+        deleted ? (
+          <View style={{ width: "100%", maxWidth: 420, marginBottom: 78 }}>
+            <UndoBar
+              message="Item removed"
+              onUndo={() => {
+                restore(deleted);
+                setDeleted(null);
+              }}
+            />
+          </View>
+        ) : null
+      }
       footer={
         session ? (
           <Button
@@ -81,7 +125,9 @@ export default function Create() {
         ) : (
           <Button
             label="Create an account to use AI recipes"
-            onPress={() => router.push({ pathname: "/auth", params: { mode: "register" } })}
+            onPress={() =>
+              router.push({ pathname: "/auth", params: { mode: "register" } })
+            }
           />
         )
       }
@@ -92,11 +138,16 @@ export default function Create() {
           What should we cook?
         </T>
         <T muted size={16}>
-          A new recipe from what you have, written for your diet, allergies, time and skill.
+          A new recipe from what you have, written for your diet, allergies,
+          time and skill.
         </T>
       </View>
       {busy ? (
-        <Animated.View entering={FadeIn} exiting={FadeOut} style={{ gap: 16, paddingVertical: 8 }}>
+        <Animated.View
+          entering={FadeIn}
+          exiting={FadeOut}
+          style={{ gap: 16, paddingVertical: 8 }}
+        >
           <Row style={{ gap: 10 }}>
             <Sparkles size={20} color={c.text} />
             <Animated.View key={line} entering={FadeInDown.duration(260)}>
@@ -125,26 +176,12 @@ export default function Create() {
               {ideas.map((idea) => {
                 const on = request === t(idea);
                 return (
-                  <Pressable
+                  <Chip
                     key={idea}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: on }}
-                    onPress={() => {
-                      void Haptics.selectionAsync().catch(() => {});
-                      setRequest(on ? "" : t(idea));
-                    }}
-                    style={({ pressed }) => ({
-                      paddingHorizontal: 14,
-                      paddingVertical: 9,
-                      borderRadius: 999,
-                      backgroundColor: on ? c.primary : c.surface,
-                      transform: [{ scale: pressed ? 0.95 : 1 }],
-                    })}
-                  >
-                    <T size={14} style={{ fontWeight: "600", color: on ? c.onPrimary : c.text }}>
-                      {idea}
-                    </T>
-                  </Pressable>
+                    label={idea}
+                    selected={on}
+                    onPress={() => setRequest(on ? "" : t(idea))}
+                  />
                 );
               })}
             </View>
@@ -154,7 +191,11 @@ export default function Create() {
               <T bold size={17}>
                 From your pantry
               </T>
-              <Pressable accessibilityRole="button" onPress={() => router.push("/pantry")} hitSlop={8}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/pantry")}
+                hitSlop={8}
+              >
                 <T muted size={14}>
                   Edit
                 </T>
@@ -163,7 +204,15 @@ export default function Create() {
             {names.length ? (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 {names.slice(0, 18).map((n, i) => (
-                  <View key={i} style={{ paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: c.border }}>
+                  <View
+                    key={i}
+                    style={{
+                      paddingHorizontal: 11,
+                      paddingVertical: 6,
+                      borderRadius: 999,
+                      backgroundColor: c.surface,
+                    }}
+                  >
                     <T size={13}>{n}</T>
                   </View>
                 ))}
@@ -175,7 +224,8 @@ export default function Create() {
               </View>
             ) : (
               <T muted size={14}>
-                Your pantry is empty. Type a few ingredients below or scan your fridge.
+                Your pantry is empty. Type a few ingredients below or scan your
+                fridge.
               </T>
             )}
             <Field
@@ -186,49 +236,55 @@ export default function Create() {
             />
           </View>
           {error ? (
-            <Animated.View entering={FadeInDown}>
-              <T size={14} style={{ color: "#D93025" }}>
+            <Animated.View entering={FadeInDown.duration(220)}>
+              <T
+                size={14}
+                accessibilityRole="alert"
+                style={{ color: c.danger }}
+              >
                 {error}
               </T>
             </Animated.View>
           ) : null}
           {saved.length ? (
-            <View style={{ gap: 4 }}>
-              <T bold size={20} style={{ marginTop: 8 }}>
-                Your AI recipes
-              </T>
+            <Group title="Your AI recipes">
               {saved.map((r) => (
-                <Row key={r.id} style={{ gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderColor: c.border }}>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => router.push({ pathname: "/ai/[id]", params: { id: r.id } })}
-                    style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, opacity: pressed ? 0.6 : 1 })}
-                  >
-                    <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" }}>
-                      <AppIcon name="recipes" size={22} color={c.text} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <T bold original numberOfLines={1}>
-                        {r.title}
-                      </T>
-                      <T muted size={13}>
-                        {[r.minutes + " min", r.nutrition ? r.nutrition.kcal + " kcal" : ""].filter(Boolean).join(" · ")}
-                      </T>
-                    </View>
-                    <ChevronRight size={18} color={c.muted} />
-                  </Pressable>
-                  <Pressable accessibilityRole="button" accessibilityLabel={t("Delete recipe")} onPress={() => remove(r.id)} hitSlop={8}>
-                    <Trash2 size={18} color={c.muted} />
-                  </Pressable>
-                </Row>
+                <ListRow
+                  key={r.id}
+                  icon={ChefHat}
+                  title={r.title}
+                  original
+                  body={[
+                    r.minutes + " min",
+                    r.nutrition ? r.nutrition.kcal + " kcal" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  onPress={() =>
+                    router.push({ pathname: "/ai/[id]", params: { id: r.id } })
+                  }
+                  action={
+                    <IconButton
+                      icon={Trash2}
+                      label={t("Delete recipe") + ": " + r.title}
+                      onPress={() => {
+                        remove(r.id);
+                        setDeleted(r);
+                      }}
+                    />
+                  }
+                />
               ))}
-            </View>
+            </Group>
           ) : null}
           <T muted size={12}>
-            To write your recipe, your pantry, wish, diet, allergies, dislikes, time, skill and household size are sent to our AI provider. We don’t store the request; the recipe is saved on this phone.
+            To write your recipe, your pantry, wish, diet, allergies, dislikes,
+            time, skill and household size are sent to our AI provider. We don’t
+            store the request; the recipe is saved on this device.
           </T>
           <T muted size={12}>
-            AI recipes are suggestions. Check ingredient labels and cooking temperatures, especially for allergies.
+            AI recipes are suggestions. Check ingredient labels and cooking
+            temperatures, especially for allergies.
           </T>
         </>
       )}

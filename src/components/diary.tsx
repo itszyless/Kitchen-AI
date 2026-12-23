@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { View, Pressable } from "react-native";
+import { useFormat } from "@/i18n/format";
+import { useEffect } from "react";
+import { View, Pressable, useWindowDimensions } from "react-native";
 import Animated, {
   Easing,
   useAnimatedProps,
@@ -9,8 +10,6 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
-import { activeEnergyToday, healthName } from "@/services/health";
-import { dayKey } from "@/domain/activity";
 import { router } from "expo-router";
 import * as Haptics from "@/services/haptics";
 import {
@@ -32,7 +31,7 @@ import {
   Meal,
 } from "@/domain/diary";
 import { CountUp } from "./metrics";
-import { Row, T } from "./ui";
+import { Card, IconTile, Row, T } from "./ui";
 
 export const mealIcons: Record<Meal, LucideIcon> = {
   Breakfast: Coffee,
@@ -40,7 +39,6 @@ export const mealIcons: Record<Meal, LucideIcon> = {
   Dinner: UtensilsCrossed,
   Snacks: Apple,
 };
-const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 export const macroColors = {
   protein: "#E0565B",
@@ -139,26 +137,15 @@ export function Bar({ value, color }: { value: number; color: string }) {
   );
 }
 
-/** Yazio style summary: eaten, calories remaining on a gauge, burned, then macro bars. */
+/** Yazio style summary: eaten, calories remaining on a gauge, the goal, then macro bars. */
 export function DiarySummary({ day }: { day: string }) {
+  const { number: fmt } = useFormat();
+  const { width } = useWindowDimensions();
   const c = useTheme();
   const diary = useCook((s) => s.diary);
   const goals = macroGoals(useCook((s) => s.goals));
   const total = dayTotals(diary, day);
-  const [burned, setBurned] = useState<number | null>(null);
-  const isToday = day === dayKey();
-  useEffect(() => {
-    let active = true;
-    if (isToday)
-      void activeEnergyToday().then((v) => {
-        if (active) setBurned(v);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isToday]);
-  const budget = goals.kcal + (isToday && burned ? burned : 0);
-  const remaining = budget - total.kcal;
+  const remaining = goals.kcal - total.kcal;
   const over = remaining < 0;
   const macros = [
     { key: "carbs", label: "Carbs", eaten: total.carbs, goal: goals.carbs },
@@ -170,18 +157,9 @@ export function DiarySummary({ day }: { day: string }) {
     },
     { key: "fat", label: "Fat", eaten: total.fat, goal: goals.fat },
   ] as const;
-  const size = 176;
+  const size = width < 380 ? 148 : 176;
   return (
-    <View
-      style={{
-        borderRadius: 28,
-        backgroundColor: c.bg,
-        borderWidth: 1.5,
-        borderColor: c.border,
-        padding: 20,
-        gap: 20,
-      }}
-    >
+    <Card style={{ borderRadius: 28, padding: 20, gap: 20 }}>
       <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
         <Side label="Eaten" value={fmt(total.kcal)} />
         <View
@@ -195,7 +173,7 @@ export function DiarySummary({ day }: { day: string }) {
           }}
         >
           <Gauge
-            value={total.kcal / Math.max(1, budget)}
+            value={total.kcal / Math.max(1, goals.kcal)}
             size={size}
             stroke={12}
             color={over ? c.danger : c.primary}
@@ -210,21 +188,7 @@ export function DiarySummary({ day }: { day: string }) {
             {over ? "Over" : "Remaining"}
           </T>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            burned === null
-              ? `Connect ${healthName} to see calories burned`
-              : `${burned} kcal burned`
-          }
-          disabled={burned !== null}
-          onPress={() => router.push("/health")}
-        >
-          <Side
-            label="Burned"
-            value={burned === null ? (isToday ? "Connect" : "0") : fmt(burned)}
-          />
-        </Pressable>
+        <Side label="Goal" value={fmt(goals.kcal)} />
       </Row>
       <Row style={{ gap: 14 }}>
         {macros.map((m) => (
@@ -247,12 +211,12 @@ export function DiarySummary({ day }: { day: string }) {
           </View>
         ))}
       </Row>
-    </View>
+    </Card>
   );
 }
 function Side({ label, value }: { label: string; value: string }) {
   return (
-    <View style={{ alignItems: "center", gap: 1, minWidth: 64 }}>
+    <View style={{ alignItems: "center", gap: 1, flex: 1, minWidth: 56 }}>
       <T bold size={19} original>
         {value}
       </T>
@@ -265,6 +229,7 @@ function Side({ label, value }: { label: string; value: string }) {
 
 /** One card per meal: logged against the meal's share of the goal, food names and a + button. */
 export function MealList({ day }: { day: string }) {
+  const { number: fmt } = useFormat();
   const c = useTheme();
   const diary = useCook((s) => s.diary);
   const goal = useCook((s) => s.goals.kcal);
@@ -273,14 +238,7 @@ export function MealList({ day }: { day: string }) {
     router.push({ pathname: "/log", params: { meal, day } });
   };
   return (
-    <View
-      style={{
-        borderRadius: 28,
-        borderWidth: 1.5,
-        borderColor: c.border,
-        overflow: "hidden",
-      }}
-    >
+    <Card style={{ borderRadius: 28, padding: 0, gap: 0, overflow: "hidden" }}>
       {meals.map((meal, index) => {
         const Icon = mealIcons[meal];
         const m = mealTotals(diary, day, meal);
@@ -296,22 +254,11 @@ export function MealList({ day }: { day: string }) {
               paddingVertical: 14,
               borderTopWidth: index ? 1 : 0,
               borderColor: c.border,
-              backgroundColor: pressed ? c.surface : c.bg,
+              backgroundColor: pressed ? c.soft : "transparent",
             })}
           >
             <Row style={{ gap: 14 }}>
-              <View
-                style={{
-                  width: 46,
-                  height: 46,
-                  borderRadius: 23,
-                  backgroundColor: c.surface,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Icon size={21} color={c.text} strokeWidth={1.9} />
-              </View>
+              <IconTile icon={Icon} size={46} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Row style={{ gap: 6 }}>
                   <T bold size={17}>
@@ -343,6 +290,6 @@ export function MealList({ day }: { day: string }) {
           </Pressable>
         );
       })}
-    </View>
+    </Card>
   );
 }

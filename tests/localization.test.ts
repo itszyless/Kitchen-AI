@@ -1,5 +1,9 @@
-import { expect, it } from "vitest";
+import { beforeAll, expect, it } from "vitest";
 import { translate } from "../src/i18n/translate";
+import { dictionaryLanguages, loadDictionary } from "../src/i18n/dictionaries";
+beforeAll(async () => {
+  await Promise.all(dictionaryLanguages.map(loadDictionary));
+});
 it("preserves the brand and untranslated source text including line breaks", () => {
   expect(translate("COOK", "de")).toBe("COOK");
   expect(translate("\n", "de")).toBe("\n");
@@ -40,4 +44,13 @@ it("never half-translates a sentence through a short template", () => {
   expect(translate("Gather your ingredients", "xx" as never)).toBe("Gather your ingredients");
   expect(translate("12 ingredients", "de")).toBe("12 Zutaten");
   expect(translate("Something ingredients", "de")).not.toMatch(/Zutaten$/);
+});
+it("gives every allergen its own name in every language", async () => {
+  const { dictionaries } = await import("../src/i18n/dictionaries");
+  const { allergens } = await import("../src/domain/types");
+  for (const [code, dictionary] of Object.entries(dictionaries)) {
+    const names = allergens.map((a) => dictionary![a]);
+    expect(names.every(Boolean), code).toBe(true);
+    expect(new Set(names).size, code).toBe(allergens.length);
+  }
 });

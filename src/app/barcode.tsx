@@ -3,7 +3,18 @@ import { View } from "react-native";
 import { Skeleton, SkeletonList } from "@/components/Skeleton";
 import { router, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import { Screen, Back, T, Button, Field } from "@/components/ui";
+import { Barcode as BarcodeIcon } from "lucide-react-native";
+import {
+  Screen,
+  Back,
+  T,
+  Button,
+  Card,
+  Field,
+  IconTile,
+  ListRow,
+  Group,
+} from "@/components/ui";
 import { FoodAmount } from "@/components/FoodAmount";
 import { products, ProductResult } from "@/services/products/provider";
 import { useCook } from "@/state/store";
@@ -49,12 +60,25 @@ export default function Barcode() {
       {product ? (
         <>
           {product.image ? (
-            <Image
-              source={product.image}
-              style={{ height: 180, width: "100%" }}
-              contentFit="contain"
-            />
+            <Card style={{ backgroundColor: "#FFFFFF" }}>
+              <Image
+                source={product.image}
+                style={{ height: 180, width: "100%" }}
+                contentFit="contain"
+                transition={200}
+              />
+            </Card>
           ) : null}
+          <View style={{ gap: 2 }}>
+            <T bold size={26} original accessibilityRole="header">
+              {product.name}
+            </T>
+            {product.brand ? (
+              <T muted original>
+                {product.brand}
+              </T>
+            ) : null}
+          </View>
           <Row>
             <Chip
               label="Track it"
@@ -108,7 +132,6 @@ export default function Barcode() {
             </T>
           ) : (
             <>
-              <T muted>{product.brand}</T>
               <FoodAmount
                 item={{
                   id: product.id,
@@ -134,12 +157,11 @@ export default function Barcode() {
               />
               {macros ? (
                 <>
-                  <T muted>Per 100 g / 100 ml, as listed on the package</T>
-                  {Object.entries(product.nutrition).map(([name, value]) => (
-                    <T key={name}>
-                      {name}: {value}
-                    </T>
-                  ))}
+                  <Group title="Per 100 g / 100 ml, as listed on the package">
+                    {Object.entries(product.nutrition).map(([name, value]) => (
+                      <ListRow key={name} title={name} value={String(value)} />
+                    ))}
+                  </Group>
                 </>
               ) : null}
             </>
@@ -148,19 +170,54 @@ export default function Barcode() {
       ) : (
         <>
           {!scannedCode ? (
-            <>
-              <Field
-                accessibilityLabel="Barcode digits"
-                value={code}
-                onChangeText={setCode}
-                keyboardType="number-pad"
-              />
-              <Button
-                label="Look up barcode"
-                disabled={busy}
-                onPress={() => void lookup(code)}
-              />
-            </>
+            <Card
+              style={{
+                borderRadius: 28,
+                padding: 24,
+                gap: 16,
+                alignItems: "center",
+              }}
+            >
+              <IconTile icon={BarcodeIcon} size={72} />
+              <View style={{ gap: 4, alignItems: "center" }}>
+                <T
+                  bold
+                  size={24}
+                  accessibilityRole="header"
+                  style={{ textAlign: "center" }}
+                >
+                  Enter barcode
+                </T>
+                <T muted style={{ textAlign: "center" }}>
+                  Please enter a valid food barcode (8, 12, 13 or 14 digits).
+                </T>
+              </View>
+              <View style={{ width: "100%", gap: 12 }}>
+                <Field
+                  accessibilityLabel="Barcode digits"
+                  placeholder="4006381333931"
+                  value={code}
+                  onChangeText={(text) => setCode(text.replace(/\D/g, ""))}
+                  keyboardType="number-pad"
+                  inputMode="numeric"
+                  maxLength={14}
+                  returnKeyType="search"
+                  onSubmitEditing={() => {
+                    if (code.length >= 8 && !busy) void lookup(code);
+                  }}
+                  style={{
+                    textAlign: "center",
+                    fontSize: 20,
+                    letterSpacing: 1,
+                  }}
+                />
+                <Button
+                  label={busy ? "Searching…" : "Look up barcode"}
+                  disabled={busy || code.length < 8}
+                  onPress={() => void lookup(code)}
+                />
+              </View>
+            </Card>
           ) : null}
           {busy ? (
             <View style={{ gap: 14 }}>
@@ -171,14 +228,18 @@ export default function Barcode() {
             </View>
           ) : null}
           {message ? <T accessibilityRole="alert">{message}</T> : null}
-          <Button
-            secondary
-            label="Search"
-            onPress={() => router.replace("/add")}
-          />
+          {busy ? null : (
+            <Button
+              secondary
+              label="Search"
+              onPress={() =>
+                router.replace(target === "pantry" ? "/products" : "/log")
+              }
+            />
+          )}
         </>
       )}
-      <T muted size={12}>
+      <T muted size={12} style={{ textAlign: "center" }}>
         Product data: Open Food Facts (ODbL).
       </T>
     </Screen>

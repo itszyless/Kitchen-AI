@@ -88,8 +88,9 @@ export default function Diamonds() {
             key={chest.id}
             style={{
               borderRadius: 22,
-              borderWidth: 1.5,
-              borderColor: state === "claimable" ? color : c.border,
+              backgroundColor: c.surface,
+              borderWidth: 2,
+              borderColor: state === "claimable" ? color : "transparent",
               padding: 14,
             }}
           >
@@ -124,6 +125,7 @@ export default function Diamonds() {
               {state === "claimable" ? (
                 <View style={{ width: 92 }}>
                   <Button
+                    small
                     label="Claim"
                     onPress={() => {
                       claim(chest.id);
@@ -172,9 +174,8 @@ export default function Diamonds() {
       <View
         style={{
           borderRadius: 22,
-          borderWidth: 1.5,
-          borderColor: c.border,
-          padding: 14,
+          backgroundColor: c.surface,
+          padding: 16,
           gap: 12,
         }}
       >
@@ -196,8 +197,7 @@ export default function Diamonds() {
               Streak shield
             </T>
             <T muted size={13}>
-              Covers one missed day so your streak keeps going. You can hold{" "}
-              {MAX_SHIELDS}. You have {shields}.
+              {`Covers one missed day so your streak keeps going. You can hold ${MAX_SHIELDS}. You have ${shields}.`}
             </T>
           </View>
         </Row>
