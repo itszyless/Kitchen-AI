@@ -38,6 +38,10 @@ On Windows, `scripts/Start-KitchenAI.ps1` is available if Node needs the Windows
 
 The SQL migrations and seed are in `supabase/`. Apply all migrations, including `202609160001_unique_usernames.sql`, and deploy `username-login` for username registration and sign-in. This password-authenticated endpoint uses `verify_jwt = false`, resolves email addresses only on the server, and rate-limits attempts. It requires the standard Supabase URL, anon key and service-role environment variables provided to Edge Functions. The `kitchen-ai` function needs a Groq API key: either the `GROQ_API_KEY` function secret, or a Supabase Vault secret named `groq_api_key` (`select vault.create_secret('<key>', 'groq_api_key');`), which it reads through `ai_provider_key()`, a function only the service role may call. The model defaults to `qwen/qwen3.8-27b` and can be overridden with `GROQ_MODEL`. Its handler validates the signed-in user and enforces usage limits. No hosted credentials are supplied in this repository.
 
+### Native iOS build
+
+With Xcode and CocoaPods installed, `npx expo run:ios` generates the `ios` folder, which is excluded from Git, and starts the app in a simulator. `plugins/withIosSceneLifecycle.js` adapts the generated project to the scene life cycle that iOS 27 requires. Expo SDK 58 includes this in its template, so remove the plugin when upgrading.
+
 ## Set up on another computer
 
 Install Git and Node.js 22.13 or later, then clone this public repository.
