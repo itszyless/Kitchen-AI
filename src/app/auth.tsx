@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Redirect, useLocalSearchParams } from "expo-router";
 import { goBack, goHome } from "@/lib/nav";
 import { View, Pressable, Platform } from "react-native";
@@ -19,6 +19,7 @@ import {
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { GoogleButton } from "@/components/GoogleButton";
 import { supabase } from "@/services/supabase/client";
+import { callbackParams, completeSignIn } from "@/services/supabase/callback";
 import { useAuth } from "@/services/supabase/AuthProvider";
 import { useCook } from "@/state/store";
 import { needsSocialUsername, validUsername } from "@/domain/account";
@@ -27,9 +28,27 @@ import { useAcquisition } from "@/services/acquisition";
 import { openLegal } from "@/lib/legal";
 
 WebBrowser.maybeCompleteAuthSession();
+
+/**
+ * Where Google and confirmation emails send people back to. Supabase must
+ * list it under Redirect URLs, otherwise it uses the project's Site URL.
+ */
+const returnAddress = () =>
+  Platform.OS === "web"
+    ? window.location.origin + "/auth"
+    : Linking.createURL("auth", { scheme: "kitchen-ai" });
+
 export default function Auth() {
   const { session, ready } = useAuth();
-  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const {
+    mode,
+    code: linkCode,
+    error_description: linkError,
+  } = useLocalSearchParams<{
+    mode?: string;
+    code?: string;
+    error_description?: string;
+  }>();
   const [register, setRegister] = useState(mode === "register");
   const [identifier, setIdentifier] = useState("");
   const [username, setUsername] = useState("");
@@ -55,6 +74,24 @@ export default function Auth() {
       setBusy(false);
     }
   };
+  // A confirmation email opens the app here. On web the client does this itself.
+  useEffect(() => {
+    if (Platform.OS === "web" || (!linkCode && !linkError)) return;
+    let active = true;
+    completeSignIn({ code: linkCode, error_description: linkError }).catch(
+      (error: unknown) => {
+        if (active)
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : "Sign-in failed. Please try again.",
+          );
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [linkCode, linkError]);
   if (!ready) return <Loading />;
   if (session && !busy)
     return (
@@ -74,7 +111,7 @@ export default function Auth() {
         throw new Error(
           "Sign-in is unavailable right now. Please try again later.",
         );
-      const redirectTo = Linking.createURL("auth");
+      const redirectTo = returnAddress();
       const settings = await fetch(
         `${process.env.EXPO_PUBLIC_SUPABASE_URL}/auth/v1/settings`,
         {
@@ -95,7 +132,7 @@ export default function Auth() {
         // finishes the sign-in from the address (see client.ts).
         const { error } = await supabase.auth.signInWithOAuth({
           provider: "google",
-          options: { redirectTo: window.location.origin + "/auth" },
+          options: { redirectTo },
         });
         if (error) throw error;
         await new Promise(() => {});
@@ -123,28 +160,7 @@ export default function Auth() {
           throw new Error("Sign-in was not completed.");
         return;
       }
-      const callback = new URL(result.url);
-      const hash = new URLSearchParams(callback.hash.replace(/^#/, ""));
-      const read = (name: string) =>
-        callback.searchParams.get(name) ?? hash.get(name);
-      const code = read("code");
-      if (code) {
-        const { error: exchangeError } =
-          await supabase.auth.exchangeCodeForSession(code);
-        if (exchangeError) throw exchangeError;
-      } else {
-        const access = read("access_token");
-        const refresh = read("refresh_token");
-        if (!access || !refresh)
-          throw new Error(
-            read("error_description") || "Sign-in was not completed.",
-          );
-        const { error: sessionError } = await supabase.auth.setSession({
-          access_token: access,
-          refresh_token: refresh,
-        });
-        if (sessionError) throw sessionError;
-      }
+      await completeSignIn(callbackParams(result.url));
       enter();
     });
   const submit = () =>
@@ -167,9 +183,7 @@ export default function Auth() {
           password,
           options: {
             data: { username: username.trim() },
-            ...(Platform.OS === "web"
-              ? { emailRedirectTo: window.location.origin + "/auth" }
-              : {}),
+            emailRedirectTo: returnAddress(),
           },
         });
         if (error)
@@ -273,6 +287,7 @@ export default function Auth() {
                 const { error } = await supabase.auth.resend({
                   type: "signup",
                   email: identifier.trim(),
+                  options: { emailRedirectTo: returnAddress() },
                 });
                 if (error) throw error;
                 setMessage(
