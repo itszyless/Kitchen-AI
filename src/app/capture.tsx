@@ -1,3 +1,4 @@
+import { goBack } from "@/lib/nav";
 import { Brand } from "@/components/Brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View, Pressable, Platform, AppState, Linking } from "react-native";
@@ -377,9 +378,7 @@ export default function Capture() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close camera"
-            onPress={() =>
-              router.canGoBack() ? router.back() : router.replace("/")
-            }
+            onPress={() => goBack()}
             style={{
               padding: 12,
               backgroundColor: "#00000066",

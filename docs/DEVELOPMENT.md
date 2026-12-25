@@ -38,6 +38,10 @@ On Windows, `scripts/Start-KitchenAI.ps1` is available if Node needs the Windows
 
 The SQL migrations and seed are in `supabase/`. Apply all migrations, including `202609160001_unique_usernames.sql`, and deploy `username-login` for username registration and sign-in. This password-authenticated endpoint uses `verify_jwt = false`, resolves email addresses only on the server, and rate-limits attempts. It requires the standard Supabase URL, anon key and service-role environment variables provided to Edge Functions. The `kitchen-ai` function needs a Groq API key: either the `GROQ_API_KEY` function secret, or a Supabase Vault secret named `groq_api_key` (`select vault.create_secret('<key>', 'groq_api_key');`), which it reads through `ai_provider_key()`, a function only the service role may call. The model defaults to `qwen/qwen3.8-27b` and can be overridden with `GROQ_MODEL`. Its handler validates the signed-in user and enforces usage limits. No hosted credentials are supplied in this repository.
 
+### Native iOS build
+
+With Xcode and CocoaPods installed, `npx expo run:ios` generates the `ios` folder, which is excluded from Git, and starts the app in a simulator. `plugins/withIosSceneLifecycle.js` adapts the generated project to the scene life cycle that iOS 27 requires. Expo SDK 58 includes this in its template, so remove the plugin when upgrading.
+
 ## Set up on another computer
 
 Install Git and Node.js 22.13 or later, then clone this public repository.
@@ -56,7 +60,7 @@ Copy `.env.example` to `.env` and fill in the Supabase URL and publishable key f
 2. In Google Cloud, configure Google Auth Platform branding and audience. Add test users if the consent screen is in testing mode.
 3. Create a **Web application** OAuth client for the Supabase browser-based flow. Add `https://<your-project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI.
 4. In Supabase Authentication → Sign In / Providers → Google, enable the provider and enter the Google client ID and client secret. Keep the secret in Supabase, never in the app, README or Git repository.
-5. In Supabase Authentication → URL Configuration, add `kitchen-ai://**` and `cook://**` to the redirect URLs for native builds (without them Supabase falls back to the Site URL, which defaults to `http://localhost:3000`, and the phone browser never returns to the app), and the exact browser callback used locally, such as `http://localhost:8083/auth`. Use your deployed HTTPS callback for a hosted web installation.
+5. In Supabase Authentication → URL Configuration, add `kitchen-ai://**` and `cook://**` to the redirect URLs for native builds (Google sign-in and confirmation emails both return to `kitchen-ai://auth`; without these entries Supabase falls back to the Site URL, which defaults to `http://localhost:3000`, and the phone browser never returns to the app), and the exact browser callback used locally, such as `http://localhost:8083/auth`. Use your deployed HTTPS callback for a hosted web installation.
 6. Test a complete sign-in, cancellation, return to the app and sign-out. Native OAuth testing requires a development build with the app's URL scheme; Expo Go is not the supported OAuth test environment. Development-build configuration is planned and is not included yet.
 
 In Expo Go, Google sign-in displays an explanation before opening a browser; use email/password or guest access there. A redirect to `localhost` on a phone addresses the phone itself, not the development computer. Check the requested callback against Supabase's allowed redirect URLs when validating a development build.

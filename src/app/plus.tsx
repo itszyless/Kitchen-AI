@@ -54,7 +54,7 @@ export default function Plus() {
       style={{ gap: 24, flexGrow: 1 }}
       footer={
         session ? (
-          <Button label="Done" onPress={goBack} />
+          <Button label="Done" onPress={() => goBack()} />
         ) : (
           <>
             <Button
@@ -66,14 +66,14 @@ export default function Plus() {
                 })
               }
             />
-            <Button secondary label="Not now" onPress={goBack} />
+            <Button secondary label="Not now" onPress={() => goBack()} />
           </>
         )
       }
     >
       <Row style={{ justifyContent: "space-between" }}>
         <Brand width={132} />
-        <IconButton card icon={X} label="Close" onPress={goBack} />
+        <IconButton card icon={X} label="Close" onPress={() => goBack()} />
       </Row>
       <View style={{ gap: 8 }}>
         <T muted size={15} style={{ fontWeight: "600" }}>

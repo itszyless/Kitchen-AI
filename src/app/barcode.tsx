@@ -1,3 +1,4 @@
+import { goBack } from "@/lib/nav";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Skeleton, SkeletonList } from "@/components/Skeleton";
@@ -142,8 +143,7 @@ export default function Barcode() {
                 }}
                 onAdd={(item) => {
                   add([item]);
-                  if (router.canGoBack()) router.back();
-                  else router.replace("/add");
+                  goBack("/add");
                 }}
               />
             </>

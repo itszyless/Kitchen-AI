@@ -50,6 +50,9 @@ describe("goal calculation", () => {
   it("estimates weeks to target", () => {
     expect(weeksToTarget({ ...base, goal: "lose" }, 60)).toBe(10);
     expect(weeksToTarget(base, 60)).toBeNull();
+    expect(
+      weeksToTarget({ ...base, goal: "lose", weightKg: 70.6, pace: 0.25 }, 70.1),
+    ).toBe(2);
     expect(weeksToTarget({ ...base, goal: "lose" }, 70)).toBeNull();
   });
 });

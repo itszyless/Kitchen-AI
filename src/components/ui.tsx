@@ -1,3 +1,4 @@
+import { goBack } from "@/lib/nav";
 import {
   PropsWithChildren,
   ReactNode,
@@ -40,7 +41,6 @@ import {
   Utensils,
   X,
 } from "lucide-react-native";
-import { router } from "expo-router";
 import * as Haptics from "@/services/haptics";
 import { useTheme } from "@/theme/useTheme";
 import { useTranslate } from "@/i18n";
@@ -887,9 +887,7 @@ export function Back({ title, right }: { title: string; right?: ReactNode }) {
         card
         icon={ArrowLeft}
         label="Go back"
-        onPress={() =>
-          router.canGoBack() ? router.back() : router.replace("/")
-        }
+        onPress={() => goBack()}
       />
       <T bold size={17} style={{ flex: 1 }} numberOfLines={1}>
         {title}
