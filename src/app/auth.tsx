@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { goHome } from "@/lib/nav";
+import { Redirect, useLocalSearchParams } from "expo-router";
+import { goBack, goHome } from "@/lib/nav";
 import { View, Pressable, Platform } from "react-native";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import { ArrowLeft } from "lucide-react-native";
@@ -220,13 +220,9 @@ export default function Auth() {
         <IconButton
           icon={ArrowLeft}
           label="Back"
-          onPress={() => {
-            if (router.canGoBack()) router.back();
-            else
-              router.replace(
-                useCook.getState().onboarded ? "/" : "/onboarding",
-              );
-          }}
+          onPress={() =>
+            goBack(useCook.getState().onboarded ? "/" : "/onboarding")
+          }
         />
         <LanguagePicker compact />
       </Row>

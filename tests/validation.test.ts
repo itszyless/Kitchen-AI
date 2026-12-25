@@ -12,6 +12,8 @@ describe("Pantry validation", () => {
   );
   it("accepts positive decimal quantities", () =>
     expect(quantitySchema.parse("1.5")).toBe(1.5));
+  it("accepts a decimal comma", () =>
+    expect(quantitySchema.parse("1,5")).toBe(1.5));
   it.each(["2026-02-30", "yesterday", "2026-13-01"])(
     "rejects impossible expiry %s",
     (v) => expect(expirySchema.safeParse(v).success).toBe(false),

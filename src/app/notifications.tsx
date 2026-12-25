@@ -1,3 +1,4 @@
+import { goBack } from "@/lib/nav";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -17,8 +18,7 @@ export default function NotificationsPage() {
   const finish = () => {
     if (onboarding === "1")
       router.replace({ pathname: "/auth", params: { mode: "register" } });
-    else if (router.canGoBack()) router.back();
-    else router.replace("/settings");
+    else goBack("/settings");
   };
   return (
     <Screen

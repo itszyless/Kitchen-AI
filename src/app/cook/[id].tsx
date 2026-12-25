@@ -499,7 +499,7 @@ function Steps({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Leave cooking mode"
-          onPress={goBack}
+          onPress={() => goBack()}
           hitSlop={8}
           style={({ pressed }) => ({
             width: 40,

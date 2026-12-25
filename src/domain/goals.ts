@@ -67,7 +67,8 @@ export function weeksToTarget(b: Body, targetKg: number | null) {
   const diff =
     b.goal === "lose" ? b.weightKg - targetKg : targetKg - b.weightKg;
   if (diff <= 0) return null;
-  return Math.ceil(diff / b.pace);
+  // Rounded first so 70.6 - 70.1 counts as 0.5 and not as slightly more.
+  return Math.ceil(Number((diff / b.pace).toFixed(4)));
 }
 export const lbToKg = (lb: number) => lb * 0.45359237;
 export const kgToLb = (kg: number) => kg / 0.45359237;

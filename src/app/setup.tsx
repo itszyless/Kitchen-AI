@@ -1,3 +1,5 @@
+import { formatDecimal } from "@/i18n/format";
+import { goBack } from "@/lib/nav";
 import { setupProgress } from "@/domain/flow";
 import { useMemo, useState } from "react";
 import { View, Pressable } from "react-native";
@@ -210,8 +212,14 @@ export default function Setup() {
         ? goalColors.gain
         : goalColors.maintain;
   const lowestTarget = lowestHealthyWeight(heightCm);
-  const weightLabel = (kg: number) =>
-    imperial ? `${Math.round(kgToLb(kg))} lb` : `${Math.round(kg)} kg`;
+  const weightLabel = (kg: number, minDigits = 0) =>
+    imperial
+      ? `${formatDecimal(kgToLb(kg), language, 1, minDigits)} lb`
+      : `${formatDecimal(kg, language, 1, minDigits)} kg`;
+  const paceLabel = (kg: number) =>
+    imperial
+      ? `${formatDecimal(kgToLb(kg), language, 1, 1)} lb`
+      : `${formatDecimal(kg, language, 2)} kg`;
   const canContinue =
     step === "goal"
       ? Boolean(goal)
@@ -228,7 +236,7 @@ export default function Setup() {
     void Haptics.selectionAsync().catch(() => {});
     setBackward(delta < 0);
     if (delta < 0 && index === 0) {
-      if (router.canGoBack()) router.back();
+      goBack();
       return;
     }
     if (steps[index] === "target" && delta > 0) {
@@ -313,8 +321,7 @@ export default function Setup() {
           onPress={() => {
             if (editing && step === "plan") {
               savePlan();
-              if (router.canGoBack()) router.back();
-              else router.replace("/");
+              goBack();
             } else if (step === "plan") {
               savePlan();
               finishOnboarding();
@@ -429,29 +436,30 @@ export default function Setup() {
         {step === "weight" || step === "target" ? (
           <View style={{ gap: 28, paddingTop: 24 }}>
             {unitToggle}
-            {bigValue(weightLabel(step === "weight" ? weightKg : targetKg))}
+            {bigValue(weightLabel(step === "weight" ? weightKg : targetKg, 1))}
             {imperial ? (
               <Ruler
                 key={step + "lb"}
+                decimal
                 label="Weight in pounds"
                 min={77}
                 max={440}
-                value={Math.round(
-                  kgToLb(step === "weight" ? weightKg : targetKg),
-                )}
+                value={kgToLb(step === "weight" ? weightKg : targetKg)}
                 onChange={(v) =>
                   (step === "weight" ? setWeightKg : setTargetKg)(
-                    Math.round(lbToKg(v) * 10) / 10,
+                    // Two decimals of kg keep every tenth of a pound distinct.
+                    Math.round(lbToKg(v) * 100) / 100,
                   )
                 }
               />
             ) : (
               <Ruler
                 key={step + "kg"}
+                decimal
                 label="Weight in kilograms"
                 min={35}
                 max={200}
-                value={Math.round(step === "weight" ? weightKg : targetKg)}
+                value={step === "weight" ? weightKg : targetKg}
                 onChange={step === "weight" ? setWeightKg : setTargetKg}
               />
             )}
@@ -487,9 +495,7 @@ export default function Setup() {
 
         {step === "pace" ? (
           <View style={{ gap: 24, paddingTop: 24 }}>
-            {bigValue(
-              imperial ? `${kgToLb(pace).toFixed(1)} lb` : `${pace} kg`,
-            )}
+            {bigValue(paceLabel(pace))}
             <T muted size={16} style={{ textAlign: "center", marginTop: -16 }}>
               per week
             </T>
@@ -520,9 +526,7 @@ export default function Setup() {
                       {["Steady", "Balanced", "Faster"][i]}
                     </T>
                     <T muted size={13} original>
-                      {imperial
-                        ? `${kgToLb(value).toFixed(1)} lb`
-                        : `${value} kg`}
+                      {paceLabel(value)}
                     </T>
                   </Pressable>
                 );
@@ -546,7 +550,7 @@ export default function Setup() {
                   weeks={weeks}
                   startedAt={startedAt}
                   color={journeyColor}
-                  label={weightLabel}
+                  label={(kg) => weightLabel(kg)}
                   height={120}
                   replayKey={pace}
                 />
@@ -601,7 +605,7 @@ export default function Setup() {
                 weeks={weeks}
                 startedAt={startedAt}
                 color={journeyColor}
-                label={weightLabel}
+                label={(kg) => weightLabel(kg)}
                 compare={Boolean(targetDate)}
               />
               {targetDate ? (

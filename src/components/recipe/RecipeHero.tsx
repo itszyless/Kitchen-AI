@@ -80,7 +80,7 @@ export function RecipeHero({
           justifyContent: "space-between",
         }}
       >
-        <PhotoButton icon={ArrowLeft} label="Go back" onPress={goBack} />
+        <PhotoButton icon={ArrowLeft} label="Go back" onPress={() => goBack()} />
         <Row style={{ gap: 10 }}>
           <PhotoButton
             icon={copied ? Check : Share2}

@@ -1,5 +1,9 @@
 import { z } from "zod";
-export const quantitySchema = z.coerce.number().finite().positive().max(100000);
+/** Accepts "1.5" and "1,5", since many keyboards only offer a comma. */
+export const quantitySchema = z.preprocess(
+  (value) => (typeof value === "string" ? value.replace(",", ".") : value),
+  z.coerce.number().finite().positive().max(100000),
+);
 export const expirySchema = z
   .string()
   .refine(

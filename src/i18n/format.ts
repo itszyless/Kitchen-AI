@@ -17,6 +17,33 @@ export function formatNumber(value: number, language: Language) {
   }
 }
 
+const decimals = new Map<string, Intl.NumberFormat>();
+
+/** 70.5 becomes "70.5" or "70,5", depending on the language. */
+export function formatDecimal(
+  value: number,
+  language: Language,
+  maxDigits = 1,
+  minDigits = 0,
+) {
+  try {
+    const id = `${language}/${maxDigits}/${minDigits}`;
+    let format = decimals.get(id);
+    if (!format)
+      decimals.set(
+        id,
+        (format = new Intl.NumberFormat(language, {
+          minimumFractionDigits: minDigits,
+          maximumFractionDigits: maxDigits,
+        })),
+      );
+    return format.format(value);
+  } catch {
+    const fixed = value.toFixed(maxDigits);
+    return minDigits ? fixed : String(Number(fixed));
+  }
+}
+
 /** Weekday name for a "2026-12-23" key, or the fallback where Intl is missing. */
 export function weekdayName(
   key: string,
